@@ -1,0 +1,2726 @@
+{
+  "R001": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "O3O3P_NASA06",
+    "photolysis_slot": 0,
+    "runtime_slot": 0
+  },
+  "R002": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "O3O1D_NASA06",
+    "photolysis_slot": 1,
+    "runtime_slot": 1
+  },
+  "R003": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "H2O2_RACM2",
+    "photolysis_slot": 2,
+    "runtime_slot": 2
+  },
+  "R004": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "NO2_RACM2",
+    "photolysis_slot": 3,
+    "runtime_slot": 3
+  },
+  "R005": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "NO3NO_RACM2",
+    "photolysis_slot": 4,
+    "runtime_slot": 4
+  },
+  "R006": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "NO3NO2_RACM2",
+    "photolysis_slot": 5,
+    "runtime_slot": 5
+  },
+  "R007": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HONO_RACM2",
+    "photolysis_slot": 6,
+    "runtime_slot": 6
+  },
+  "R008": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HNO3_RACM2",
+    "photolysis_slot": 7,
+    "runtime_slot": 7
+  },
+  "R009": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HNO4_RACM2",
+    "photolysis_slot": 8,
+    "runtime_slot": 8
+  },
+  "R010": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HCHO_MOL_JPL19",
+    "photolysis_slot": 9,
+    "runtime_slot": 9
+  },
+  "R011": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HCHO_RAD_JPL19",
+    "photolysis_slot": 10,
+    "runtime_slot": 10
+  },
+  "R012": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CH3CHO_RACM2",
+    "photolysis_slot": 11,
+    "runtime_slot": 11
+  },
+  "R013": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "ALD_JPL19",
+    "photolysis_slot": 12,
+    "runtime_slot": 12
+  },
+  "R014": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CH3COCH3A_JPL19",
+    "photolysis_slot": 13,
+    "runtime_slot": 13
+  },
+  "R014a": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CH3COCH3B_JPL19",
+    "photolysis_slot": 14,
+    "runtime_slot": 14
+  },
+  "R015": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "UALD_RACM2",
+    "photolysis_slot": 15,
+    "runtime_slot": 15
+  },
+  "TRP01": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "ALD_JPL19",
+    "photolysis_slot": 16,
+    "runtime_slot": 12
+  },
+  "TRP02": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "ALD_JPL19",
+    "photolysis_slot": 17,
+    "runtime_slot": 12
+  },
+  "R016": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "MEK_JGR19",
+    "photolysis_slot": 18,
+    "runtime_slot": 18
+  },
+  "R017": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "KET_JGR19",
+    "photolysis_slot": 19,
+    "runtime_slot": 19
+  },
+  "R018": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HKET_RACM2",
+    "photolysis_slot": 20,
+    "runtime_slot": 20
+  },
+  "R019": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "MACR_RACM2",
+    "photolysis_slot": 21,
+    "runtime_slot": 21
+  },
+  "R020": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "MVK_JPL19",
+    "photolysis_slot": 22,
+    "runtime_slot": 22
+  },
+  "R021": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "GLYH2_JPL19",
+    "photolysis_slot": 23,
+    "runtime_slot": 23
+  },
+  "R022": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "GLYF_JPL19",
+    "photolysis_slot": 24,
+    "runtime_slot": 24
+  },
+  "R023": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "GLYHX_JPL19",
+    "photolysis_slot": 25,
+    "runtime_slot": 25
+  },
+  "R024": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "MGLY_RACM2",
+    "photolysis_slot": 26,
+    "runtime_slot": 26
+  },
+  "R025": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "MGLY_RACM2",
+    "photolysis_slot": 27,
+    "runtime_slot": 26
+  },
+  "R026": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "MGLY_RACM2",
+    "photolysis_slot": 28,
+    "runtime_slot": 26
+  },
+  "R027a": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "BALD1_CALVERT11",
+    "photolysis_slot": 29,
+    "runtime_slot": 29
+  },
+  "R027b": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "BALD2_CALVERT11",
+    "photolysis_slot": 30,
+    "runtime_slot": 30
+  },
+  "R028": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "OP1_RACM2",
+    "photolysis_slot": 31,
+    "runtime_slot": 31
+  },
+  "R029": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "OP1_RACM2",
+    "photolysis_slot": 32,
+    "runtime_slot": 31
+  },
+  "TRP03": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "OP1_RACM2",
+    "photolysis_slot": 33,
+    "runtime_slot": 31
+  },
+  "R029a": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "OP1_RACM2",
+    "photolysis_slot": 34,
+    "runtime_slot": 31
+  },
+  "R030": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "PAA_RACM2",
+    "photolysis_slot": 35,
+    "runtime_slot": 35
+  },
+  "R031": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "ONIT_CALVERT08",
+    "photolysis_slot": 36,
+    "runtime_slot": 36
+  },
+  "R032": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "PAN1_JPL19",
+    "photolysis_slot": 37,
+    "runtime_slot": 37
+  },
+  "R033": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "PAN2_JPL19",
+    "photolysis_slot": 38,
+    "runtime_slot": 38
+  },
+  "R033a": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "PPN1_JPL19",
+    "photolysis_slot": 39,
+    "runtime_slot": 39
+  },
+  "R033b": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "PPN2_JPL19",
+    "photolysis_slot": 40,
+    "runtime_slot": 40
+  },
+  "TRP55": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "TRPN_WANG2023",
+    "photolysis_slot": 41,
+    "runtime_slot": 41
+  },
+  "TRP56": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "TRPN_WANG2023",
+    "photolysis_slot": 42,
+    "runtime_slot": 41
+  },
+  "R034": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R035": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R036": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R037": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R038": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R039": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R040": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R041": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R042": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R043": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R044": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R045": {
+    "status": "represented",
+    "rate_type": "EP3"
+  },
+  "R046": {
+    "status": "represented",
+    "rate_type": "EP3"
+  },
+  "R047": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R048": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R049": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R050": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R051": {
+    "status": "represented",
+    "rate_type": "EP3"
+  },
+  "R052": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R053": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R054": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R055": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R056": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R057": {
+    "status": "represented",
+    "rate_type": "EP2"
+  },
+  "R058": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R059": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R060": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R061": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R062": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R063": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R064": {
+    "status": "represented",
+    "rate_type": "TROE",
+    "linked_reaction": "R063"
+  },
+  "R065": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R066": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R067": {
+    "status": "represented",
+    "rate_type": "TROE",
+    "linked_reaction": "R066"
+  },
+  "R068": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R069": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R070": {
+    "status": "represented",
+    "rate_type": "EP3"
+  },
+  "R071": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R072": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R073": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R074": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R076": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R077": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R078": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R080": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "ROCARO31": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO41": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO51": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO61": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO61a": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM01": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM02": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM03": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM04": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM05": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM06": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM07": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM08": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM09": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM10": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM11": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM12": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM13": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R087": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R088": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP04": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP05": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R089": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R090": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R091": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R092": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R093": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R094": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R095": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R096": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R097": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R098": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R099": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R100": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R101": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R102": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R103": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R104": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R105": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R106": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R108": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R109": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R110": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R111": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R112": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R113": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R114": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP06": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R116": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R117": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R118": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R119": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R120": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R121": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R122": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R123": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP07": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP57": {
+    "status": "represented",
+    "rate_type": "EP2"
+  },
+  "R126": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R127": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R128": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R131": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R132": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP08": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP09": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R133": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R134": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R135": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R136": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R137": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R138": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R140": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R141": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R142": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R143": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R146": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R147": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP10": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R148": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R149": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R150": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R151": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R152": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R153": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R154": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RBAL1": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R155": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R156": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R158": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R159": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RBAL2": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "TRP11": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP12": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R166": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R167": {
+    "status": "represented",
+    "rate_type": "TROE",
+    "linked_reaction": "R166"
+  },
+  "R168": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "R169": {
+    "status": "represented",
+    "rate_type": "TROE",
+    "linked_reaction": "R168"
+  },
+  "R170": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R171": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R172": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R173": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R174": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R175": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R177": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R178": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R179": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO33": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO43": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO53": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO63": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R189": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP13": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP14": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP15": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R190": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP16": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP17": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP18": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP19": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP20": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R191": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R192": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R193": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R194": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R195": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R196": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R197": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R198": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R199": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R200": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R201": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R202": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R203": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R204": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R205": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R206": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R207": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R208": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R209": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R210": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R211": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R212": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R213": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R214": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R215": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R217": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R218": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R219": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO32": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO42": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO52": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO62": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R229": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP21": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP22": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP23": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R230": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP24": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP25": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP26": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP27": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP28": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R231": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R232": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R233": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R234": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R235": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R236": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R237": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R238": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R239": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RBAL3": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RBAL4": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RBAL5": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R240": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R241": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R242": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R243": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R244": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R245": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R246": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R247": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R248": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R249": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R250": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R251": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R253": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R254": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R255": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO35": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO45": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO55": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO65": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R264": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R265": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP29": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP30": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP31": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R266": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP32": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP33": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP34": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R267": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R268": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R269": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R270": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R271": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R272": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R273": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R274": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R275": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R276": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R277": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R278": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R279": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R280": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R281": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R282": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R283": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R284": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R285": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R286": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R287": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R289": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R290": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R291": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO36": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO46": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO56": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO66": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R300": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R301": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP35": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP36": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP37": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R302": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP38": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP39": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP40": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R303": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R304": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R305": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R306": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R307": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R308": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R309": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R310": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R311": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R312": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R313": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R314": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R315": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R316": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R317": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R318": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R319": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R320": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R321": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R322": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R323": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R324": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R325": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R327": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R328": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R329": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO34": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO44": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO54": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO64": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R338": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R339": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R340": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP53": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP54": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R341": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R342": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R343": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R344": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R345": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R346": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R347": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R348": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R349": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R350": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R351": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R352": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R353": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R354": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R355": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R356": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R357": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R358": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R359": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R360": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R361": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R362": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R363": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP41": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP42": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP43": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP44": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP45": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP46": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP47": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP48": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP49": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP50": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP51": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP52": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "RAM17": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R001c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R002c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T17": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T18": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T19": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T20": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "ACRO_09",
+    "photolysis_slot": 43,
+    "runtime_slot": 43
+  },
+  "T10": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T10a": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T10b": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T10c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T10d": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T10e": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T11": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "T12": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R003c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R004c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R005c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R006c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R007c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R008c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R010c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R011c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R012c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R013c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R014c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R015c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R016c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R017c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R019c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R020c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HET_GLY": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_GLY",
+    "reaction_order": 1.0,
+    "runtime_slot": 614
+  },
+  "HET_MGLY": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_MGLY",
+    "reaction_order": 1.0,
+    "runtime_slot": 615
+  },
+  "HET_NO2": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_NO2",
+    "reaction_order": 1.0,
+    "runtime_slot": 616
+  },
+  "HET_HO2": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_HO2",
+    "reaction_order": 1.0,
+    "runtime_slot": 617
+  },
+  "HET_NO3": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_NO3",
+    "reaction_order": 1.0,
+    "runtime_slot": 618
+  },
+  "HAL_Ozone": {
+    "status": "represented",
+    "rate_type": "HALOGEN_FALLOFF",
+    "required_fixed_inputs": [
+      "CMAQ_PRESSURE_ATM",
+      "CMAQ_SEAWATER_FRACTION",
+      "CMAQ_SUNLIGHT"
+    ]
+  },
+  "HET_IEPOX": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_IEPOX",
+    "reaction_order": 1.0,
+    "runtime_slot": 619
+  },
+  "HET_ISO3TET": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_ISO3NOSJ",
+    "reaction_order": 1.0,
+    "runtime_slot": 620
+  },
+  "HET_IEPOXOS": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_ISO3OSJ",
+    "reaction_order": 2.0,
+    "runtime_slot": 621
+  },
+  "HET_IPX": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_IEPOX",
+    "reaction_order": 1.0,
+    "runtime_slot": 619
+  },
+  "HET_INALD": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_IEPOX",
+    "reaction_order": 1.0,
+    "runtime_slot": 619
+  },
+  "ROCALK1c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK2c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK3c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK4c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK5c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK6c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1001": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK7c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK8c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK9c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK10c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK11c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK12c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1002": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK13c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK14c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK15c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK16c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK17c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK18c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1003": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK19c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK20c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK21c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK22c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK23c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK24c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1004": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK25c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK26c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK27c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK28c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK29c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK30c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1005": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK31c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK32c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK33c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK34c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK35c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK36c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1006": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK37c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK38c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK39c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK40c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK41c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK42c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1007": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK43c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK44c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK45c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK46c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK47c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCALK48c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HC1008": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO01": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO02": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO03": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO04": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO05": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO06": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO11": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO12": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO13": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO14": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO15": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO16": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO21": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO22": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO23": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO24": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO25": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO26": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY1c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY2c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY3c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY4c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY5c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY6c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY7c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY8c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY9c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY10c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY11c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY12c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY13c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY14c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY15c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCOXY16c": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "R364": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP58": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "TRP59": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO71": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO71a": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO71b": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO72": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO73": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO74": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO75": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "ROCARO76": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HET_ANO3I": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_ANO3",
+    "reaction_order": 1.0,
+    "runtime_slot": 622
+  },
+  "HET_ANO3J": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_ANO3",
+    "reaction_order": 1.0,
+    "runtime_slot": 622
+  },
+  "CLP01": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CL2_JPL19",
+    "photolysis_slot": 44,
+    "runtime_slot": 44
+  },
+  "CLP02": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CLO_JPL19",
+    "photolysis_slot": 45,
+    "runtime_slot": 45
+  },
+  "CLP03": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "OCLO_JPL19",
+    "photolysis_slot": 46,
+    "runtime_slot": 46
+  },
+  "CLP07": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CL2O2_JPL19",
+    "photolysis_slot": 47,
+    "runtime_slot": 47
+  },
+  "CLP10": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "HOCL_JPL19",
+    "photolysis_slot": 48,
+    "runtime_slot": 48
+  },
+  "CLP12": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CLNO_JPL19",
+    "photolysis_slot": 49,
+    "runtime_slot": 49
+  },
+  "CLP14": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CLNO2_JPL19",
+    "photolysis_slot": 50,
+    "runtime_slot": 50
+  },
+  "CLP17": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CLNO3_R_JPL19",
+    "photolysis_slot": 51,
+    "runtime_slot": 51
+  },
+  "CLP18": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "CLNO3_M_JPL19",
+    "photolysis_slot": 52,
+    "runtime_slot": 52
+  },
+  "CLT01": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT02": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT03": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT04": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT05": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT06": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT07": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT08": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT09": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT10": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT11": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT12": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "CLT14": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT15": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT17": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT22": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT23": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT25": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "CLT27": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT28": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT31": {
+    "status": "represented",
+    "rate_type": "TROE"
+  },
+  "CLT32": {
+    "status": "represented",
+    "rate_type": "TROE",
+    "linked_reaction": "CLT31"
+  },
+  "CLT35": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT36": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT37": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT38": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT39": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT40": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT41": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT43": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT44": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLT45": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLTO01": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLTO02": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLTO03": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLTO04": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLTO05": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLOR01": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLOR02": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLOR03": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLOR04": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "CLOR51": {
+    "status": "represented",
+    "rate_type": "ARRHENIUS"
+  },
+  "HET_N2O5IJ": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_N2O5IJ",
+    "reaction_order": 1.0,
+    "runtime_slot": 623
+  },
+  "HET_N2O5K": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_N2O5K",
+    "reaction_order": 1.0,
+    "runtime_slot": 624
+  },
+  "HET_H2NO3PIJA": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_H2NO3PAIJ",
+    "reaction_order": 1.0,
+    "runtime_slot": 625
+  },
+  "HET_H2NO3PKA": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_H2NO3PAK",
+    "reaction_order": 1.0,
+    "runtime_slot": 626
+  },
+  "HET_H2NO3PIB": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_H2NO3PBIJ",
+    "reaction_order": 2.0,
+    "runtime_slot": 627
+  },
+  "HET_H2NO3PJB": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_H2NO3PBIJ",
+    "reaction_order": 2.0,
+    "runtime_slot": 627
+  },
+  "HET_H2NO3PKB": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_H2NO3PBK",
+    "reaction_order": 2.0,
+    "runtime_slot": 628
+  },
+  "HET_CLN3_WAI": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_CLN3_WAI",
+    "reaction_order": 1.0,
+    "runtime_slot": 629
+  },
+  "HET_CLN3_WAJ": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_CLN3_WAJ",
+    "reaction_order": 1.0,
+    "runtime_slot": 630
+  },
+  "HET_CLN3_ACLJ": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_CLN3_ACLJ",
+    "reaction_order": 2.0,
+    "runtime_slot": 631
+  },
+  "SOAphot01": {
+    "status": "represented",
+    "rate_type": "PHOTOLYSIS",
+    "required_provider": "NO2_RACM2",
+    "photolysis_slot": 53,
+    "runtime_slot": 3
+  },
+  "HET_SO2_H2O2": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_SO2H",
+    "reaction_order": 2.0,
+    "runtime_slot": 632
+  },
+  "HET_SO2_O3": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_SO2O",
+    "reaction_order": 2.0,
+    "runtime_slot": 633
+  },
+  "HET_SO2_MEPX": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_SO2M",
+    "reaction_order": 2.0,
+    "runtime_slot": 634
+  },
+  "HET_SO2_PACD": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_SO2P",
+    "reaction_order": 2.0,
+    "runtime_slot": 635
+  },
+  "HET_SO2_NO2": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_SO2N",
+    "reaction_order": 2.0,
+    "runtime_slot": 636
+  },
+  "HET_SO2_TMI": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_SO2T",
+    "reaction_order": 3.0,
+    "runtime_slot": 637
+  },
+  "HET_SO2_HCHO": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_HMSP",
+    "reaction_order": 2.0,
+    "runtime_slot": 638
+  },
+  "HET_SO2_HNO4": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_HNO4",
+    "reaction_order": 2.0,
+    "runtime_slot": 639
+  },
+  "HET_HMS_L1": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_HMSL1",
+    "reaction_order": 2.0,
+    "runtime_slot": 640
+  },
+  "HET_HMS_L2": {
+    "status": "represented",
+    "rate_type": "USER_DEFINED",
+    "required_provider": "HETERO_HMSL2",
+    "reaction_order": 1.0,
+    "runtime_slot": 641
+  }
+}

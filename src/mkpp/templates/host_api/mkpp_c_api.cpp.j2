@@ -32,12 +32,21 @@ static const std::unordered_map<std::string, int> SPECIES_NAME_MAP = {
 static const std::unordered_map<std::string, int> PHOTOLYSIS_NAME_MAP = {
 {% if photolysis_reactions %}
 {% for ph in photolysis_reactions %}
-    {"{{ ph.name | default('J_' ~ loop.index) }}", {{ loop.index0 }}},
+    {"J_{{ loop.index }}", {{ loop.index0 }}},
+{% if ph.name and ph.name != 'J_' ~ loop.index %}
+    {"{{ ph.name }}", {{ ph.provider_slot | default(loop.index0) }}},
+{% endif %}
 {% endfor %}
 {% endif %}
 };
 
-int validate_state_view(mkpp_handle_impl& impl) {
+int validate_state_view(mkpp_handle_impl& impl{% if requires_external_rates %}, bool require_rates = false{% endif %}) {
+{% if requires_external_rates %}
+    if (require_rates && !impl.photolysis_rates.data()) {
+        impl.set_error("FATAL ERROR: required external rate parameters are not bound");
+        return MKPP_ERROR_NULL_POINTER;
+    }
+{% endif %}
     if (!impl.species_conc.data()) {
         impl.set_error("FATAL ERROR: species concentration pointer is not bound");
         return MKPP_ERROR_NULL_POINTER;
@@ -257,7 +266,7 @@ int mkpp_integrate(mkpp_handle_t handle, double dt) {
         impl->set_error("FATAL ERROR: MKPP handle must be initialized before integration");
         return MKPP_ERROR_INVALID_STATE;
     }
-    const int state_status = validate_state_view(*impl);
+    const int state_status = validate_state_view(*impl{% if requires_external_rates %}, true{% endif %});
     if (state_status != MKPP_SUCCESS) {
         return state_status;
     }
@@ -296,7 +305,7 @@ int mkpp_evaluate_rates(mkpp_handle_t handle, double* rates_out) {
         impl->set_error("FATAL ERROR: MKPP handle must be initialized before rates evaluation");
         return MKPP_ERROR_INVALID_STATE;
     }
-    const int state_status = validate_state_view(*impl);
+    const int state_status = validate_state_view(*impl{% if requires_external_rates %}, true{% endif %});
     if (state_status != MKPP_SUCCESS) {
         return state_status;
     }
@@ -335,7 +344,7 @@ int mkpp_evaluate_jacobian(mkpp_handle_t handle, double* jac_out) {
         impl->set_error("FATAL ERROR: MKPP handle must be initialized before Jacobian evaluation");
         return MKPP_ERROR_INVALID_STATE;
     }
-    const int state_status = validate_state_view(*impl);
+    const int state_status = validate_state_view(*impl{% if requires_external_rates %}, true{% endif %});
     if (state_status != MKPP_SUCCESS) {
         return state_status;
     }

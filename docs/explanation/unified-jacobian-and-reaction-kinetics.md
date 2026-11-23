@@ -45,8 +45,8 @@ In MKPP, $J_{\text{photo}}$ is evaluated dynamically as a continuous function of
 ### 1.4 EP2 & EP3 (Specialized Termolecular / Multi-Channel Rates)
 Specialized reactions with parallel or complex pressure dependencies:
 
-- **EP2**: $k(T) = K_0 + \frac{K_3}{1 + K_3 / K_2}$ where $K_i = A_i \exp(-C_i / T)$.
-- **EP3**: $k(T, M) = K_1 + K_2 \cdot [M]$ where $K_i = A_i \exp(-C_i / T)$.
+- **EP2** — $k(T, M) = K_0 + \frac{K_3 [M]}{1 + K_3 [M] / K_2}$, where $K_i = A_i \exp(C_i / T)$ for the signed parameters used by the rate evaluator. MKPP uses the `AIR` species concentration when present, then `M`, then the air density provided by the runtime. For the bimolecular HNO₃ + OH reaction in molecule-based units, $[M]$ is in molecules/cm³, $K_0$ and $K_2$ are in cm³/(molecule·s), and $K_3$ is in cm⁶/(molecule²·s). Use a consistent concentration basis for the density and rate parameters.
+- **EP3** — $k(T,M)=K_1+K_2[M]+A_3\exp(C_3/T)$, where $K_i=A_i(T/300)^{B_i}\exp(C_i/T)$ for the signed input convention. The temperature powers default to zero. The third term is used when `A3` is supplied.
 
 ### 1.5 HETEROGENEOUS (Gas-to-Aerosol / Surface Reactions)
 Pseudo-first-order uptake of gas species onto aerosol particle surfaces ($N_2O_5$ hydrolysis, $SO_2$ oxidation, $HNO_3$ condensation):

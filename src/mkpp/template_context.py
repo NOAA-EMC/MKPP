@@ -390,6 +390,9 @@ def build_template_context(
         "has_photolysis": has_photolysis,
         "num_photolysis": num_photolysis,
         "num_runtime_parameters": num_photolysis,
+        "requires_external_rates": any(
+            r.reaction_type.upper() == "USER_DEFINED" and "external rate slot" in r.parameters for r in mech.reactions
+        ),
         "tolerance_arrays": tolerance_arrays,
         "initial_step_seed": initial_step_seed,
         "simd_backend": simd_backend,

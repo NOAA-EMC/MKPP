@@ -1,0 +1,17 @@
+{
+  "reference_release": "CMAQv6.0_9Oct2026",
+  "source": {
+    "path": "CCTM/src/cloud/acm_ae6/aqchem.F",
+    "git_blob": "64879d8b89bca1b998192f2c29f2876e425c278f"
+  },
+  "process": "cloud sulfate production",
+  "pathways": ["H2O2", "O3", "TMI", "OP1", "PAA"],
+  "temperature_units": "K",
+  "cloud_water_volume_units": "L/m^3 of air",
+  "time_step_units": "s",
+  "dissolved_concentration_units": "mol/L of cloudwater",
+  "available_concentration_units": "mol/L of cloudwater, including gas reservoir",
+  "output_tendency_units": "molecules/cm^3/s",
+  "dissolved_state": ["H+", "SO2", "HSO3", "SO3", "H2O2", "O3", "OP1", "PAA", "FE3+", "MN2+", "SO4"],
+  "available_state": ["SIV", "H2O2", "O3", "OP1", "PAA"]
+}
