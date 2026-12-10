@@ -304,21 +304,22 @@ namespace mkpp::generated::chapman {
           detail::compute_thermal_table(temp, thermal);
           double shared[1];
           detail::compute_shared_table(state_local, thermal, shared, temp);
-          double J_values[NUM_SPECIES * NUM_SPECIES] = {};
+          double J_values[12] = {};
           detail::compute_jacobian_chunk_0(state_local, J_values, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
           // Analytical Jacobian & Iteration Matrix W = inv_g_dt*I - J (sparse)
-          double J_1_0 = J_values[2 * NUM_SPECIES + 3];
-          double J_1_1 = J_values[2 * NUM_SPECIES + 2];
-          double J_1_2 = J_values[2 * NUM_SPECIES + 0];
-          double J_1_3 = J_values[2 * NUM_SPECIES + 1];
-          double J_2_0 = J_values[0 * NUM_SPECIES + 3];
-          double J_2_1 = J_values[0 * NUM_SPECIES + 2];
-          double J_2_2 = J_values[0 * NUM_SPECIES + 0];
-          double J_2_3 = J_values[0 * NUM_SPECIES + 1];
-          double J_3_0 = J_values[1 * NUM_SPECIES + 3];
-          double J_3_1 = J_values[1 * NUM_SPECIES + 2];
-          double J_3_2 = J_values[1 * NUM_SPECIES + 0];
-          double J_3_3 = J_values[1 * NUM_SPECIES + 1];
+          // Read the compact Jacobian in the dense solver's logical order.
+          double J_1_0 = J_values[11];
+          double J_1_1 = J_values[10];
+          double J_1_2 = J_values[8];
+          double J_1_3 = J_values[9];
+          double J_2_0 = J_values[3];
+          double J_2_1 = J_values[2];
+          double J_2_2 = J_values[0];
+          double J_2_3 = J_values[1];
+          double J_3_0 = J_values[7];
+          double J_3_1 = J_values[6];
+          double J_3_2 = J_values[4];
+          double J_3_3 = J_values[5];
           double W_values[NUM_SPECIES * NUM_SPECIES] = {};
           W_values[0 * NUM_SPECIES + 0] = inv_g_dt;
           W_values[1 * NUM_SPECIES + 0] = -J_1_0;
@@ -373,6 +374,8 @@ namespace mkpp::generated::chapman {
           stage_state_2[2] = Y2_1;
           stage_state_2[0] = Y2_2;
           stage_state_2[1] = Y2_3;
+          // Refresh the state-dependent table at Y2 before evaluating rates.
+          detail::compute_shared_table(stage_state_2, thermal, shared, temp);
           double F_values_2[NUM_SPECIES];
           detail::compute_rates_chunk_0(stage_state_2, F_values_2, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
           double F2_0 = F_values_2[3];
