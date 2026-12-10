@@ -9,18 +9,34 @@ from pathlib import Path
 def eval_jacobian_eqn(eqn_str, state_list, jvals_list=None, local_vars=None):
     if jvals_list is None:
         jvals_list = [1.0e-5] * 128
-    eqn = eqn_str.replace("exp(", "math.exp(")
+    eqn = eqn_str.replace("Kokkos::", "")
+    eqn = eqn.replace("exp(", "math.exp(")
     eqn = eqn.replace("log(", "math.log(")
     eqn = re.sub(r"state\((\d+)\)", r"state_list[\1]", eqn)
+    eqn = re.sub(r"state\[(\d+)\]", r"state_list[\1]", eqn)
     eqn = re.sub(r"jvals\[(\d+)\]", r"jvals_list[\1]", eqn)
     eval_globals = {
         "math": math,
         "log": math.log,
+        "log2": math.log2,
+        "log10": math.log10,
         "exp": math.exp,
         "pow": math.pow,
+        "sqrt": math.sqrt,
+        "fabs": math.fabs,
         "M_LN10": math.log(10.0),
         "state_list": state_list,
         "jvals_list": jvals_list,
+        "thermal": [1.0] * 1024,
+        "shared": [1.0] * 1024,
+        "temp": 300.0,
+        "Temp": 300.0,
+        "rh": 0.5,
+        "RH": 0.5,
+        "air_density": 2.46e19,
+        "AirDensity": 2.46e19,
+        "clw": 0.0,
+        "CLW": 0.0,
     }
     if local_vars:
         eval_globals.update(local_vars)
@@ -103,17 +119,34 @@ def main():
             r"jacobian\.at_slot\(\d+\s*,\s*(\d+)\s*,\s*(\d+)\)\s*=\s*(.+?);",
             jac_body,
         )
+        # Compiled chunks write packed Jacobian slots, e.g. "jacobian[3] = ...;".
+        # The public compute_jacobian in the header scatters those slots into
+        # logical (row, col) positions, e.g. "J_block(0, 4) = jacobian_local[3];".
+        matches_jacobian_slots = re.findall(r"jacobian\[(\d+)\]\s*=\s*(.+?);", jac_body)
+        slot_to_idx = {
+            int(slot): int(row) * num_species + int(col)
+            for row, col, slot in re.findall(
+                r"J_block\((\d+)\s*,\s*(\d+)\)\s*=\s*jacobian_local\[(\d+)\]\s*;",
+                content,
+            )
+        }
         matches_2d = re.findall(
             r"J_block\((?:Species::)?([a-zA-Z0-9_]+),\s*(?:Species::)?([a-zA-Z0-9_]+)\)\s*=\s*(.+?);",
             jac_body,
         )
 
-        if not matches_1d and not matches_2d and not matches_compiled and not matches_accessor and not matches_slots:
+        if not (matches_1d or matches_2d or matches_compiled or matches_accessor or matches_slots or matches_jacobian_slots):
             print("No Jacobian block found in HPP!", file=sys.stderr)
             sys.exit(1)
 
         computed_J = {}
-        if matches_1d:
+        if matches_jacobian_slots:
+            for slot_str, eqn in matches_jacobian_slots:
+                slot = int(slot_str)
+                idx = slot_to_idx.get(slot, slot)
+                val = eval_jacobian_eqn(eqn, state_list, local_vars=local_vars)
+                computed_J[idx] = val
+        elif matches_1d:
             for idx_str, eqn in matches_1d:
                 idx = int(idx_str)
                 val = eval_jacobian_eqn(eqn, state_list, local_vars=local_vars)
