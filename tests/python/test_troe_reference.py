@@ -17,18 +17,22 @@ CATALOG = ROOT / "mechanisms/openatmos/ts1/mechanism.json"
 def test_catalog_troe_rates_match_micm_reference():
     mechanism = load_mechanism(CATALOG)
     reference = json.loads(REFERENCE.read_text())["reactions"]
+    # Convert mol/m³ in the MICM reference to molecule/cm³ in MKPP.
+    kinetic_per_si = 6.02214076e17
     for reaction, expected in zip(mechanism.reactions, reference, strict=True):
         if expected["type"] != "TROE":
             continue
+        order = sum(reactant.get("coefficient", 1.0) for reactant in expected["reactants"])
         (flux,) = _build_f_total(replace(mechanism, reactions=[reaction]))["reaction_fluxes"]
         for temperature in (240.0, 298.0, 320.0):
             for density in (1e17, 1e18, 2.5e19):
                 low = expected["k0_A"] * (temperature / 300) ** expected["k0_B"]
-                low *= density * math.exp(expected["k0_C"] / temperature)
+                low *= (density / kinetic_per_si) * math.exp(expected["k0_C"] / temperature)
                 high = expected["kinf_A"] * (temperature / 300) ** expected["kinf_B"]
                 high *= math.exp(expected["kinf_C"] / temperature)
                 ratio = low / high
                 rate = low / (1 + ratio) * expected["Fc"] ** (1 / (1 + math.log10(ratio) ** 2))
+                rate *= kinetic_per_si ** (1 - order)
                 values = {"Temp": temperature, "C_M": density, "C_AIR": density, "M_density": density}
                 actual = float(flux.subs({symbol: values.get(symbol.name, 1.0) for symbol in flux.free_symbols}))
                 assert actual == pytest.approx(rate, rel=1e-10, abs=0)
