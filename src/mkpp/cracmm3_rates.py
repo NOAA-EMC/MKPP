@@ -943,7 +943,7 @@ def pack_runtime_rates(
         if not isinstance(provider, str) or type(slot) is not int or type(position) is not int:
             raise ValueError(f"missing or invalid runtime slot for {reaction}; regenerate conversion coverage")
         invalid_order = order is not None and (
-            not isinstance(order, (int, float)) or not math.isfinite(order) or order < 1 or order % 1 != 0
+            not isinstance(order, int | float) or not math.isfinite(order) or order < 1 or order % 1 != 0
         )
         if slot < 0 or position < 0 or invalid_order:
             raise ValueError(f"invalid runtime slot or reaction order for {reaction}")
@@ -981,7 +981,7 @@ def modal_species_number_concentrations(
     for name, metadata in modal_species.items():
         mode = metadata["mode"]
         weight = metadata["molecular_weight_g_mol"]
-        if not isinstance(mode, str) or not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight <= 0:
+        if not isinstance(mode, str) or not isinstance(weight, int | float) or not math.isfinite(weight) or weight <= 0:
             raise ValueError(f"invalid mode or molecular weight for {name}")
         if mode not in aerosol_masses or name not in aerosol_masses[mode]:
             raise ValueError(f"missing mass for {name} in {mode} mode")
