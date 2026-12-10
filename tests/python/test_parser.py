@@ -1,7 +1,9 @@
+import copy
 import json
 import time
 
 import pytest
+import yaml
 from mkpp.model import CompilationError
 from mkpp.parser import (
     detect_config_format,
@@ -9,6 +11,15 @@ from mkpp.parser import (
     load_mechanism,
     parse_mechanism_micm,
 )
+
+
+@pytest.fixture(params=["SafeLoader", "CSafeLoader"])
+def safe_yaml_loader(request, monkeypatch):
+    """Exercise both safe YAML implementations when LibYAML is available."""
+    loader = getattr(yaml, request.param, None)
+    if loader is None:
+        pytest.skip("PyYAML was built without LibYAML")
+    monkeypatch.setattr("mkpp.parser._SAFE_YAML_LOADER", loader)
 
 
 def test_parse_complex_troe_parameters():
@@ -32,6 +43,143 @@ def test_parse_complex_troe_parameters():
     assert "k0" in mech.reactions[0].parameters
     assert mech.reactions[0].parameters["k0"]["A"] == 1.0
     assert mech.reactions[0].parameters["kinf"]["C"] == 6.0
+
+
+def test_rate_units_default_to_kinetic_without_mutating_input():
+    data = {
+        "species": [{"name": "A"}, {"name": "B"}],
+        "reactions": [
+            {
+                "type": "ARRHENIUS",
+                "reactants": {"A": 1},
+                "products": {"B": 1},
+                "A": 4.0e-12,
+            }
+        ],
+    }
+    original = copy.deepcopy(data)
+
+    mechanism = parse_mechanism_micm("kinetic_default", data)
+
+    assert mechanism.source_rate_units == "kinetic"
+    assert mechanism.reactions[0].parameters["A"] == 4.0e-12
+    assert data == original
+
+
+def test_explicit_kinetic_rate_units_are_normalized_without_input_mutation():
+    data = {
+        "metadata": {"rate_units": "KiNeTiC"},
+        "species": [{"name": "A"}, {"name": "B"}],
+        "reactions": [
+            {
+                "type": "ARRHENIUS",
+                "reactants": {"A": 1},
+                "products": {"B": 1},
+                "A": 4.0e-12,
+            }
+        ],
+    }
+    original = copy.deepcopy(data)
+
+    mechanism = parse_mechanism_micm("explicit_kinetic", data)
+
+    assert mechanism.source_rate_units == "kinetic"
+    assert mechanism.metadata == data["metadata"]
+    assert mechanism.reactions[0].parameters["A"] == 4.0e-12
+    assert data == original
+
+
+@pytest.mark.parametrize("rate_units", ["molar", "", None])
+def test_invalid_rate_units_name_the_value_and_accepted_choices(rate_units):
+    data = {
+        "metadata": {"rate_units": rate_units},
+        "species": [{"name": "A"}],
+        "reactions": [],
+    }
+
+    with pytest.raises(CompilationError) as exc_info:
+        parse_mechanism_micm("invalid_units", data)
+
+    assert exc_info.value.stage == "parsing"
+    assert "Invalid metadata.rate_units" in exc_info.value.message
+    assert "accepted values are 'kinetic' and 'SI'" in exc_info.value.message
+
+
+@pytest.mark.parametrize(
+    ("reaction", "message"),
+    [
+        ({"type": "TUNNELING", "reactants": {"A": 1}, "products": {"B": 1}, "A": 2.0}, "TUNNELING"),
+        (
+            {"type": "CUSTOM_RATE", "reactants": {"A": 1}, "products": {"B": 1}, "A": 2.0},
+            "CUSTOM_RATE",
+        ),
+        (
+            {"type": "ARRHENIUS", "reactants": {"A": 1}, "products": {"B": 1}, "A": "A_runtime"},
+            "coefficient 'A' must be a finite numeric value",
+        ),
+        (
+            {"type": "ARRHENIUS", "reactants": {"A": 1}, "products": {"B": 1}, "A": float("nan")},
+            "coefficient 'A' must be a finite numeric value",
+        ),
+        (
+            {"type": "ARRHENIUS", "reactants": {}, "products": {"B": 1}, "A": 1.0e308},
+            "outside the convertible numeric range",
+        ),
+        (
+            {
+                "type": "TROE",
+                "reactants": {"A": 1},
+                "products": {"B": 1},
+                "k0": [],
+                "kinf": {"A": 1.0},
+            },
+            "coefficient group 'k0' must be a dictionary",
+        ),
+        (
+            {"type": "ARRHENIUS", "reactants": {"A": 1.5}, "products": {"B": 1}, "A": 2.0},
+            "does not support reactant exponent 1.5",
+        ),
+        (
+            {"type": "ARRHENIUS", "reactants": {"A": -1}, "products": {"B": 1}, "A": 2.0},
+            "does not support reactant exponent -1.0",
+        ),
+    ],
+)
+def test_unsafe_si_reactions_fail_with_reaction_context(reaction, message):
+    data = {
+        "metadata": {"rate_units": "SI"},
+        "species": [{"name": "A"}, {"name": "B"}],
+        "reactions": [reaction],
+    }
+
+    with pytest.raises(CompilationError, match=message) as exc_info:
+        parse_mechanism_micm("unsafe_si", data)
+
+    assert exc_info.value.stage == "validation"
+    assert exc_info.value.reaction_index == 0
+
+
+def test_unsafe_later_reaction_does_not_mutate_earlier_si_coefficients():
+    data = {
+        "metadata": {"rate_units": "SI"},
+        "species": [{"name": "A"}, {"name": "B"}, {"name": "C"}],
+        "reactions": [
+            {
+                "type": "ARRHENIUS",
+                "reactants": {"A": 1, "B": 1},
+                "products": {"C": 1},
+                "A": 2.0,
+            },
+            {"type": "CUSTOM_RATE", "reactants": {"A": 1}, "products": {"B": 1}, "A": 1.0},
+        ],
+    }
+    original = copy.deepcopy(data)
+
+    with pytest.raises(CompilationError) as exc_info:
+        parse_mechanism_micm("mixed_si", data)
+
+    assert exc_info.value.reaction_index == 1
+    assert data == original
 
 
 def test_openatmos_background_species_are_not_implicitly_fixed():
@@ -137,7 +285,7 @@ initial_concentrations:
     assert env.initial_concentrations["O3"] == 1e-6
 
 
-def test_load_mechanism_and_environment_json_parity(tmp_path):
+def test_load_mechanism_and_environment_json_parity(tmp_path, safe_yaml_loader):
     mech_dict = {
         "species": [{"name": "O3"}, {"name": "NO"}, {"name": "NO2"}],
         "reactions": [
@@ -165,8 +313,6 @@ def test_load_mechanism_and_environment_json_parity(tmp_path):
     yaml_env = tmp_path / "env.yaml"
     json_env = tmp_path / "env.json"
 
-    import yaml
-
     yaml_mech.write_text(yaml.dump(mech_dict))
     json_mech.write_text(json.dumps(mech_dict))
     yaml_env.write_text(yaml.dump(env_dict))
@@ -183,6 +329,20 @@ def test_load_mechanism_and_environment_json_parity(tmp_path):
     e_json = load_environment(json_env)
 
     assert e_yaml == e_json
+
+
+@pytest.mark.parametrize("load_config", [load_mechanism, load_environment])
+@pytest.mark.parametrize("document", ["species: [ unclosed_list", "!!python/object/apply:builtins.str [unsafe]"])
+def test_yaml_loaders_reject_invalid_documents(tmp_path, safe_yaml_loader, load_config, document):
+    config_path = tmp_path / "invalid.yaml"
+    config_path.write_text(document)
+
+    with pytest.raises(CompilationError) as exc_info:
+        load_config(config_path)
+
+    assert exc_info.value.stage == "parsing"
+    assert "YAML syntax error" in exc_info.value.message
+    assert exc_info.value.yaml_location.startswith(f"{config_path}:")
 
 
 def test_reject_invalid_or_legacy_formats(tmp_path):
@@ -235,8 +395,6 @@ def test_parser_performance_benchmark(tmp_path):
     yaml_path = tmp_path / "large_mech.yaml"
 
     json_path.write_text(json.dumps(mech_dict))
-    import yaml
-
     yaml_path.write_text(yaml.dump(mech_dict))
 
     # Time CPU rather than wall clock. This benchmark runs under pytest-xdist on
