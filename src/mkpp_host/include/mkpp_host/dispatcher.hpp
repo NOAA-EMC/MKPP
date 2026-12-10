@@ -46,7 +46,7 @@ inline JvalsView<MemorySpace> zero_jvals(std::size_t extent) {
     using MutableView = Kokkos::View<double*, MemorySpace>;
     // Sized above every mechanism's reaction-slot count (TS1 uses 547) so the
     // shared array covers all in-tree callers without growth.
-    constexpr std::size_t kCapacity = 1024;
+    static constexpr std::size_t kCapacity = 1024;
     static const MutableView& shared = *new MutableView([] {
         MutableView zeros("MKPP_ZeroJvals", kCapacity);
         Kokkos::deep_copy(zeros, 0.0);

@@ -36,4 +36,6 @@ jobs:
           OMP_NUM_THREADS: '4'
           OMP_PROC_BIND: 'false'
           MKPP_TEST_KOKKOS_ROOT: ${{ runner.temp }}/kokkos-install
-        run: python -m pytest -o addopts='' -q tests/python/test_compact_plan.py tests/test_native_cell_scaling.py
+        run: >-
+          python -m pytest -o addopts='' -q tests/python/test_compact_plan.py
+          tests/test_native_cell_scaling.py tests/test_native_stage_shared.py

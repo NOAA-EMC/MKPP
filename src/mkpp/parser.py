@@ -234,8 +234,14 @@ def parse_mechanism_micm(
                 message="Species in OpenAtmos v1 mechanism must have a name",
             )
         sp_name = s.get("name")
-        # Default to GAS if not specified in basic MICM
-        phase = PhaseMode.GAS
+        phase_name = s.get("phase", "gas")
+        try:
+            phase = PhaseMode(phase_name)
+        except ValueError as error:
+            raise CompilationError(
+                stage="validation",
+                message=f"Unsupported phase {phase_name!r} for species {sp_name}",
+            ) from error
         sp_type = str(s.get("type", "")).lower()
         sp_role = str(s.get("role", "")).lower()
         # Only explicit OpenAtmos fixed roles and the conventional third-body
@@ -451,10 +457,19 @@ def parse_mechanism_micm(
             )
         cloud_gated = True
 
+    representation = data.get("aerosol_representation", "bulk")
+    try:
+        aerosol_representation = AerosolRepresentation(representation)
+    except ValueError as error:
+        raise CompilationError(
+            stage="validation",
+            message=f"Unsupported aerosol representation {representation!r}",
+        ) from error
+
     return MechanismDefinition(
         name=name,
         description=data.get("description", ""),
-        aerosol_representation=AerosolRepresentation.BULK,
+        aerosol_representation=aerosol_representation,
         species=species,
         phases=phases,
         reactions=reactions,

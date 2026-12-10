@@ -6,6 +6,7 @@ calls, only pre-computed data.
 """
 
 import math
+import os
 import re
 from typing import Any
 
@@ -14,6 +15,15 @@ from .factorization_plan import make_factorization_plan
 from .format_eqn import format_eqn
 from .model import MechanismDefinition, SymbolicLUPlan
 from .rosenbrock import SOLVER_COEFFICIENTS
+
+
+def mechanism_reciprocal_pivots() -> bool:
+    """Experimental reciprocal-pivot LU generation (NOT bit-identical).
+
+    Opt-in via MKPP_RECIPROCAL_PIVOTS=1 so A/B experiments never silently
+    change the shipped artifacts' numerics. Default off: divisions, matching
+    the validated bit-identical path."""
+    return os.environ.get("MKPP_RECIPROCAL_PIVOTS", "") not in ("", "0", "false", "False")
 
 
 def build_template_context(
@@ -390,6 +400,9 @@ def build_template_context(
         "has_photolysis": has_photolysis,
         "num_photolysis": num_photolysis,
         "num_runtime_parameters": num_photolysis,
+        "requires_external_rates": any(
+            r.reaction_type.upper() == "USER_DEFINED" and "external rate slot" in r.parameters for r in mech.reactions
+        ),
         "tolerance_arrays": tolerance_arrays,
         "initial_step_seed": initial_step_seed,
         "simd_backend": simd_backend,
@@ -467,6 +480,13 @@ def build_template_context(
     context["rate_flux_cse_hoist"] = rate_flux_cse_hoist
     context["rate_flux_exprs_hoist"] = rate_flux_exprs_hoist
 
+    def _unit_stride_expression(expression: str) -> str:
+        """state(i) (StrideView call) -> state[i] (contiguous array subscript).
+
+        Only the generated accessor name is rewritten; species indices are
+        integer literals, so this cannot touch user identifiers."""
+        return re.sub(r"\bstate\((\d+)\)", r"state[\1]", expression)
+
     # --- Kernel function context: state(i)-based expressions ---
     # These use state_var="state" and use_parentheses=True for kernel function templates
     # (compute_rates, compute_jacobian, compute_adjoint, compute_tlm)
@@ -488,7 +508,7 @@ def build_template_context(
                 temperature=environment_temperature,
                 air_density=environment_air_density,
             )
-            rate_exprs_state.append(eqn)
+            rate_exprs_state.append(_unit_stride_expression(eqn))
     context["rate_exprs_state"] = rate_exprs_state
 
     jacobian_entries_state = []
@@ -506,35 +526,271 @@ def build_template_context(
                         temperature=environment_temperature,
                         air_density=environment_air_density,
                     )
-                    jacobian_entries_state.append((i, j, eqn))
+                    jacobian_entries_state.append((i, j, _unit_stride_expression(eqn)))
     context["jacobian_entries_state"] = jacobian_entries_state
 
     # Bound the expression-heavy code into independently compiled units.  The
     # context owns this metadata (rather than the CLI) so direct template users
     # and the compiler always select the same generated-artifact pathway.
+    # Chunk expressions are emitted against a contiguous, unit-stride state
+    # array (state[k]); callers gather the (possibly LayoutLeft-strided)
+    # per-cell state into such an array once per evaluation. StrideView stays
+    # in the accessor for direct users, but raw device pointers remove the
+    # per-access multiply (and, for compact Jacobians, the per-store branch)
+    # from the exponent-dense chemistry. The gather is a copy, so aliasing
+    # between state and outputs cannot occur: __restrict__ is exact.
     def _chunk(items: list[Any], size: int) -> list[list[Any]]:
         return [items[index : index + size] for index in range(0, len(items), size)]
 
     def _layout_aware_expression(expression: str) -> str:
         return expression
 
+    # --- Source-level CSE for repeated pure math calls ---------------------
+    # The emitted rate/Jacobian expressions repeat identical
+    # Kokkos::exp/pow/log calls (e.g. exp(700.0/Temp) hundreds of times) and,
+    # for falloff reactions, whole identical composite factors. Clang/GCC
+    # recover only a fraction of these (exp has errno side effects), leaving
+    # hundreds of redundant libm calls per cell evaluation. Hoisting each
+    # repeated call shape to a `const double cse_N` local inside its chunk is
+    # bit-identical (the same call, evaluated once, same IEEE value) and
+    # device-portable (plain locals). Extraction is innermost-first so nested
+    # composites (pow(0.6, 1/(...log(...)^2...))) collapse bottom-up; only
+    # call shapes occurring >=2 times within the same chunk are hoisted, and
+    # only when the call is pure (Kokkos::exp/pow/log/log2/log10/sqrt/fabs or
+    # a previously hoisted cse variable). This deliberately bounds register
+    # pressure on GPU: CSE is chunk-local, exactly like the compiled-chunk
+    # splitting that already bounds per-kernel register use.
+    _PURE_CALLS = ("exp", "pow", "log", "log2", "log10", "sqrt", "fabs")
+
+    def _balanced_call_end(text: str, open_paren: int) -> int:
+        depth = 0
+        for pos in range(open_paren, len(text)):
+            ch = text[pos]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    return pos
+        return -1
+
+    def _innermost_pure_calls(text: str) -> list[tuple[int, int, str]]:
+        """All innermost pure Kokkos:: call spans (start, end_exclusive, shape)."""
+        spans: list[tuple[int, int, str]] = []
+        for fn in _PURE_CALLS:
+            needle = f"Kokkos::{fn}("
+            start = 0
+            while True:
+                idx = text.find(needle, start)
+                if idx < 0:
+                    break
+                open_paren = idx + len(needle) - 1
+                end = _balanced_call_end(text, open_paren)
+                if end < 0:
+                    break
+                inner = text[open_paren + 1 : end]
+                # Innermost: argument contains no further pure call.
+                if not any(f"Kokkos::{f}(" in inner for f in _PURE_CALLS):
+                    spans.append((idx, end + 1, text[idx : end + 1]))
+                start = end + 1
+        spans.sort()
+        return spans
+
+    def _apply_cse_to_chunk(expressions: list[str]) -> tuple[list[str], list[tuple[str, str]]]:
+        """Replace repeated innermost pure calls with chunk-local temporaries.
+
+        Returns (rewritten_expressions, [(var, rhs), ...]) with temporaries in
+        dependency order (a temporary's rhs only references earlier ones)."""
+        from collections import Counter
+
+        exprs = list(expressions)
+        temporaries: list[tuple[str, str]] = []
+        counter = 0
+        while True:
+            counts: Counter[str] = Counter()
+            for expr in exprs:
+                for _s, _e, shape in _innermost_pure_calls(expr):
+                    counts[shape] += 1
+            repeated = [shape for shape, n in counts.items() if n >= 2]
+            if not repeated:
+                break
+            # Shortest shapes first: a repeated inner call is hoisted before
+            # any composite containing it, so a temporary's rhs only ever
+            # references *earlier* temporaries (emission order == creation
+            # order). Composites become repeated once their inners collapse
+            # to the same temp variables, and are then hoisted in turn.
+            repeated.sort(key=lambda s: (len(s), s))
+            shape = repeated[0]
+            var = f"cse_{counter}"
+            counter += 1
+            temporaries.append((var, shape))
+            exprs = [expr.replace(shape, var) for expr in exprs]
+        # Drop temporaries nothing references (e.g. an inner call hoisted
+        # only because a composite was repeated, after which the composite
+        # itself was hoisted and subsumed it). Reachability must be
+        # TRANSITIVE through kept temporaries' right-hand sides, and the
+        # scan must run until fixpoint: a kept temp may reference an earlier
+        # temp that itself references an even earlier one (nested falloff /
+        # sigmoid composites). Keep creation order.
+        referenced: set[str] = set()
+        for expr in exprs:
+            referenced.update(re.findall(r"\bcse_\d+\b", expr))
+        by_var = dict(temporaries)
+        changed = True
+        while changed:
+            changed = False
+            for var in list(referenced):
+                rhs = by_var.get(var)
+                if rhs is None:
+                    continue
+                for dep in re.findall(r"\bcse_\d+\b", rhs):
+                    if dep not in referenced:
+                        referenced.add(dep)
+                        changed = True
+        kept = [(var, rhs) for (var, rhs) in temporaries if var in referenced]
+        return exprs, kept
+
+    # --- Mechanism-wide thermal table ------------------------------------
+    # Chunk-local CSE still re-evaluates every distinct temperature-only call
+    # once per chunk (e.g. exp(180.0/Temp) appears in 7 rate chunks). A
+    # call shape is "thermal" when its argument references only Temp (and
+    # numeric literals): it is then a pure function of the per-cell
+    # temperature, identical across cells/steps for a fixed cell. Hoisting
+    # the distinct thermal shapes into a shared table evaluated once per
+    # entry-point call (integrate/compute_rates/compute_jacobian) removes
+    # ~1000 redundant libm calls per TS1 evaluation. Bitwise-safe: the same
+    # call evaluated once, same IEEE value, just shared.
+    def _is_thermal_shape(shape: str) -> bool:
+        if "state[" in shape or "state(" in shape or "jvals[" in shape:
+            return False
+        # Allow only Temp, digits, operators, parens, commas, dots.
+        rest = re.sub(r"Kokkos::(?:exp|pow|log|log2|log10|sqrt|fabs)\b", "", shape)
+        rest = rest.replace("Temp", "")
+        return re.fullmatch(r"[0-9.eE+\-*/(), ]*", rest) is not None
+
+    def _collect_thermal_shapes(expression_lists: list[list[str]]) -> list[str]:
+        shapes: list[str] = []
+        seen: set[str] = set()
+        for exprs in expression_lists:
+            for expr in exprs:
+                for _s, _e, shape in _innermost_pure_calls(expr):
+                    if _is_thermal_shape(shape) and shape not in seen:
+                        seen.add(shape)
+                        shapes.append(shape)
+        # Shortest first so nested thermal composites decompose bottom-up,
+        # matching the chunk-CSE order (dependency-safe emission).
+        shapes.sort(key=lambda s: (len(s), s))
+        return shapes
+
+    thermal_shapes = _collect_thermal_shapes([rate_exprs_state, [e[2] for e in jacobian_entries_state]])
+    thermal_index = {shape: idx for idx, shape in enumerate(thermal_shapes)}
+
+    def _apply_thermal_table(expression: str) -> str:
+        # Replace longest shapes first so composite replacements cannot
+        # partially shadow a shorter distinct shape. Innermost shapes were
+        # sorted shortest-first for dependency order, but for TEXTUAL
+        # replacement inside expressions we must replace longer spans
+        # before any substring they contain.
+        for shape in sorted(thermal_index, key=len, reverse=True):
+            if shape in expression:
+                expression = expression.replace(shape, f"thermal[{thermal_index[shape]}]")
+        return expression
+
+    # --- Mechanism-wide shared-shape table -------------------------------
+    # Generalization of the thermal table: ANY innermost pure-call shape
+    # repeated across expressions (not just Temp-only ones, e.g. falloff
+    # log-cores `log(K * state[M] * pow(Temp,-x))` shared by rates and
+    # Jacobian) is evaluated for the current chemistry state into `shared[]`.
+    # Shapes must be pure functions of (state, thermal/Temp) — no jvals —
+    # so the table can be built before chunks run, from the gathered state.
+    # Thermal shapes are a subset (already replaced above); collect the rest
+    # from the thermal-rewritten expressions. Chunk CSE then only has to
+    # handle shapes local to one chunk.
+    def _collect_shared_shapes(expression_lists: list[list[str]]) -> list[str]:
+        from collections import Counter
+
+        counts: Counter[str] = Counter()
+        for exprs in expression_lists:
+            for expr in exprs:
+                for _s, _e, shape in _innermost_pure_calls(expr):
+                    if "jvals[" not in shape:
+                        counts[shape] += 1
+        shapes = [s for s, n in counts.items() if n >= 2]
+        shapes.sort(key=lambda s: (len(s), s))
+        return shapes
+
+    thermal_rate_exprs = [_apply_thermal_table(e) for e in rate_exprs_state]
+    thermal_jac_exprs = [_apply_thermal_table(e[2]) for e in jacobian_entries_state]
+    shared_shapes = _collect_shared_shapes([thermal_rate_exprs, thermal_jac_exprs])
+    shared_index = {shape: idx for idx, shape in enumerate(shared_shapes)}
+
+    def _apply_shared_table(expression: str) -> str:
+        for shape in sorted(shared_index, key=len, reverse=True):
+            if shape in expression:
+                expression = expression.replace(shape, f"shared[{shared_index[shape]}]")
+        return expression
+
+    context["shared_shapes"] = shared_shapes
+
     context["num_runtime_parameters"] = max(
         [int(slot) + 1 for expression in rate_exprs_state for slot in re.findall(r"jvals\[(\d+)\]", expression)] + [num_photolysis]
     )
-    context["compiled_rate_chunks"] = [
-        [
-            {"index": index, "expr": _layout_aware_expression(expression)}
-            for index, expression in enumerate(chunk, start=chunk_index * 32)
+    context["thermal_shapes"] = thermal_shapes
+
+    rate_raw_chunks = _chunk(rate_exprs_state, 32)
+    rate_chunks: list[dict[str, Any]] = []
+    for chunk_index, chunk in enumerate(rate_raw_chunks):
+        rewritten, temporaries = _apply_cse_to_chunk(
+            [_apply_shared_table(e) for e in thermal_rate_exprs[chunk_index * 32 : (chunk_index + 1) * 32]]
+        )
+        items = [
+            {"index": chunk_index * 32 + index, "expr": _layout_aware_expression(expression)}
+            for index, expression in enumerate(rewritten)
         ]
-        for chunk_index, chunk in enumerate(_chunk(rate_exprs_state, 32))
-    ]
-    context["compiled_jacobian_chunks"] = [
-        [
-            {"row": row, "column": column, "slot": chunk_index * 256 + index, "expr": _layout_aware_expression(expression)}
-            for index, (row, column, expression) in enumerate(chunk)
-        ]
-        for chunk_index, chunk in enumerate(_chunk(jacobian_entries_state, 256))
-    ]
+        rate_chunks.append({"temporaries": temporaries, "entries": items})
+    context["compiled_rate_chunks"] = rate_chunks
+
+    # Jacobian chunk slots are the scan positions themselves: compact_plan
+    # enumerates physical_j in jacobian_entries_state order and assigns
+    # j_slots[logical] = that enumeration index, so chunk slot ==
+    # compact.j_slots[logical(row,col)] by construction. Keep the explicit
+    # lookup (and assert on missing entries) so any future reordering of
+    # either enumeration fails loudly here instead of scrambling W.
+    _l_locs = {(e["i"], e["j"]) for e in lu_expressions if e["kind"] == "L"}
+    _u_locs = {(e["i"], e["j"]) for e in lu_expressions if e["kind"] == "U"}
+    compact_j_slots = compact_plan(N, jacobian_entries_state, permutation, _l_locs, _u_locs)["j_slots"]
+
+    jacobian_raw_chunks = _chunk(jacobian_entries_state, 256)
+    jacobian_chunks: list[dict[str, Any]] = []
+    for chunk_index, chunk in enumerate(jacobian_raw_chunks):
+        _jac_start = chunk_index * 256
+        rewritten, temporaries = _apply_cse_to_chunk(
+            [_apply_shared_table(e) for e in thermal_jac_exprs[_jac_start : _jac_start + len(chunk)]]
+        )
+        items = []
+        for index, ((row, column, _raw), expression) in enumerate(zip(chunk, rewritten)):
+            if permutation:
+                logical = (permutation.index(row), permutation.index(column))
+            else:
+                logical = (row, column)
+            slot = compact_j_slots.get(logical)
+            if slot is None:
+                raise ValueError(f"FATAL ERROR: Jacobian entry ({row},{column}) missing from compact plan")
+            if slot != chunk_index * 256 + index:
+                raise ValueError(
+                    f"FATAL ERROR: Jacobian slot mismatch for ({row},{column}): "
+                    f"compact slot {slot} != scan slot {chunk_index * 256 + index}"
+                )
+            items.append(
+                {
+                    "row": row,
+                    "column": column,
+                    "slot": slot,
+                    "expr": _layout_aware_expression(expression),
+                }
+            )
+        jacobian_chunks.append({"temporaries": temporaries, "entries": items})
+    context["compiled_jacobian_chunks"] = jacobian_chunks
 
     # Sparse LU is emitted as a separate compiled unit while retaining the
     # exact symbolic operation order selected during lowering.  L and U never
@@ -568,7 +824,14 @@ def build_template_context(
     # Unlike the reference expressions it contains no chemistry algebra.
     l_locations = {(entry["i"], entry["j"]) for entry in lu_expressions if entry["kind"] == "L"}
     u_locations = {(entry["i"], entry["j"]) for entry in lu_expressions if entry["kind"] == "U"}
-    context["compact"] = compact_plan(N, jacobian_entries_state, permutation, l_locations, u_locations)
+    context["compact"] = compact_plan(
+        N,
+        jacobian_entries_state,
+        permutation,
+        l_locations,
+        u_locations,
+        reciprocal_pivots=mechanism_reciprocal_pivots(),
+    )
     context["plan_l_pattern"] = [int((row, column) in l_locations) for row in range(N) for column in range(N)]
     context["plan_u_pattern"] = [int((row, column) in u_locations) for row in range(N) for column in range(N)]
     context["compiled_forward_steps"] = [
@@ -596,7 +859,7 @@ def build_template_context(
                             temperature=environment_temperature,
                             air_density=environment_air_density,
                         )
-                        adjoint_entries_state.append((i, j, eqn))
+                        adjoint_entries_state.append((i, j, _unit_stride_expression(eqn)))
     context["adjoint_entries_state"] = adjoint_entries_state
 
     # --- Mass projector data for project_mass_conservation template ---

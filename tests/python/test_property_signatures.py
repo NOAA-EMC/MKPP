@@ -249,6 +249,8 @@ def template_context_strategy(draw):
         "suffix": "",
         "annotated_expressions": None,
         "simd_backend": "native",
+        "thermal_shapes": [],
+        "shared_shapes": [],
         "compiled_rate_chunks": [],
         "compiled_jacobian_chunks": [],
         "compiled_lu_chunks": [],

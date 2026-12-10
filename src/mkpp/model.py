@@ -54,6 +54,19 @@ class AerosolRepresentation(Enum):
     SECTIONAL = "sectional"
 
 
+@dataclass(frozen=True)
+class WetModalState:
+    """Host-provided lognormal wet aerosol mode.
+
+    Number density is in m⁻³, wet geometric diameter is in meters, and
+    geometric standard deviation is dimensionless.
+    """
+
+    number_density: float
+    wet_geometric_diameter: float
+    geometric_standard_deviation: float
+
+
 class ReactionType(Enum):
     ARRHENIUS = "ARRHENIUS"
     TROE = "TROE"

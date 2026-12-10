@@ -1,0 +1,20 @@
+{# Mechanism-wide shared pure-call shapes (e.g. falloff log-cores): evaluated
+   for the current state from the gathered concentrations and thermal table,
+   then reused by the rate/Jacobian chunks. Shapes are innermost pure calls in
+   shortest-first order; they may reference Temp (always) and CLW
+   (cloud-gated mechanisms), matching the chunk signatures. #}
+#pragma once
+#include <Kokkos_Core.hpp>
+namespace mkpp::generated::{{ mechanism_name }}::detail {
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+compute_shared_table(const double* __restrict__ state, const double* __restrict__ thermal, double* __restrict__ shared, const double Temp{% if has_cloud_gated %}, const double CLW{% endif %}) {
+  (void)thermal;  // shapes index the thermal table directly
+{% for shape in shared_shapes %}
+  shared[{{ loop.index0 }}] = {{ shape }};
+{% endfor %}
+}
+}  // namespace mkpp::generated::{{ mechanism_name }}::detail

@@ -24,6 +24,33 @@ The native heterogeneous test uses different states, temperatures, and photolysi
 
 Random diagonally dominant systems generated from Chapman and GOCART patterns are checked against dense matrix residuals. All eight checked-in mechanisms are regenerated to keep generated artifacts consistent with the templates.
 
+## AOT codegen optimizations (this branch)
+
+Three generated-code changes, all verified bit-identical (0 ULP vs the pre-change
+generated chemistry) on TS1 with the governed scenario initial state, and ~1.7x
+faster end-to-end at 4 threads (Apple M4, Kokkos OpenMP, `-O3`):
+
+1. Chunk-local CSE: repeated pure `Kokkos::exp/pow/log/sqrt` call shapes hoisted
+   to `const double cse_N` temporaries inside each rate/Jacobian chunk.
+2. Mechanism-wide thermal table: temperature-only call shapes evaluated once per
+   entry-point call (164 shapes for TS1) instead of once per chunk/stage.
+   Tables are stack locals recomputed from the caller's per-cell temperature on
+   every entry-point/substep call - no cross-call caching, so evolving
+   temperatures are handled correctly by construction.
+4. Mechanism-wide shared-shape table: repeated state-dependent pure-call shapes
+   (falloff log-cores, 38 shapes for TS1) evaluated once per entry-point call
+   from the gathered state + thermal table, instead of once per chunk.
+3. Unrolled compact LU: straight-line Doolittle recurrences (chunked into
+   ~256-op helpers) replace the table-driven sparse factorization/solve; chunks
+   take contiguous `__restrict__` pointers with caller state gathered once per
+   evaluation (permutation-aware).
+
+Reciprocal pivots were evaluated and rejected for the default artifact: replacing
+per-entry division by one reciprocal per pivot row drifts trajectories by up to
+~2.7e7 ULP (worst relative 4.4e-9, median ~1.5e3 ULP) for a ~0-6% speedup that
+vanishes under thermal noise. The variant remains available behind
+`MKPP_RECIPROCAL_PIVOTS=1` for experimentation.
+
 ## Remaining work
 
 GPU execution and metadata placement have not been validated here. The remaining optimizations are separate experiments: bounded per-cell solver telemetry/failure handling, carry-over step estimates, validated Jacobian reuse, scheduling by measured cell stiffness, SIMD/tiled layouts, and asynchronous device-resident model coupling. No scientifically admitted MKPP/MICM/KPP performance ranking is claimed by this PR.

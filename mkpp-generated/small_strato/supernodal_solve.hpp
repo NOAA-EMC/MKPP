@@ -6,52 +6,38 @@ void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
-solve_plan(const double* lu, const double* rhs, double* solution) {
+solve_plan_forward_chunk_0(const double* __restrict__ lu, double* __restrict__ work, const double* __restrict__ rhs) {
+  work[0] = rhs[0];
+  work[1] = (rhs[1] - lu[1] * work[0]);
+  work[2] = ((rhs[2] - lu[4] * work[0]) - lu[5] * work[1]);
+  work[3] = ((rhs[3] - lu[10] * work[1]) - lu[11] * work[2]);
+  work[4] = (((rhs[4] - lu[16] * work[1]) - lu[17] * work[2]) - lu[18] * work[3]);
+  work[5] = (((rhs[5] - lu[22] * work[2]) - lu[23] * work[3]) - lu[24] * work[4]);
+  work[6] = ((((rhs[6] - lu[27] * work[2]) - lu[28] * work[3]) - lu[29] * work[4]) - lu[30] * work[5]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan_backward_chunk_0(const double* __restrict__ lu, const double* __restrict__ work, double* __restrict__ solution) {
+  solution[6] = (work[6] / lu[31]);
+  solution[5] = ((work[5] - lu[26] * solution[6]) / lu[25]);
+  solution[4] = (((work[4] - lu[20] * solution[5]) - lu[21] * solution[6]) / lu[19]);
+  solution[3] = ((((work[3] - lu[13] * solution[4]) - lu[14] * solution[5]) - lu[15] * solution[6]) / lu[12]);
+  solution[2] = ((((work[2] - lu[7] * solution[3]) - lu[8] * solution[4]) - lu[9] * solution[6]) / lu[6]);
+  solution[1] = ((work[1] - lu[3] * solution[4]) / lu[2]);
+  solution[0] = (work[0] / lu[0]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan(const double* __restrict__ lu, const double* __restrict__ rhs, double* __restrict__ solution) {
   constexpr int N = 7;
-  struct Entry { int column, slot; };
-  static constexpr int lower_offsets[] = { 0, 0, 1, 3, 5, 8, 11, 15 };
-  static constexpr int upper_offsets[] = { 0, 0, 1, 4, 7, 9, 10, 10 };
-  static constexpr int diagonal[] = { 0, 2, 6, 12, 19, 25, 31 };
-  static constexpr Entry lower[] = {
-    { 0, 1 },
-    { 0, 4 },
-    { 1, 5 },
-    { 1, 10 },
-    { 2, 11 },
-    { 1, 16 },
-    { 2, 17 },
-    { 3, 18 },
-    { 2, 22 },
-    { 3, 23 },
-    { 4, 24 },
-    { 2, 27 },
-    { 3, 28 },
-    { 4, 29 },
-    { 5, 30 },
-  };
-  static constexpr Entry upper[] = {
-    { 4, 3 },
-    { 3, 7 },
-    { 4, 8 },
-    { 6, 9 },
-    { 4, 13 },
-    { 5, 14 },
-    { 6, 15 },
-    { 5, 20 },
-    { 6, 21 },
-    { 6, 26 },
-  };
   double work[N];
-  for (int row = 0; row < N; ++row) {
-    work[row] = rhs[row];
-    for (int entry = lower_offsets[row]; entry < lower_offsets[row + 1]; ++entry)
-      work[row] -= lu[lower[entry].slot] * work[lower[entry].column];
-  }
-  for (int row = N - 1; row >= 0; --row) {
-    solution[row] = work[row];
-    for (int entry = upper_offsets[row]; entry < upper_offsets[row + 1]; ++entry)
-      solution[row] -= lu[upper[entry].slot] * solution[upper[entry].column];
-    solution[row] /= lu[diagonal[row]];
-  }
+  solve_plan_forward_chunk_0(lu, work, rhs);
+  solve_plan_backward_chunk_0(lu, work, solution);
 }
 }  // namespace mkpp::generated::small_strato::detail

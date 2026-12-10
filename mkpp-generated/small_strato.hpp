@@ -6,6 +6,8 @@
 #include "small_strato/host_declarations.hpp"
 #else
 #include "small_strato/accessor.hpp"
+#include "small_strato/thermal.hpp"
+#include "small_strato/shared.hpp"
 #include "small_strato/rates.hpp"
 #include "small_strato/jacobian.hpp"
 #include "small_strato/supernodal_factorize.hpp"
@@ -70,11 +72,31 @@ namespace mkpp::generated::small_strato {
        * @param jvals Array of photolysis rate constants [NUM_PHOTOLYSIS].
        */
       template <class StateView, class RateView>
-      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view) const {
+      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state_view_, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto rates_accessor = detail::make_stride_view(F_block);
-              detail::compute_rates_chunk_0(state_accessor, rates_accessor, jvals, 0.0, 0.0, 2.46e+19);
+          double state[7];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
+          const auto rates_ptr = detail::make_stride_view(F_block).data();
+          const std::size_t rates_stride = detail::make_stride_view(F_block).stride(0);
+          double thermal[1];
+          detail::compute_thermal_table(298.15, thermal);
+          double shared[1];
+          detail::compute_shared_table(state, thermal, shared, 298.15);
+          double rates_local[7];
+              detail::compute_rates_chunk_0(state, rates_local, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
+          rates_ptr[0 * rates_stride] = rates_local[0];
+          rates_ptr[1 * rates_stride] = rates_local[1];
+          rates_ptr[2 * rates_stride] = rates_local[2];
+          rates_ptr[3 * rates_stride] = rates_local[3];
+          rates_ptr[4 * rates_stride] = rates_local[4];
+          rates_ptr[5 * rates_stride] = rates_local[5];
+          rates_ptr[6 * rates_stride] = rates_local[6];
       }
 
       /**
@@ -87,116 +109,175 @@ namespace mkpp::generated::small_strato {
        * @param jvals Array of photolysis rate constants [NUM_PHOTOLYSIS].
        */
       template <class StateView, class JacView>
-      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view) const {
+      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state_view_, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto jacobian_accessor = detail::make_stride_view(J_block);
-              detail::compute_jacobian_chunk_0(state_accessor, jacobian_accessor, jvals, 0.0, 0.0, 2.46e+19);
+          double state[7];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
+          double thermal[1];
+          detail::compute_thermal_table(298.15, thermal);
+          double shared[1];
+          detail::compute_shared_table(state, thermal, shared, 298.15);
+          double jacobian_local[28] = {};
+              detail::compute_jacobian_chunk_0(state, jacobian_local, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
+          J_block(0, 0) = jacobian_local[0];
+          J_block(0, 1) = jacobian_local[1];
+          J_block(0, 2) = jacobian_local[2];
+          J_block(0, 4) = jacobian_local[3];
+          J_block(0, 5) = jacobian_local[4];
+          J_block(0, 6) = jacobian_local[5];
+          J_block(1, 1) = jacobian_local[6];
+          J_block(1, 2) = jacobian_local[7];
+          J_block(1, 5) = jacobian_local[8];
+          J_block(2, 0) = jacobian_local[9];
+          J_block(2, 1) = jacobian_local[10];
+          J_block(2, 2) = jacobian_local[11];
+          J_block(2, 3) = jacobian_local[12];
+          J_block(2, 6) = jacobian_local[13];
+          J_block(3, 0) = jacobian_local[14];
+          J_block(3, 2) = jacobian_local[15];
+          J_block(3, 3) = jacobian_local[16];
+          J_block(3, 4) = jacobian_local[17];
+          J_block(4, 0) = jacobian_local[18];
+          J_block(4, 2) = jacobian_local[19];
+          J_block(4, 3) = jacobian_local[20];
+          J_block(4, 4) = jacobian_local[21];
+          J_block(6, 0) = jacobian_local[22];
+          J_block(6, 1) = jacobian_local[23];
+          J_block(6, 2) = jacobian_local[24];
+          J_block(6, 3) = jacobian_local[25];
+          J_block(6, 4) = jacobian_local[26];
+          J_block(6, 6) = jacobian_local[27];
       }
 
 #ifdef MKPP_ENABLE_ADJOINT
       template <class StateView, class JacView>
-      KOKKOS_INLINE_FUNCTION void compute_adjoint(const StateView& state, JacView& J_adj_block, Kokkos::View<const double*, memory_space> jvals_view) const {
+      KOKKOS_INLINE_FUNCTION void compute_adjoint(const StateView& state_view_, JacView& J_adj_block, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index.
+          double state[7];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
           // --- Sparse Analytical Adjoint Jacobian Entries J_adj_block(i, j) = J^T(i, j) ---
           // J^T(O, O): d(d[O]/dt) / d[O]
-          J_adj_block(0, 0) = -1.069e-11*state(4) - 8.018e-17*state(6) - 1.576e-15*state(2);
+          J_adj_block(0, 0) = -1.069e-11*state[4] - 8.018e-17*state[6] - 1.576e-15*state[2];
           // J^T(O, O3): d(d[O3]/dt) / d[O]
-          J_adj_block(0, 2) = 8.018e-17*state(6) - 1.576e-15*state(2);
+          J_adj_block(0, 2) = 8.018e-17*state[6] - 1.576e-15*state[2];
           // J^T(O, NO): d(d[NO]/dt) / d[O]
-          J_adj_block(0, 3) = 1.069e-11*state(4);
+          J_adj_block(0, 3) = 1.069e-11*state[4];
           // J^T(O, NO2): d(d[NO2]/dt) / d[O]
-          J_adj_block(0, 4) = -1.069e-11*state(4);
+          J_adj_block(0, 4) = -1.069e-11*state[4];
           // J^T(O, O2): d(d[O2]/dt) / d[O]
-          J_adj_block(0, 6) = 1.069e-11*state(4) - 8.018e-17*state(6) + 3.152e-15*state(2);
+          J_adj_block(0, 6) = 1.069e-11*state[4] - 8.018e-17*state[6] + 3.152e-15*state[2];
           // J^T(O1D, O): d(d[O]/dt) / d[O1D]
-          J_adj_block(1, 0) = 7.11e-11*state(5);
+          J_adj_block(1, 0) = 7.11e-11*state[5];
           // J^T(O1D, O1D): d(d[O1D]/dt) / d[O1D]
-          J_adj_block(1, 1) = -7.11e-11*state(5) - 1.2e-10*state(2);
+          J_adj_block(1, 1) = -7.11e-11*state[5] - 1.2e-10*state[2];
           // J^T(O1D, O3): d(d[O3]/dt) / d[O1D]
-          J_adj_block(1, 2) = -1.2e-10*state(2);
+          J_adj_block(1, 2) = -1.2e-10*state[2];
           // J^T(O1D, O2): d(d[O2]/dt) / d[O1D]
-          J_adj_block(1, 6) = 2.4e-10*state(2);
+          J_adj_block(1, 6) = 2.4e-10*state[2];
           // J^T(O3, O): d(d[O]/dt) / d[O3]
-          J_adj_block(2, 0) = -1.576e-15*state(0) + 1.0*jvals[1];
+          J_adj_block(2, 0) = -1.576e-15*state[0] + 1.0*jvals[1];
           // J^T(O3, O1D): d(d[O1D]/dt) / d[O3]
-          J_adj_block(2, 1) = -1.2e-10*state(1) + 1.0*jvals[2];
+          J_adj_block(2, 1) = -1.2e-10*state[1] + 1.0*jvals[2];
           // J^T(O3, O3): d(d[O3]/dt) / d[O3]
-          J_adj_block(2, 2) = -6.062e-15*state(3) - 1.576e-15*state(0) - 1.2e-10*state(1) - 1.0*jvals[1] - 1.0*jvals[2];
+          J_adj_block(2, 2) = -6.062e-15*state[3] - 1.576e-15*state[0] - 1.2e-10*state[1] - 1.0*jvals[1] - 1.0*jvals[2];
           // J^T(O3, NO): d(d[NO]/dt) / d[O3]
-          J_adj_block(2, 3) = -6.062e-15*state(3);
+          J_adj_block(2, 3) = -6.062e-15*state[3];
           // J^T(O3, NO2): d(d[NO2]/dt) / d[O3]
-          J_adj_block(2, 4) = 6.062e-15*state(3);
+          J_adj_block(2, 4) = 6.062e-15*state[3];
           // J^T(O3, O2): d(d[O2]/dt) / d[O3]
-          J_adj_block(2, 6) = 6.062e-15*state(3) + 3.152e-15*state(0) + 2.4e-10*state(1) + 1.0*jvals[1] + 1.0*jvals[2];
+          J_adj_block(2, 6) = 6.062e-15*state[3] + 3.152e-15*state[0] + 2.4e-10*state[1] + 1.0*jvals[1] + 1.0*jvals[2];
           // J^T(NO, O3): d(d[O3]/dt) / d[NO]
-          J_adj_block(3, 2) = -6.062e-15*state(2);
+          J_adj_block(3, 2) = -6.062e-15*state[2];
           // J^T(NO, NO): d(d[NO]/dt) / d[NO]
-          J_adj_block(3, 3) = -6.062e-15*state(2);
+          J_adj_block(3, 3) = -6.062e-15*state[2];
           // J^T(NO, NO2): d(d[NO2]/dt) / d[NO]
-          J_adj_block(3, 4) = 6.062e-15*state(2);
+          J_adj_block(3, 4) = 6.062e-15*state[2];
           // J^T(NO, O2): d(d[O2]/dt) / d[NO]
-          J_adj_block(3, 6) = 6.062e-15*state(2);
+          J_adj_block(3, 6) = 6.062e-15*state[2];
           // J^T(NO2, O): d(d[O]/dt) / d[NO2]
-          J_adj_block(4, 0) = -1.069e-11*state(0) + 1.0*jvals[3];
+          J_adj_block(4, 0) = -1.069e-11*state[0] + 1.0*jvals[3];
           // J^T(NO2, NO): d(d[NO]/dt) / d[NO2]
-          J_adj_block(4, 3) = 1.069e-11*state(0) + 1.0*jvals[3];
+          J_adj_block(4, 3) = 1.069e-11*state[0] + 1.0*jvals[3];
           // J^T(NO2, NO2): d(d[NO2]/dt) / d[NO2]
-          J_adj_block(4, 4) = -1.069e-11*state(0) - 1.0*jvals[3];
+          J_adj_block(4, 4) = -1.069e-11*state[0] - 1.0*jvals[3];
           // J^T(NO2, O2): d(d[O2]/dt) / d[NO2]
-          J_adj_block(4, 6) = 1.069e-11*state(0);
+          J_adj_block(4, 6) = 1.069e-11*state[0];
           // J^T(M, O): d(d[O]/dt) / d[M]
-          J_adj_block(5, 0) = 7.11e-11*state(1);
+          J_adj_block(5, 0) = 7.11e-11*state[1];
           // J^T(M, O1D): d(d[O1D]/dt) / d[M]
-          J_adj_block(5, 1) = -7.11e-11*state(1);
+          J_adj_block(5, 1) = -7.11e-11*state[1];
           // J^T(O2, O): d(d[O]/dt) / d[O2]
-          J_adj_block(6, 0) = -8.018e-17*state(0) + 2.0*jvals[0];
+          J_adj_block(6, 0) = -8.018e-17*state[0] + 2.0*jvals[0];
           // J^T(O2, O3): d(d[O3]/dt) / d[O2]
-          J_adj_block(6, 2) = 8.018e-17*state(0);
+          J_adj_block(6, 2) = 8.018e-17*state[0];
           // J^T(O2, O2): d(d[O2]/dt) / d[O2]
-          J_adj_block(6, 6) = -8.018e-17*state(0) - 1.0*jvals[0];
+          J_adj_block(6, 6) = -8.018e-17*state[0] - 1.0*jvals[0];
       }
 #endif
 
 #ifdef MKPP_ENABLE_ADJOINT
       template <class StateView, class DeltaView, class RateView>
-      KOKKOS_INLINE_FUNCTION void compute_tlm(const StateView& state, const DeltaView& delta_C, RateView& dF_block, Kokkos::View<const double*, memory_space> jvals_view) const {
+      KOKKOS_INLINE_FUNCTION void compute_tlm(const StateView& state_view_, const DeltaView& delta_C, RateView& dF_block, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index.
+          double state[7];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
           dF_block(0) = 0.0;
-          dF_block(0) += (-1.069e-11*state(4) - 8.018e-17*state(6) - 1.576e-15*state(2)) * delta_C(0);
-          dF_block(0) += (7.11e-11*state(5)) * delta_C(1);
-          dF_block(0) += (-1.576e-15*state(0) + 1.0*jvals[1]) * delta_C(2);
-          dF_block(0) += (-1.069e-11*state(0) + 1.0*jvals[3]) * delta_C(4);
-          dF_block(0) += (7.11e-11*state(1)) * delta_C(5);
-          dF_block(0) += (-8.018e-17*state(0) + 2.0*jvals[0]) * delta_C(6);
+          dF_block(0) += (-1.069e-11*state[4] - 8.018e-17*state[6] - 1.576e-15*state[2]) * delta_C(0);
+          dF_block(0) += (7.11e-11*state[5]) * delta_C(1);
+          dF_block(0) += (-1.576e-15*state[0] + 1.0*jvals[1]) * delta_C(2);
+          dF_block(0) += (-1.069e-11*state[0] + 1.0*jvals[3]) * delta_C(4);
+          dF_block(0) += (7.11e-11*state[1]) * delta_C(5);
+          dF_block(0) += (-8.018e-17*state[0] + 2.0*jvals[0]) * delta_C(6);
           dF_block(1) = 0.0;
-          dF_block(1) += (-7.11e-11*state(5) - 1.2e-10*state(2)) * delta_C(1);
-          dF_block(1) += (-1.2e-10*state(1) + 1.0*jvals[2]) * delta_C(2);
-          dF_block(1) += (-7.11e-11*state(1)) * delta_C(5);
+          dF_block(1) += (-7.11e-11*state[5] - 1.2e-10*state[2]) * delta_C(1);
+          dF_block(1) += (-1.2e-10*state[1] + 1.0*jvals[2]) * delta_C(2);
+          dF_block(1) += (-7.11e-11*state[1]) * delta_C(5);
           dF_block(2) = 0.0;
-          dF_block(2) += (8.018e-17*state(6) - 1.576e-15*state(2)) * delta_C(0);
-          dF_block(2) += (-1.2e-10*state(2)) * delta_C(1);
-          dF_block(2) += (-6.062e-15*state(3) - 1.576e-15*state(0) - 1.2e-10*state(1) - 1.0*jvals[1] - 1.0*jvals[2]) * delta_C(2);
-          dF_block(2) += (-6.062e-15*state(2)) * delta_C(3);
-          dF_block(2) += (8.018e-17*state(0)) * delta_C(6);
+          dF_block(2) += (8.018e-17*state[6] - 1.576e-15*state[2]) * delta_C(0);
+          dF_block(2) += (-1.2e-10*state[2]) * delta_C(1);
+          dF_block(2) += (-6.062e-15*state[3] - 1.576e-15*state[0] - 1.2e-10*state[1] - 1.0*jvals[1] - 1.0*jvals[2]) * delta_C(2);
+          dF_block(2) += (-6.062e-15*state[2]) * delta_C(3);
+          dF_block(2) += (8.018e-17*state[0]) * delta_C(6);
           dF_block(3) = 0.0;
-          dF_block(3) += (1.069e-11*state(4)) * delta_C(0);
-          dF_block(3) += (-6.062e-15*state(3)) * delta_C(2);
-          dF_block(3) += (-6.062e-15*state(2)) * delta_C(3);
-          dF_block(3) += (1.069e-11*state(0) + 1.0*jvals[3]) * delta_C(4);
+          dF_block(3) += (1.069e-11*state[4]) * delta_C(0);
+          dF_block(3) += (-6.062e-15*state[3]) * delta_C(2);
+          dF_block(3) += (-6.062e-15*state[2]) * delta_C(3);
+          dF_block(3) += (1.069e-11*state[0] + 1.0*jvals[3]) * delta_C(4);
           dF_block(4) = 0.0;
-          dF_block(4) += (-1.069e-11*state(4)) * delta_C(0);
-          dF_block(4) += (6.062e-15*state(3)) * delta_C(2);
-          dF_block(4) += (6.062e-15*state(2)) * delta_C(3);
-          dF_block(4) += (-1.069e-11*state(0) - 1.0*jvals[3]) * delta_C(4);
+          dF_block(4) += (-1.069e-11*state[4]) * delta_C(0);
+          dF_block(4) += (6.062e-15*state[3]) * delta_C(2);
+          dF_block(4) += (6.062e-15*state[2]) * delta_C(3);
+          dF_block(4) += (-1.069e-11*state[0] - 1.0*jvals[3]) * delta_C(4);
           dF_block(5) = 0.0;
           dF_block(6) = 0.0;
-          dF_block(6) += (1.069e-11*state(4) - 8.018e-17*state(6) + 3.152e-15*state(2)) * delta_C(0);
-          dF_block(6) += (2.4e-10*state(2)) * delta_C(1);
-          dF_block(6) += (6.062e-15*state(3) + 3.152e-15*state(0) + 2.4e-10*state(1) + 1.0*jvals[1] + 1.0*jvals[2]) * delta_C(2);
-          dF_block(6) += (6.062e-15*state(2)) * delta_C(3);
-          dF_block(6) += (1.069e-11*state(0)) * delta_C(4);
-          dF_block(6) += (-8.018e-17*state(0) - 1.0*jvals[0]) * delta_C(6);
+          dF_block(6) += (1.069e-11*state[4] - 8.018e-17*state[6] + 3.152e-15*state[2]) * delta_C(0);
+          dF_block(6) += (2.4e-10*state[2]) * delta_C(1);
+          dF_block(6) += (6.062e-15*state[3] + 3.152e-15*state[0] + 2.4e-10*state[1] + 1.0*jvals[1] + 1.0*jvals[2]) * delta_C(2);
+          dF_block(6) += (6.062e-15*state[2]) * delta_C(3);
+          dF_block(6) += (1.069e-11*state[0]) * delta_C(4);
+          dF_block(6) += (-8.018e-17*state[0] - 1.0*jvals[0]) * delta_C(6);
       }
 #endif
 
@@ -244,6 +325,9 @@ namespace mkpp::generated::small_strato {
       template <class StateView>
       KOKKOS_INLINE_FUNCTION void integrate(double dt_total, StateView& state, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
+          const double temp = 298.15;
+          const double rh = 0.5;
+          const double air_density = 2.46e+19;
           const int NUM_SPECIES = 7;
           const auto state_accessor = detail::make_stride_view(state);
           // ROS-3 coefficients (3-stage, order 3)
@@ -276,9 +360,20 @@ namespace mkpp::generated::small_strato {
           // The expression-dense Jacobian is evaluated by bounded compiled
           // units.  The solver still uses the same symbolic sparse LU plan.
 #ifndef MKPP_USE_UNROLLED_REFERENCE
+          double state_local[NUM_SPECIES];
+          state_local[5] = S_0;
+          state_local[1] = S_1;
+          state_local[0] = S_2;
+          state_local[6] = S_3;
+          state_local[2] = S_4;
+          state_local[3] = S_5;
+          state_local[4] = S_6;
+          double thermal[1];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[1];
+          detail::compute_shared_table(state_local, thermal, shared, temp);
           double J_values[28] = {};
-          auto jacobian_accessor = detail::StrideView<double, 2>::compact(J_values);
-          detail::compute_jacobian_chunk_0(state_accessor, jacobian_accessor, jvals, 0.0, 0.0, 2.46e+19);
+          detail::compute_jacobian_chunk_0(state_local, J_values, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
           double W_values[29];
           W_values[0] = inv_g_dt;
           W_values[1] = 0.0 - J_values[8];
@@ -312,68 +407,51 @@ namespace mkpp::generated::small_strato {
           double LU_values[32];
           detail::factorize_plan(W_values, LU_values);
 #else
-          double J_values[NUM_SPECIES * NUM_SPECIES] = {};
-          auto jacobian_accessor = detail::make_stride_view<double, 2>(J_values, NUM_SPECIES, 1);
-          detail::compute_jacobian_chunk_0(state_accessor, jacobian_accessor, jvals, 0.0, 0.0, 2.46e+19);
-          // Analytical Jacobian & Iteration Matrix W = inv_g_dt*I - J (sparse)
-          double J_1_0 = J_values[1 * NUM_SPECIES + 5];
-          double J_1_1 = J_values[1 * NUM_SPECIES + 1];
-          double J_1_4 = J_values[1 * NUM_SPECIES + 2];
-          double J_2_0 = J_values[0 * NUM_SPECIES + 5];
-          double J_2_1 = J_values[0 * NUM_SPECIES + 1];
-          double J_2_2 = J_values[0 * NUM_SPECIES + 0];
-          double J_2_3 = J_values[0 * NUM_SPECIES + 6];
-          double J_2_4 = J_values[0 * NUM_SPECIES + 2];
-          double J_2_6 = J_values[0 * NUM_SPECIES + 4];
-          double J_3_1 = J_values[6 * NUM_SPECIES + 1];
-          double J_3_2 = J_values[6 * NUM_SPECIES + 0];
-          double J_3_3 = J_values[6 * NUM_SPECIES + 6];
-          double J_3_4 = J_values[6 * NUM_SPECIES + 2];
-          double J_3_5 = J_values[6 * NUM_SPECIES + 3];
-          double J_3_6 = J_values[6 * NUM_SPECIES + 4];
-          double J_4_1 = J_values[2 * NUM_SPECIES + 1];
-          double J_4_2 = J_values[2 * NUM_SPECIES + 0];
-          double J_4_3 = J_values[2 * NUM_SPECIES + 6];
-          double J_4_4 = J_values[2 * NUM_SPECIES + 2];
-          double J_4_5 = J_values[2 * NUM_SPECIES + 3];
-          double J_5_2 = J_values[3 * NUM_SPECIES + 0];
-          double J_5_4 = J_values[3 * NUM_SPECIES + 2];
-          double J_5_5 = J_values[3 * NUM_SPECIES + 3];
-          double J_5_6 = J_values[3 * NUM_SPECIES + 4];
-          double J_6_2 = J_values[4 * NUM_SPECIES + 0];
-          double J_6_4 = J_values[4 * NUM_SPECIES + 2];
-          double J_6_5 = J_values[4 * NUM_SPECIES + 3];
-          double J_6_6 = J_values[4 * NUM_SPECIES + 4];
+          double state_local[NUM_SPECIES];
+          state_local[5] = S_0;
+          state_local[1] = S_1;
+          state_local[0] = S_2;
+          state_local[6] = S_3;
+          state_local[2] = S_4;
+          state_local[3] = S_5;
+          state_local[4] = S_6;
+          double thermal[1];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[1];
+          detail::compute_shared_table(state_local, thermal, shared, temp);
+          double J_values[28] = {};
+          detail::compute_jacobian_chunk_0(state_local, J_values, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
+          // Assemble dense W = inv_g_dt*I - J from the emitted Jacobian slots.
           double W_values[NUM_SPECIES * NUM_SPECIES] = {};
           W_values[0 * NUM_SPECIES + 0] = inv_g_dt;
-          W_values[1 * NUM_SPECIES + 0] = -J_1_0;
-          W_values[1 * NUM_SPECIES + 1] = inv_g_dt - J_1_1;
-          W_values[1 * NUM_SPECIES + 4] = -J_1_4;
-          W_values[2 * NUM_SPECIES + 0] = -J_2_0;
-          W_values[2 * NUM_SPECIES + 1] = -J_2_1;
-          W_values[2 * NUM_SPECIES + 2] = inv_g_dt - J_2_2;
-          W_values[2 * NUM_SPECIES + 3] = -J_2_3;
-          W_values[2 * NUM_SPECIES + 4] = -J_2_4;
-          W_values[2 * NUM_SPECIES + 6] = -J_2_6;
-          W_values[3 * NUM_SPECIES + 1] = -J_3_1;
-          W_values[3 * NUM_SPECIES + 2] = -J_3_2;
-          W_values[3 * NUM_SPECIES + 3] = inv_g_dt - J_3_3;
-          W_values[3 * NUM_SPECIES + 4] = -J_3_4;
-          W_values[3 * NUM_SPECIES + 5] = -J_3_5;
-          W_values[3 * NUM_SPECIES + 6] = -J_3_6;
-          W_values[4 * NUM_SPECIES + 1] = -J_4_1;
-          W_values[4 * NUM_SPECIES + 2] = -J_4_2;
-          W_values[4 * NUM_SPECIES + 3] = -J_4_3;
-          W_values[4 * NUM_SPECIES + 4] = inv_g_dt - J_4_4;
-          W_values[4 * NUM_SPECIES + 5] = -J_4_5;
-          W_values[5 * NUM_SPECIES + 2] = -J_5_2;
-          W_values[5 * NUM_SPECIES + 4] = -J_5_4;
-          W_values[5 * NUM_SPECIES + 5] = inv_g_dt - J_5_5;
-          W_values[5 * NUM_SPECIES + 6] = -J_5_6;
-          W_values[6 * NUM_SPECIES + 2] = -J_6_2;
-          W_values[6 * NUM_SPECIES + 4] = -J_6_4;
-          W_values[6 * NUM_SPECIES + 5] = -J_6_5;
-          W_values[6 * NUM_SPECIES + 6] = inv_g_dt - J_6_6;
+          W_values[1 * NUM_SPECIES + 0] = -J_values[8];
+          W_values[1 * NUM_SPECIES + 1] = inv_g_dt - J_values[6];
+          W_values[1 * NUM_SPECIES + 4] = -J_values[7];
+          W_values[2 * NUM_SPECIES + 0] = -J_values[4];
+          W_values[2 * NUM_SPECIES + 1] = -J_values[1];
+          W_values[2 * NUM_SPECIES + 2] = inv_g_dt - J_values[0];
+          W_values[2 * NUM_SPECIES + 3] = -J_values[5];
+          W_values[2 * NUM_SPECIES + 4] = -J_values[2];
+          W_values[2 * NUM_SPECIES + 6] = -J_values[3];
+          W_values[3 * NUM_SPECIES + 1] = -J_values[23];
+          W_values[3 * NUM_SPECIES + 2] = -J_values[22];
+          W_values[3 * NUM_SPECIES + 3] = inv_g_dt - J_values[27];
+          W_values[3 * NUM_SPECIES + 4] = -J_values[24];
+          W_values[3 * NUM_SPECIES + 5] = -J_values[25];
+          W_values[3 * NUM_SPECIES + 6] = -J_values[26];
+          W_values[4 * NUM_SPECIES + 1] = -J_values[10];
+          W_values[4 * NUM_SPECIES + 2] = -J_values[9];
+          W_values[4 * NUM_SPECIES + 3] = -J_values[13];
+          W_values[4 * NUM_SPECIES + 4] = inv_g_dt - J_values[11];
+          W_values[4 * NUM_SPECIES + 5] = -J_values[12];
+          W_values[5 * NUM_SPECIES + 2] = -J_values[14];
+          W_values[5 * NUM_SPECIES + 4] = -J_values[15];
+          W_values[5 * NUM_SPECIES + 5] = inv_g_dt - J_values[16];
+          W_values[5 * NUM_SPECIES + 6] = -J_values[17];
+          W_values[6 * NUM_SPECIES + 2] = -J_values[18];
+          W_values[6 * NUM_SPECIES + 4] = -J_values[19];
+          W_values[6 * NUM_SPECIES + 5] = -J_values[20];
+          W_values[6 * NUM_SPECIES + 6] = inv_g_dt - J_values[21];
           double LU_values[NUM_SPECIES * NUM_SPECIES] = {};
           detail::factorize_lu_chunk_0(W_values, LU_values);
 #endif
@@ -381,8 +459,7 @@ namespace mkpp::generated::small_strato {
           // --- Stage 1 ---
           // Rate evaluation F1 at S
           double F_values_1[NUM_SPECIES];
-          auto rate_accessor_1 = detail::make_stride_view<double, 1>(F_values_1, 1);
-          detail::compute_rates_chunk_0(state_accessor, rate_accessor_1, jvals, 0.0, 0.0, 2.46e+19);
+          detail::compute_rates_chunk_0(state_local, F_values_1, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
           double F1_0 = F_values_1[5];
           double F1_1 = F_values_1[1];
           double F1_2 = F_values_1[0];
@@ -430,10 +507,10 @@ namespace mkpp::generated::small_strato {
           stage_state_2[2] = Y2_4;
           stage_state_2[3] = Y2_5;
           stage_state_2[4] = Y2_6;
+          // Refresh the state-dependent table at Y2 before evaluating rates.
+          detail::compute_shared_table(stage_state_2, thermal, shared, temp);
           double F_values_2[NUM_SPECIES];
-          auto rate_accessor_2 = detail::make_stride_view<double, 1>(F_values_2, 1);
-          auto stage_state_accessor_2 = detail::make_stride_view<double, 1>(stage_state_2, 1);
-          detail::compute_rates_chunk_0(stage_state_accessor_2, rate_accessor_2, jvals, 0.0, 0.0, 2.46e+19);
+          detail::compute_rates_chunk_0(stage_state_2, F_values_2, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
           double F2_0 = F_values_2[5];
           double F2_1 = F_values_2[1];
           double F2_2 = F_values_2[0];

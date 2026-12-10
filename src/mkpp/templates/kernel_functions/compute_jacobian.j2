@@ -2,13 +2,13 @@
   Kernel function template: compute_jacobian (Jacobian matrix evaluation).
 
   Renders the `compute_jacobian()` function which evaluates the analytical
-  Jacobian matrix J[i,j] = dF_i/dC_j at the given state.
+  Jacobian matrix J[i,j] = dF_i / dC_j at the given state.
 
   Only non-zero entries are emitted (sparse Jacobian).
 
   Context variables required:
     - num_species: int
-    - jacobian_entries_state: list of (i, j, expr) tuples using state(i) format
+    - jacobian_entries_state: list of (i, j, expr) tuples using state[] format
     - has_equilibrium: bool (if true, signature includes temp, rh params)
 
   Requirements: 4.6
@@ -24,20 +24,48 @@
        */
       template <class StateView, class JacView>
 {% if has_runtime_environment %}
-      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = {{ environment_temperature | default(300.0) }}, const double rh = 0.5{% if has_cloud_gated %}, const double clw = 0.0{% endif %}, const double air_density = {{ environment_air_density | default(2.4476e19) }}) const {
+      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state_view_, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = {{ environment_temperature | default(300.0) }}, const double rh = 0.5{% if has_cloud_gated %}, const double clw = 0.0{% endif %}, const double air_density = {{ environment_air_density | default(2.4476e19) }}) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto jacobian_accessor = detail::make_stride_view(J_block);
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index, evaluate into a contiguous
+          // local Jacobian, then scatter through the caller's own layout.
+          double state[{{ num_species }}];
+{% for gs in range(num_species) %}          state[{{ gs }}] = state_view_({{ gs }});
+{% endfor %}
+          double thermal[{{ [1, thermal_shapes | length] | max }}];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[{{ [1, shared_shapes | length] | max }}];
+          detail::compute_shared_table(state, thermal, shared, temp{% if has_cloud_gated %}, clw{% endif %});
+          double jacobian_local[{{ [1, compact.j_slots | length] | max }}] = {};
 {% for chunk in compiled_jacobian_chunks %}
-              detail::compute_jacobian_chunk_{{ loop.index0 }}(state_accessor, jacobian_accessor, jvals, temp, rh{% if has_cloud_gated %}, clw{% endif %}, air_density);
+              detail::compute_jacobian_chunk_{{ loop.index0 }}(state, jacobian_local, jvals, thermal, shared, temp, rh{% if has_cloud_gated %}, clw{% endif %}, air_density);
+{% endfor %}
+          // Scatter the compact slots through the caller's own layout. Slot s
+          // holds entry (compact.j_slots inverse) at the s-th (row, col) in
+          // jacobian_entries_state order, i.e. chunk_index*256 + index.
+{% for chunk in compiled_jacobian_chunks %}
+{% for entry in chunk.entries %}
+          J_block({{ entry.row }}, {{ entry.column }}) = jacobian_local[{{ entry.slot }}];
+{% endfor %}
 {% endfor %}
 {% else %}
-      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view) const {
+      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state_view_, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto jacobian_accessor = detail::make_stride_view(J_block);
+          double state[{{ num_species }}];
+{% for gs in range(num_species) %}          state[{{ gs }}] = state_view_({{ gs }});
+{% endfor %}
+          double thermal[{{ [1, thermal_shapes | length] | max }}];
+          detail::compute_thermal_table({{ environment_temperature | default(300.0) }}, thermal);
+          double shared[{{ [1, shared_shapes | length] | max }}];
+          detail::compute_shared_table(state, thermal, shared, {{ environment_temperature | default(300.0) }}{% if has_cloud_gated %}, clw{% endif %});
+          double jacobian_local[{{ [1, compact.j_slots | length] | max }}] = {};
 {% for chunk in compiled_jacobian_chunks %}
-              detail::compute_jacobian_chunk_{{ loop.index0 }}(state_accessor, jacobian_accessor, jvals, 0.0, 0.0, {{ environment_air_density | default(2.4476e19) }});
+              detail::compute_jacobian_chunk_{{ loop.index0 }}(state, jacobian_local, jvals, thermal, shared, 0.0, 0.0, {{ environment_air_density | default(2.4476e19) }});
+{% endfor %}
+{% for chunk in compiled_jacobian_chunks %}
+{% for entry in chunk.entries %}
+          J_block({{ entry.row }}, {{ entry.column }}) = jacobian_local[{{ entry.slot }}];
+{% endfor %}
 {% endfor %}
 {% endif %}
       }

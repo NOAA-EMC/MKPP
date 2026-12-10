@@ -1,0 +1,110 @@
+{
+  "cmaq_release": "CMAQv6.0_9Oct2026",
+  "table": {
+    "path": "CCTM/src/MECHS/cracmm3/CSQY_DATA_cracmm3",
+    "git_blob": "96b72d0db1d6c3bdb61ab83ce7dd4803c880f333"
+  },
+  "evaluator": {
+    "path": "CCTM/src/phot/inline/CSQY_DATA.F",
+    "git_blob": "d81fbad4a08df5f6bc53dc14f4a97910ed06e6fa"
+  },
+  "reference_temperatures_k": [
+    210.0,
+    230.0,
+    250.0,
+    270.0,
+    290.0,
+    310.0
+  ],
+  "bands": [
+    {
+      "start_nm": 291.0,
+      "effective_wavelength_nm": 294.59,
+      "end_nm": 298.3,
+      "reference_solar_flux": 588280000000000.0
+    },
+    {
+      "start_nm": 298.3,
+      "effective_wavelength_nm": 303.151,
+      "end_nm": 307.5,
+      "reference_solar_flux": 763540000000000.0
+    },
+    {
+      "start_nm": 307.5,
+      "effective_wavelength_nm": 310.007,
+      "end_nm": 312.5,
+      "reference_solar_flux": 504120000000000.0
+    },
+    {
+      "start_nm": 312.5,
+      "effective_wavelength_nm": 316.434,
+      "end_nm": 320.3,
+      "reference_solar_flux": 896280000000000.0
+    },
+    {
+      "start_nm": 320.3,
+      "effective_wavelength_nm": 333.076,
+      "end_nm": 345.0,
+      "reference_solar_flux": 3853700000000000.0
+    },
+    {
+      "start_nm": 345.0,
+      "effective_wavelength_nm": 381.997,
+      "end_nm": 412.5,
+      "reference_solar_flux": 1.5457e+16
+    },
+    {
+      "start_nm": 412.5,
+      "effective_wavelength_nm": 607.723,
+      "end_nm": 850.0,
+      "reference_solar_flux": 2.1307e+17
+    }
+  ],
+  "providers": [
+    "O3O3P_NASA06",
+    "O3O1D_NASA06",
+    "H2O2_RACM2",
+    "NO2_RACM2",
+    "NO3NO_RACM2",
+    "NO3NO2_RACM2",
+    "HONO_RACM2",
+    "HNO3_RACM2",
+    "HNO4_RACM2",
+    "HCHO_MOL_JPL19",
+    "HCHO_RAD_JPL19",
+    "CH3CHO_RACM2",
+    "ALD_JPL19",
+    "CH3COCH3A_JPL19",
+    "CH3COCH3B_JPL19",
+    "UALD_RACM2",
+    "MEK_JGR19",
+    "KET_JGR19",
+    "HKET_RACM2",
+    "MACR_RACM2",
+    "MVK_JPL19",
+    "GLYH2_JPL19",
+    "GLYF_JPL19",
+    "GLYHX_JPL19",
+    "MGLY_RACM2",
+    "BALD1_CALVERT11",
+    "BALD2_CALVERT11",
+    "OP1_RACM2",
+    "PAA_RACM2",
+    "ONIT_CALVERT08",
+    "PAN1_JPL19",
+    "PAN2_JPL19",
+    "PPN1_JPL19",
+    "PPN2_JPL19",
+    "TRPN_WANG2023",
+    "ACRO_09",
+    "CL2_JPL19",
+    "CLO_JPL19",
+    "OCLO_JPL19",
+    "CL2O2_JPL19",
+    "HOCL_JPL19",
+    "CLNO_JPL19",
+    "CLNO2_JPL19",
+    "CLNO3_R_JPL19",
+    "CLNO3_M_JPL19"
+  ]
+}

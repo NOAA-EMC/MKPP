@@ -1,4 +1,6 @@
+import math
 import multiprocessing
+import re
 import warnings
 from typing import TYPE_CHECKING, Any
 
@@ -164,6 +166,44 @@ def _parse_trigger_threshold(trigger, reaction_idx: int) -> float:
     return value
 
 
+def _photolysis_provider_slots(mech: MechanismDefinition) -> list[int]:
+    """Resolve named alias chains while preserving positional slot numbering."""
+    reactions = [
+        (index, reaction.parameters)
+        for index, reaction in enumerate(mech.reactions)
+        if reaction.reaction_type.upper() == "PHOTOLYSIS"
+    ]
+    legacy_slots = {f"J_{slot + 1}": slot for slot in range(len(reactions))}
+    named_slots = {}
+    for slot, (index, parameters) in enumerate(reactions):
+        name = parameters.get("name")
+        if name is None:
+            continue
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.:+-]+", name):
+            raise ValueError(f"Photolysis reaction {index} has an invalid rate name: {name!r}")
+        if name in named_slots or (name in legacy_slots and legacy_slots[name] != slot):
+            raise ValueError(f"Photolysis reaction {index} has a conflicting rate name: {name!r}")
+        named_slots[name] = slot
+
+    provider_slots = []
+    for slot, (index, parameters) in enumerate(reactions):
+        target = slot
+        visited = {slot}
+        alias = parameters.get("rate alias")
+        if alias is not None and parameters.get("name") in legacy_slots:
+            raise ValueError(f"Photolysis reaction {index} uses a reserved rate name for an alias")
+        while alias is not None:
+            if not isinstance(alias, str) or alias not in named_slots:
+                raise ValueError(f"Photolysis reaction {index} has an unknown rate alias: {alias!r}")
+            target = named_slots[alias]
+            if target in visited:
+                raise ValueError(f"Photolysis reaction {index} has a rate alias cycle at {alias!r}")
+            visited.add(target)
+            alias = reactions[target][1].get("rate alias")
+        provider_slots.append(target)
+    return provider_slots
+
+
 def _evaluate_reaction_fluxes(mech: MechanismDefinition) -> dict[str, Any]:
     """
     Evaluates reaction rate expressions and builds symbolic implicit/explicit ODE vectors (f_implicit, f_explicit, f_total)
@@ -190,6 +230,7 @@ def _evaluate_reaction_fluxes(mech: MechanismDefinition) -> dict[str, Any]:
     photo_idx = 0
     photolysis_reactions = []
     reaction_fluxes = []
+    provider_slots = _photolysis_provider_slots(mech)
 
     for idx, r in enumerate(mech.reactions):
         rtype = r.reaction_type.upper()
@@ -199,10 +240,22 @@ def _evaluate_reaction_fluxes(mech: MechanismDefinition) -> dict[str, Any]:
         if rtype == "PHOTOLYSIS":
             # OpenAtmos/MUSICA photolysis rates are supplied as named forcing;
             # the optional A field is only a legacy YAML placeholder.
-            flux = sp.Symbol(f"J_{photo_idx}", real=True, nonnegative=True)
+            name = p.get("name")
+            try:
+                scale = float(p.get("scaling factor", 1.0))
+            except (TypeError, ValueError) as error:
+                raise ValueError(f"Photolysis reaction {idx} has an invalid scaling factor") from error
+            if not math.isfinite(scale) or scale < 0:
+                raise ValueError(f"Photolysis reaction {idx} has an invalid scaling factor")
+            provider_slot = provider_slots[photo_idx]
+            flux = sp.Symbol(f"J_{provider_slot}", real=True, nonnegative=True)
+            if scale != 1.0:
+                flux *= sp.Float(scale)
             photolysis_reactions.append(
                 {
                     "photo_idx": photo_idx,
+                    "provider_slot": provider_slot,
+                    "name": name,
                     "reaction_idx": idx,
                     "reactants": r.reactants,
                     "products": r.products,
@@ -283,8 +336,17 @@ def _evaluate_reaction_fluxes(mech: MechanismDefinition) -> dict[str, Any]:
             third_body = species_symbols.get("AIR", species_symbols.get("M", M_density))
             K0 = K0 * third_body
             K_ratio = K0 / K1
-            F_broadening = CF ** (1.0 / (1.0 + (sp.log(K_ratio, 10)) ** 2))
+            width = parse_sym_or_val(p.get("N", 1.0), default=1.0)
+            log_ratio = sp.log(K_ratio, 10)
+            if width != sp.Float(1.0):
+                log_ratio /= width
+            F_broadening = CF ** (1.0 / (1.0 + log_ratio**2))
             flux = (K0 / (1.0 + K_ratio)) * F_broadening
+            reverse_equilibrium = p.get("reverse equilibrium")
+            if reverse_equilibrium is not None:
+                factor = parse_sym_or_val(reverse_equilibrium["A"])
+                exponent = parse_sym_or_val(reverse_equilibrium["C"])
+                flux *= sp.exp(exponent / Temp) / factor
 
         elif rtype == "EP2":
             A0 = parse_sym_or_val(p.get("A0", 0.0))
@@ -300,12 +362,28 @@ def _evaluate_reaction_fluxes(mech: MechanismDefinition) -> dict[str, Any]:
 
         elif rtype == "EP3":
             A1 = parse_sym_or_val(p.get("A1", 0.0))
+            B1 = parse_sym_or_val(p.get("B1", 0.0))
             C1 = parse_sym_or_val(p.get("C1", 0.0))
             A2 = parse_sym_or_val(p.get("A2", 0.0))
+            B2 = parse_sym_or_val(p.get("B2", 0.0))
             C2 = parse_sym_or_val(p.get("C2", 0.0))
-            K1 = A1 * sp.exp(C1 / Temp)
-            K2 = A2 * sp.exp(C2 / Temp)
+            K1 = A1 * (Temp / 300) ** B1 * sp.exp(C1 / Temp)
+            K2 = A2 * (Temp / 300) ** B2 * sp.exp(C2 / Temp)
             flux = K1 + K2 * species_symbols.get("AIR", species_symbols.get("M", M_density))
+            if "A3" in p:
+                A3 = parse_sym_or_val(p["A3"])
+                C3 = parse_sym_or_val(p.get("C3", 0.0))
+                flux += A3 * sp.exp(C3 / Temp)
+
+        elif rtype == "HALOGEN_FALLOFF":
+            input_names = ("CMAQ_PRESSURE_ATM", "CMAQ_SEAWATER_FRACTION", "CMAQ_SUNLIGHT")
+            if not fixed_species.issuperset(input_names):
+                raise ValueError(f"Halogen reaction {idx} requires fixed inputs: {', '.join(input_names)}")
+            pressure, seawater, sunlight = (species_symbols[name] for name in input_names)
+            a1, b1, a2, b2, cap = (parse_sym_or_val(p[name]) for name in ("A1", "B1", "A2", "B2", "A3"))
+            loss_rate = sp.Min(cap, a1 * sp.exp(b1 * pressure) + a2 * sp.exp(b2 * pressure))
+            active = sp.And(sp.Gt(seawater, 0.001), sp.Gt(sunlight, 0))
+            flux = sp.Piecewise((seawater * loss_rate, active), (0, True))
 
         elif rtype == "HETEROGENEOUS":
             if "rate_name" in p:
@@ -314,6 +392,17 @@ def _evaluate_reaction_fluxes(mech: MechanismDefinition) -> dict[str, Any]:
                 gamma = parse_sym_or_val(p["gamma"])
                 k_het = 0.25 * gamma * v_gas * S_a
                 flux = k_het
+
+        elif rtype == "USER_DEFINED" and "external rate slot" in p:
+            slot = p["external rate slot"]
+            if type(slot) is not int or slot < len(mech.reactions):
+                raise ValueError(f"External rate slot for reaction {idx} must follow all reaction-indexed slots")
+            scale = float(p.get("scaling factor", 1.0))
+            if not math.isfinite(scale) or scale < 0:
+                raise ValueError(f"External rate scaling factor for reaction {idx} must be finite and nonnegative")
+            flux = sp.Symbol(f"Rate_{slot}", real=True)
+            if scale != 1.0:
+                flux *= sp.Float(scale)
 
         elif rtype == "PHASE_CHANGE":
             flux = sp.Symbol(f"Rate_{idx}", real=True)

@@ -1,0 +1,15 @@
+{
+  "solver": "ISORROPIA-Lite",
+  "repository": "bbakernoaa/ISORROPIA-Iite",
+  "revision": "90ba0d40f8c8eb2aaa208d741c8a9f70a32d67e0",
+  "formulation": "forward",
+  "family_order": ["sodium", "sulfate", "ammonium", "nitrate", "chloride", "calcium", "potassium", "magnesium"],
+  "gas_products": {"ammonium": "NH3", "nitrate": "HNO3", "chloride": "HCL"},
+  "family_concentration_units": "molecules/cm^3",
+  "temperature_units": "K",
+  "humidity_units": "fraction",
+  "organic_mass_units": "ug/m^3",
+  "organic_density_units": "kg/m^3",
+  "output_water_and_hydronium_units": "ug/m^3",
+  "condensed_partition": "bulk totals allocated to modes by host"
+}

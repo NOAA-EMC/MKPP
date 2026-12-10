@@ -204,6 +204,22 @@ def generate_headers(
         for source_path in compiled_path.glob("factorize*.*"):
             source_path.unlink()
 
+    fragment_path = compiled_path / "thermal.hpp"
+    with open(fragment_path, "w") as f:
+        f.write(engine.render("device_impl/thermal.hpp.j2", context))
+    source_path = compiled_path / "thermal.cpp"
+    with open(source_path, "w") as f:
+        f.write(engine.render("compiled_thermal.cpp.j2", context))
+    compiled_sources.append(str(source_path))
+
+    fragment_path = compiled_path / "shared.hpp"
+    with open(fragment_path, "w") as f:
+        f.write(engine.render("device_impl/shared.hpp.j2", context))
+    source_path = compiled_path / "shared.cpp"
+    with open(source_path, "w") as f:
+        f.write(engine.render("compiled_shared.cpp.j2", context))
+    compiled_sources.append(str(source_path))
+
     fragment_path = compiled_path / "solve.hpp"
     with open(fragment_path, "w") as f:
         f.write(engine.render("device_impl/solve.hpp.j2", context))

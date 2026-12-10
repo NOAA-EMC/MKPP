@@ -68,28 +68,34 @@ def test_header_includes_accessor_fragment(chapman_artifacts):
 # ---------------------------------------------------------------------------
 
 
-def test_rates_chunk_uses_accessor_not_flat_state(chapman_artifacts):
-    """compute_rates chunk reads state via accessor() and writes rates via accessor()."""
+def test_rates_chunk_uses_contiguous_state(chapman_artifacts):
+    """compute_rates chunks index a contiguous state array (gathered by callers).
+
+    The chunks take raw device pointers into contiguous, unit-stride buffers;
+    every caller-facing entry point gathers the caller's possibly-strided
+    state view into such an array once per evaluation (see
+    test_compute_kernel_wires_contiguous_gather). Bare flat indexing into a
+    *caller-owned* strided buffer would be the bug; indexing the gathered
+    local array is exact.
+    """
     rates = chapman_artifacts["fragments"].get("rates.hpp", "")
     assert rates, "expected a rates.hpp fragment"
-    # A flat read of the input state (state[i] with square brackets) is the bug.
-    flat_state_read = re.search(r"\bstate\[\s*\d+\s*\]", rates)
-    assert flat_state_read is None, f"rates chunk still dereferences state with flat indexing: {flat_state_read}"
-    # The accessor form is state(i).
-    assert re.search(r"\bstate\(\s*\d+\s*\)", rates), "rates chunk must read state through the accessor state(i)"
-    # Output writes go through the accessor too.
-    assert re.search(r"\brates\(\s*\d+\s*\)\s*=", rates), "rates chunk must write through rates(i) accessor"
+    assert re.search(r"const double\* __restrict__ state", rates), "rates chunk must take a contiguous state pointer"
+    assert re.search(r"\bstate\[\s*\d+\s*\]", rates), "rates chunk must read the gathered contiguous state array"
+    assert re.search(r"\brates\[\s*\d+\s*\]\s*=", rates), "rates chunk must write the contiguous rates array"
 
 
-def test_jacobian_chunk_uses_accessor_not_flat_index(chapman_artifacts):
-    """compute_jacobian chunk writes jacobian(row, col) instead of jacobian[row*N + col]."""
+def test_jacobian_chunk_uses_contiguous_slots(chapman_artifacts):
+    """compute_jacobian chunks write compact slots and the dense row*N+col index.
+
+    Both write forms target contiguous local buffers (the compact J_values
+    array and a dense local scratch); callers scatter from those into the
+    caller's own layout exactly once.
+    """
     jac = chapman_artifacts["fragments"].get("jacobian.hpp", "")
     assert jac, "expected a jacobian.hpp fragment"
-    flat_write = re.search(r"\bjacobian\[\s*\d+\s*\*\s*\d+\s*\+\s*\d+\s*\]", jac)
-    assert flat_write is None, f"jacobian chunk still uses flat row*N+col indexing: {flat_write}"
-    assert re.search(
-        r"\bjacobian\.at_slot\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)\s*=", jac
-    ), "jacobian chunk must write through the layout-aware accessor jacobian.at_slot(slot, row, col)"
+    assert re.search(r"const double\* __restrict__ state", jac), "jacobian chunk must take a contiguous state pointer"
+    assert re.search(r"\bjacobian\[\s*\d+\s*\]\s*=", jac), "jacobian chunk must write contiguous slots/indices"
 
 
 # ---------------------------------------------------------------------------
@@ -97,18 +103,17 @@ def test_jacobian_chunk_uses_accessor_not_flat_index(chapman_artifacts):
 # ---------------------------------------------------------------------------
 
 
-def test_compute_kernel_wires_accessor_not_state_data(chapman_artifacts):
-    """compute_rates/compute_jacobian pass a stride-aware view to the chunk, not state.data()."""
+def test_compute_kernel_wires_contiguous_gather(chapman_artifacts):
+    """compute_rates/compute_jacobian gather the strided caller state once, then
+    hand chunks only the contiguous local array - never state.data()."""
     header = chapman_artifacts["header"]
-    # Inside the generated compute_rates/compute_jacobian bodies the chunk call must
-    # not hand the raw contiguous pointer for the caller-owned state buffer.
-    # Capture the full argument list (no ';' inside a single chunk call) so the
-    # whole handoff is inspected, not just the first nested 'state.data()'.
     calls = list(re.finditer(r"detail::compute_(?:rates|jacobian)_chunk_\d+\s*\(([^;]*)\);", header))
     assert calls, "expected generated compute_rates/compute_jacobian to call the detail chunks"
     for call in calls:
         args = call.group(1)
-        assert "state.data()" not in args, f"chunk call still passes state.data(): {args[:80]!r}"
+        assert ".data()" not in args, f"chunk call still passes a raw caller pointer: {args[:80]!r}"
+    # The gather itself must be present: caller view indexed into a local array.
+    assert re.search(r"state\[0\]\s*=\s*state_view_\(0\)", header), "entry points must gather caller state into a contiguous local"
 
 
 def test_stride_view_carries_strides(chapman_artifacts):

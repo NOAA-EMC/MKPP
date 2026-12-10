@@ -125,13 +125,16 @@ reactions:
 Pressure-dependent termolecular association reactions with low and high pressure limit falloff parameterization.
 
 - **Formula**:
-  $$k_0(T) = A_0 \left(\frac{T}{300}\right)^{B_0} \exp\left(-\frac{C_0}{T}\right) \cdot [M]$$
-  $$k_\infty(T) = A_\infty \left(\frac{T}{300}\right)^{B_\infty} \exp\left(-\frac{C_\infty}{T}\right)$$
-  $$k(T, M) = \left(\frac{k_0}{1 + k_0/k_\infty}\right) \cdot F_c^{\frac{1}{1 + \left(\log_{10}(k_0/k_\infty)\right)^2}}$$
+  $$k_0(T) = A_0 \left(\frac{T}{300}\right)^{B_0} \exp\left(\frac{C_0}{T}\right) \cdot [M]$$
+  $$k_\infty(T) = A_\infty \left(\frac{T}{300}\right)^{B_\infty} \exp\left(\frac{C_\infty}{T}\right)$$
+  $$k(T, M) = \left(\frac{k_0}{1 + k_0/k_\infty}\right) \cdot F_c^{\frac{1}{1 + \left(\log_{10}(k_0/k_\infty)/N\right)^2}}$$
 - **Parameters**:
   - `k0`: `{A: float, B: float, C: float}` (Low-pressure limit parameters)
   - `kinf`: `{A: float, B: float, C: float}` (High-pressure limit parameters)
   - `Fc` (*float*, optional, default `0.6`): Falloff broadening factor.
+  - `N` (*float*, optional, default `1.0`): Positive width of the falloff broadening curve.
+
+Both the flat `k0_C` and `kinf_C` fields and the nested `k0.C` and `kinf.C` fields use the signed MICM convention, $C=-E_a/R$ in kelvin. For an input expressed using $\exp(-C/T)$, negate both activation terms once when converting to MKPP input. Existing signed inputs retain their values.
 
 #### OpenAtmos YAML Entry
 ```yaml
@@ -159,27 +162,36 @@ reactions:
 ---
 
 ### 3.3 `PHOTOLYSIS`
-Photolytic reaction rate laws driven by ambient solar irradiance.
 
-- **Formula**: $R = J_{\text{photo}} \cdot \prod_{j} [C_j]^{s_{j}}$
-- **Parameters**:
-  - `A` (*float* or *string*, required): Base photolysis rate coefficient $J_0$ $[1/\text{s}]$ or photolysis reaction name identifier.
+Use the reaction-level `name` to look up a photolysis slot through the host API. Names are case-sensitive and accept ASCII letters, digits, periods, underscores, colons, plus signs, and hyphens. Positional slot order and the one-based `J_1`, `J_2`, … lookup names remain available. A name must be unique and may use a reserved `J_n` only when it identifies that same slot.
 
-#### OpenAtmos YAML Entry
+Supply the base provider rate in the slot. MKPP multiplies it by the reaction-level `scaling factor`, which defaults to 1 and must be finite and nonnegative. For a caller that already supplies scaled rates, keep the mechanism scale at 1 or switch the caller to supply the base rate. Legacy `A` fields remain placeholders for externally supplied rates.
+
+Set `rate alias` to another reaction's `name` to share its base provider rate. Forward references and chains are supported. Named lookup for an alias returns the final provider's slot. The original positional slot and its `J_n` lookup remain reserved for compatibility. The alias reaction reads the provider slot, so callers can leave its reserved slot at zero. Each reaction applies its own scaling factor to the base provider value. Missing targets, alias cycles, and reserved `J_n` names on alias reactions are rejected.
+
+$$R = \text{scale} \cdot J_{\text{provider}} \cdot \prod_j [C_j]^{s_j}$$
+
+For example, two reactions can share a single unscaled input at the slot for `jno2`:
+
 ```yaml
 reactions:
   - type: PHOTOLYSIS
+    name: jno2
     reactants:
       NO2: 1.0
     products:
       NO: 1.0
       O: 1.0
-    parameters:
-      A: J_NO2
-    continuous_transition: true
+  - type: PHOTOLYSIS
+    name: jno2_alternate
+    rate alias: jno2
+    scaling factor: 0.25
+    reactants:
+      NO2: 1.0
+    products:
+      NO: 1.0
+      O1D: 1.0
 ```
-
-- **Explanation**: Parameter `A` specifies a $J$-value identifier (`J_NO2`) dynamically populated at runtime by radiation models (e.g. Cloud-J / Fast-JX) or passed via the high-level host model API `mkpp_set_photolysis_ptrs`.
 
 ---
 

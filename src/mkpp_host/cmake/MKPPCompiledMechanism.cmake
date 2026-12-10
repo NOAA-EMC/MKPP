@@ -17,6 +17,8 @@ function(mkpp_add_compiled_mechanism target generated_dir mechanism)
       mechanism_sources
       CONFIGURE_DEPENDS
       "${generated_dir}/${mechanism}/rates.cpp"
+      "${generated_dir}/${mechanism}/thermal.cpp"
+      "${generated_dir}/${mechanism}/shared.cpp"
       "${generated_dir}/${mechanism}/jacobian.cpp"
       "${generated_dir}/${mechanism}/solve.cpp"
       "${generated_dir}/${mechanism}/supernodal_factorize.cpp"

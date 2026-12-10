@@ -6,36 +6,27 @@ void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
-factorize_plan(const double* w, double* lu) {
-  struct Operation { int output, input, begin, end, diagonal; };
-  struct Product { int left, right; };
-  static constexpr Operation operations[] = {
-    { 0, 0, 0, 0, -1 },
-    { 1, 1, 0, 0, 0 },
-    { 5, 5, 0, 0, 0 },
-    { 9, 9, 0, 0, 0 },
-    { 2, 2, 0, 0, -1 },
-    { 3, 3, 0, 0, -1 },
-    { 4, 4, 0, 0, -1 },
-    { 6, 6, 0, 0, 2 },
-    { 10, 10, 0, 0, 2 },
-    { 7, 7, 0, 1, -1 },
-    { 8, 8, 1, 2, -1 },
-    { 11, 11, 2, 3, 7 },
-    { 12, 12, 3, 5, -1 },
-  };
-  static constexpr Product products[] = {
-    { 6, 3 },
-    { 6, 4 },
-    { 10, 3 },
-    { 10, 4 },
-    { 11, 8 },
-  };
-  for (const auto& op : operations) {
-    double value = op.input >= 0 ? w[op.input] : 0.0;
-    for (int product = op.begin; product < op.end; ++product)
-      value -= lu[products[product].left] * lu[products[product].right];
-    lu[op.output] = op.diagonal >= 0 ? value / lu[op.diagonal] : value;
-  }
+factorize_plan_chunk_0(const double* __restrict__ w, double* __restrict__ lu) {
+  lu[0] = w[0];
+  lu[1] = (w[1] / lu[0]);
+  lu[5] = (w[5] / lu[0]);
+  lu[9] = (w[9] / lu[0]);
+  lu[2] = w[2];
+  lu[3] = w[3];
+  lu[4] = w[4];
+  lu[6] = (w[6] / lu[2]);
+  lu[10] = (w[10] / lu[2]);
+  lu[7] = (w[7] - lu[6] * lu[3]);
+  lu[8] = (w[8] - lu[6] * lu[4]);
+  lu[11] = ((w[11] - lu[10] * lu[3]) / lu[7]);
+  lu[12] = ((w[12] - lu[10] * lu[4]) - lu[11] * lu[8]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+factorize_plan(const double* __restrict__ w, double* __restrict__ lu) {
+  factorize_plan_chunk_0(w, lu);
 }
 }  // namespace mkpp::generated::chapman::detail

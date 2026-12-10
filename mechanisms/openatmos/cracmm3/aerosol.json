@@ -1,0 +1,106 @@
+{
+  "reference_release": "CMAQv6.0_9Oct2026",
+  "reference_aerosol_namelist": {
+    "path": "CCTM/src/MECHS/cracmm3/AE_cracmm3.nml",
+    "git_blob": "b7cd1c2d2f69fdd0e23edb4d5fadd91e15c6459c"
+  },
+  "modes": {
+    "aitken": {
+      "suffix": "I"
+    },
+    "accumulation": {
+      "suffix": "J"
+    },
+    "coarse": {
+      "suffix": "K"
+    }
+  },
+  "wet_lognormal_inputs": {
+    "number_density": "m^-3",
+    "wet_geometric_diameter": "m",
+    "geometric_standard_deviation": "1"
+  },
+  "diagnosed_geometry": {
+    "second_moment": "m^2/m^3",
+    "third_moment": "m^3/m^3",
+    "effective_diameter": "m"
+  },
+  "mechanism_species": {
+    "ACLI": {
+      "mode": "aitken",
+      "molecular_weight_g_mol": 35.5
+    },
+    "ACLJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 35.5
+    },
+    "ACLK": {
+      "mode": "coarse",
+      "molecular_weight_g_mol": 35.5
+    },
+    "AFEJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 55.8
+    },
+    "AGLYOLIGJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 66.4
+    },
+    "AHMSJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 111.1
+    },
+    "AHOMJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 250.0
+    },
+    "AHONITJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 265.0
+    },
+    "AISO3NOSJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 136.2
+    },
+    "AISO3OSJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 216.2
+    },
+    "AISO4J": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 168.1
+    },
+    "AISO5J": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 150.1
+    },
+    "AMNJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 54.9
+    },
+    "AMTN1J": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 262.0
+    },
+    "ANO3I": {
+      "mode": "aitken",
+      "molecular_weight_g_mol": 62.0
+    },
+    "ANO3J": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 62.0
+    },
+    "ASO4J": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 96.0
+    },
+    "ASOATJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 200.0
+    },
+    "ATRPNJ": {
+      "mode": "accumulation",
+      "molecular_weight_g_mol": 215.0
+    }
+  }
+}

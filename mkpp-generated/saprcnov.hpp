@@ -6,6 +6,8 @@
 #include "saprcnov/host_declarations.hpp"
 #else
 #include "saprcnov/accessor.hpp"
+#include "saprcnov/thermal.hpp"
+#include "saprcnov/shared.hpp"
 #include "saprcnov/rates.hpp"
 #include "saprcnov/jacobian.hpp"
 #include "saprcnov/supernodal_factorize.hpp"
@@ -167,13 +169,213 @@ namespace mkpp::generated::saprcnov {
        * @param jvals Array of photolysis rate constants [NUM_PHOTOLYSIS].
        */
       template <class StateView, class RateView>
-      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
+      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state_view_, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto rates_accessor = detail::make_stride_view(F_block);
-              detail::compute_rates_chunk_0(state_accessor, rates_accessor, jvals, temp, rh, air_density);
-              detail::compute_rates_chunk_1(state_accessor, rates_accessor, jvals, temp, rh, air_density);
-              detail::compute_rates_chunk_2(state_accessor, rates_accessor, jvals, temp, rh, air_density);
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index.
+          double state[96];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
+          state[7] = state_view_(7);
+          state[8] = state_view_(8);
+          state[9] = state_view_(9);
+          state[10] = state_view_(10);
+          state[11] = state_view_(11);
+          state[12] = state_view_(12);
+          state[13] = state_view_(13);
+          state[14] = state_view_(14);
+          state[15] = state_view_(15);
+          state[16] = state_view_(16);
+          state[17] = state_view_(17);
+          state[18] = state_view_(18);
+          state[19] = state_view_(19);
+          state[20] = state_view_(20);
+          state[21] = state_view_(21);
+          state[22] = state_view_(22);
+          state[23] = state_view_(23);
+          state[24] = state_view_(24);
+          state[25] = state_view_(25);
+          state[26] = state_view_(26);
+          state[27] = state_view_(27);
+          state[28] = state_view_(28);
+          state[29] = state_view_(29);
+          state[30] = state_view_(30);
+          state[31] = state_view_(31);
+          state[32] = state_view_(32);
+          state[33] = state_view_(33);
+          state[34] = state_view_(34);
+          state[35] = state_view_(35);
+          state[36] = state_view_(36);
+          state[37] = state_view_(37);
+          state[38] = state_view_(38);
+          state[39] = state_view_(39);
+          state[40] = state_view_(40);
+          state[41] = state_view_(41);
+          state[42] = state_view_(42);
+          state[43] = state_view_(43);
+          state[44] = state_view_(44);
+          state[45] = state_view_(45);
+          state[46] = state_view_(46);
+          state[47] = state_view_(47);
+          state[48] = state_view_(48);
+          state[49] = state_view_(49);
+          state[50] = state_view_(50);
+          state[51] = state_view_(51);
+          state[52] = state_view_(52);
+          state[53] = state_view_(53);
+          state[54] = state_view_(54);
+          state[55] = state_view_(55);
+          state[56] = state_view_(56);
+          state[57] = state_view_(57);
+          state[58] = state_view_(58);
+          state[59] = state_view_(59);
+          state[60] = state_view_(60);
+          state[61] = state_view_(61);
+          state[62] = state_view_(62);
+          state[63] = state_view_(63);
+          state[64] = state_view_(64);
+          state[65] = state_view_(65);
+          state[66] = state_view_(66);
+          state[67] = state_view_(67);
+          state[68] = state_view_(68);
+          state[69] = state_view_(69);
+          state[70] = state_view_(70);
+          state[71] = state_view_(71);
+          state[72] = state_view_(72);
+          state[73] = state_view_(73);
+          state[74] = state_view_(74);
+          state[75] = state_view_(75);
+          state[76] = state_view_(76);
+          state[77] = state_view_(77);
+          state[78] = state_view_(78);
+          state[79] = state_view_(79);
+          state[80] = state_view_(80);
+          state[81] = state_view_(81);
+          state[82] = state_view_(82);
+          state[83] = state_view_(83);
+          state[84] = state_view_(84);
+          state[85] = state_view_(85);
+          state[86] = state_view_(86);
+          state[87] = state_view_(87);
+          state[88] = state_view_(88);
+          state[89] = state_view_(89);
+          state[90] = state_view_(90);
+          state[91] = state_view_(91);
+          state[92] = state_view_(92);
+          state[93] = state_view_(93);
+          state[94] = state_view_(94);
+          state[95] = state_view_(95);
+          const auto rates_ptr = detail::make_stride_view(F_block).data();
+          const std::size_t rates_stride = detail::make_stride_view(F_block).stride(0);
+          double thermal[114];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[21];
+          detail::compute_shared_table(state, thermal, shared, temp);
+          double rates_local[96];
+              detail::compute_rates_chunk_0(state, rates_local, jvals, thermal, shared, temp, rh, air_density);
+              detail::compute_rates_chunk_1(state, rates_local, jvals, thermal, shared, temp, rh, air_density);
+              detail::compute_rates_chunk_2(state, rates_local, jvals, thermal, shared, temp, rh, air_density);
+          rates_ptr[0 * rates_stride] = rates_local[0];
+          rates_ptr[1 * rates_stride] = rates_local[1];
+          rates_ptr[2 * rates_stride] = rates_local[2];
+          rates_ptr[3 * rates_stride] = rates_local[3];
+          rates_ptr[4 * rates_stride] = rates_local[4];
+          rates_ptr[5 * rates_stride] = rates_local[5];
+          rates_ptr[6 * rates_stride] = rates_local[6];
+          rates_ptr[7 * rates_stride] = rates_local[7];
+          rates_ptr[8 * rates_stride] = rates_local[8];
+          rates_ptr[9 * rates_stride] = rates_local[9];
+          rates_ptr[10 * rates_stride] = rates_local[10];
+          rates_ptr[11 * rates_stride] = rates_local[11];
+          rates_ptr[12 * rates_stride] = rates_local[12];
+          rates_ptr[13 * rates_stride] = rates_local[13];
+          rates_ptr[14 * rates_stride] = rates_local[14];
+          rates_ptr[15 * rates_stride] = rates_local[15];
+          rates_ptr[16 * rates_stride] = rates_local[16];
+          rates_ptr[17 * rates_stride] = rates_local[17];
+          rates_ptr[18 * rates_stride] = rates_local[18];
+          rates_ptr[19 * rates_stride] = rates_local[19];
+          rates_ptr[20 * rates_stride] = rates_local[20];
+          rates_ptr[21 * rates_stride] = rates_local[21];
+          rates_ptr[22 * rates_stride] = rates_local[22];
+          rates_ptr[23 * rates_stride] = rates_local[23];
+          rates_ptr[24 * rates_stride] = rates_local[24];
+          rates_ptr[25 * rates_stride] = rates_local[25];
+          rates_ptr[26 * rates_stride] = rates_local[26];
+          rates_ptr[27 * rates_stride] = rates_local[27];
+          rates_ptr[28 * rates_stride] = rates_local[28];
+          rates_ptr[29 * rates_stride] = rates_local[29];
+          rates_ptr[30 * rates_stride] = rates_local[30];
+          rates_ptr[31 * rates_stride] = rates_local[31];
+          rates_ptr[32 * rates_stride] = rates_local[32];
+          rates_ptr[33 * rates_stride] = rates_local[33];
+          rates_ptr[34 * rates_stride] = rates_local[34];
+          rates_ptr[35 * rates_stride] = rates_local[35];
+          rates_ptr[36 * rates_stride] = rates_local[36];
+          rates_ptr[37 * rates_stride] = rates_local[37];
+          rates_ptr[38 * rates_stride] = rates_local[38];
+          rates_ptr[39 * rates_stride] = rates_local[39];
+          rates_ptr[40 * rates_stride] = rates_local[40];
+          rates_ptr[41 * rates_stride] = rates_local[41];
+          rates_ptr[42 * rates_stride] = rates_local[42];
+          rates_ptr[43 * rates_stride] = rates_local[43];
+          rates_ptr[44 * rates_stride] = rates_local[44];
+          rates_ptr[45 * rates_stride] = rates_local[45];
+          rates_ptr[46 * rates_stride] = rates_local[46];
+          rates_ptr[47 * rates_stride] = rates_local[47];
+          rates_ptr[48 * rates_stride] = rates_local[48];
+          rates_ptr[49 * rates_stride] = rates_local[49];
+          rates_ptr[50 * rates_stride] = rates_local[50];
+          rates_ptr[51 * rates_stride] = rates_local[51];
+          rates_ptr[52 * rates_stride] = rates_local[52];
+          rates_ptr[53 * rates_stride] = rates_local[53];
+          rates_ptr[54 * rates_stride] = rates_local[54];
+          rates_ptr[55 * rates_stride] = rates_local[55];
+          rates_ptr[56 * rates_stride] = rates_local[56];
+          rates_ptr[57 * rates_stride] = rates_local[57];
+          rates_ptr[58 * rates_stride] = rates_local[58];
+          rates_ptr[59 * rates_stride] = rates_local[59];
+          rates_ptr[60 * rates_stride] = rates_local[60];
+          rates_ptr[61 * rates_stride] = rates_local[61];
+          rates_ptr[62 * rates_stride] = rates_local[62];
+          rates_ptr[63 * rates_stride] = rates_local[63];
+          rates_ptr[64 * rates_stride] = rates_local[64];
+          rates_ptr[65 * rates_stride] = rates_local[65];
+          rates_ptr[66 * rates_stride] = rates_local[66];
+          rates_ptr[67 * rates_stride] = rates_local[67];
+          rates_ptr[68 * rates_stride] = rates_local[68];
+          rates_ptr[69 * rates_stride] = rates_local[69];
+          rates_ptr[70 * rates_stride] = rates_local[70];
+          rates_ptr[71 * rates_stride] = rates_local[71];
+          rates_ptr[72 * rates_stride] = rates_local[72];
+          rates_ptr[73 * rates_stride] = rates_local[73];
+          rates_ptr[74 * rates_stride] = rates_local[74];
+          rates_ptr[75 * rates_stride] = rates_local[75];
+          rates_ptr[76 * rates_stride] = rates_local[76];
+          rates_ptr[77 * rates_stride] = rates_local[77];
+          rates_ptr[78 * rates_stride] = rates_local[78];
+          rates_ptr[79 * rates_stride] = rates_local[79];
+          rates_ptr[80 * rates_stride] = rates_local[80];
+          rates_ptr[81 * rates_stride] = rates_local[81];
+          rates_ptr[82 * rates_stride] = rates_local[82];
+          rates_ptr[83 * rates_stride] = rates_local[83];
+          rates_ptr[84 * rates_stride] = rates_local[84];
+          rates_ptr[85 * rates_stride] = rates_local[85];
+          rates_ptr[86 * rates_stride] = rates_local[86];
+          rates_ptr[87 * rates_stride] = rates_local[87];
+          rates_ptr[88 * rates_stride] = rates_local[88];
+          rates_ptr[89 * rates_stride] = rates_local[89];
+          rates_ptr[90 * rates_stride] = rates_local[90];
+          rates_ptr[91 * rates_stride] = rates_local[91];
+          rates_ptr[92 * rates_stride] = rates_local[92];
+          rates_ptr[93 * rates_stride] = rates_local[93];
+          rates_ptr[94 * rates_stride] = rates_local[94];
+          rates_ptr[95 * rates_stride] = rates_local[95];
       }
 
       /**
@@ -186,1113 +388,2109 @@ namespace mkpp::generated::saprcnov {
        * @param jvals Array of photolysis rate constants [NUM_PHOTOLYSIS].
        */
       template <class StateView, class JacView>
-      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
+      KOKKOS_INLINE_FUNCTION void compute_jacobian(const StateView& state_view_, JacView& J_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto jacobian_accessor = detail::make_stride_view(J_block);
-              detail::compute_jacobian_chunk_0(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-              detail::compute_jacobian_chunk_1(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-              detail::compute_jacobian_chunk_2(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-              detail::compute_jacobian_chunk_3(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index, evaluate into a contiguous
+          // local Jacobian, then scatter through the caller's own layout.
+          double state[96];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
+          state[7] = state_view_(7);
+          state[8] = state_view_(8);
+          state[9] = state_view_(9);
+          state[10] = state_view_(10);
+          state[11] = state_view_(11);
+          state[12] = state_view_(12);
+          state[13] = state_view_(13);
+          state[14] = state_view_(14);
+          state[15] = state_view_(15);
+          state[16] = state_view_(16);
+          state[17] = state_view_(17);
+          state[18] = state_view_(18);
+          state[19] = state_view_(19);
+          state[20] = state_view_(20);
+          state[21] = state_view_(21);
+          state[22] = state_view_(22);
+          state[23] = state_view_(23);
+          state[24] = state_view_(24);
+          state[25] = state_view_(25);
+          state[26] = state_view_(26);
+          state[27] = state_view_(27);
+          state[28] = state_view_(28);
+          state[29] = state_view_(29);
+          state[30] = state_view_(30);
+          state[31] = state_view_(31);
+          state[32] = state_view_(32);
+          state[33] = state_view_(33);
+          state[34] = state_view_(34);
+          state[35] = state_view_(35);
+          state[36] = state_view_(36);
+          state[37] = state_view_(37);
+          state[38] = state_view_(38);
+          state[39] = state_view_(39);
+          state[40] = state_view_(40);
+          state[41] = state_view_(41);
+          state[42] = state_view_(42);
+          state[43] = state_view_(43);
+          state[44] = state_view_(44);
+          state[45] = state_view_(45);
+          state[46] = state_view_(46);
+          state[47] = state_view_(47);
+          state[48] = state_view_(48);
+          state[49] = state_view_(49);
+          state[50] = state_view_(50);
+          state[51] = state_view_(51);
+          state[52] = state_view_(52);
+          state[53] = state_view_(53);
+          state[54] = state_view_(54);
+          state[55] = state_view_(55);
+          state[56] = state_view_(56);
+          state[57] = state_view_(57);
+          state[58] = state_view_(58);
+          state[59] = state_view_(59);
+          state[60] = state_view_(60);
+          state[61] = state_view_(61);
+          state[62] = state_view_(62);
+          state[63] = state_view_(63);
+          state[64] = state_view_(64);
+          state[65] = state_view_(65);
+          state[66] = state_view_(66);
+          state[67] = state_view_(67);
+          state[68] = state_view_(68);
+          state[69] = state_view_(69);
+          state[70] = state_view_(70);
+          state[71] = state_view_(71);
+          state[72] = state_view_(72);
+          state[73] = state_view_(73);
+          state[74] = state_view_(74);
+          state[75] = state_view_(75);
+          state[76] = state_view_(76);
+          state[77] = state_view_(77);
+          state[78] = state_view_(78);
+          state[79] = state_view_(79);
+          state[80] = state_view_(80);
+          state[81] = state_view_(81);
+          state[82] = state_view_(82);
+          state[83] = state_view_(83);
+          state[84] = state_view_(84);
+          state[85] = state_view_(85);
+          state[86] = state_view_(86);
+          state[87] = state_view_(87);
+          state[88] = state_view_(88);
+          state[89] = state_view_(89);
+          state[90] = state_view_(90);
+          state[91] = state_view_(91);
+          state[92] = state_view_(92);
+          state[93] = state_view_(93);
+          state[94] = state_view_(94);
+          state[95] = state_view_(95);
+          double thermal[114];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[21];
+          detail::compute_shared_table(state, thermal, shared, temp);
+          double jacobian_local[791] = {};
+              detail::compute_jacobian_chunk_0(state, jacobian_local, jvals, thermal, shared, temp, rh, air_density);
+              detail::compute_jacobian_chunk_1(state, jacobian_local, jvals, thermal, shared, temp, rh, air_density);
+              detail::compute_jacobian_chunk_2(state, jacobian_local, jvals, thermal, shared, temp, rh, air_density);
+              detail::compute_jacobian_chunk_3(state, jacobian_local, jvals, thermal, shared, temp, rh, air_density);
+          // Scatter the compact slots through the caller's own layout. Slot s
+          // holds entry (compact.j_slots inverse) at the s-th (row, col) in
+          // jacobian_entries_state order, i.e. chunk_index*256 + index.
+          J_block(0, 0) = jacobian_local[0];
+          J_block(0, 2) = jacobian_local[1];
+          J_block(0, 3) = jacobian_local[2];
+          J_block(0, 27) = jacobian_local[3];
+          J_block(0, 28) = jacobian_local[4];
+          J_block(0, 29) = jacobian_local[5];
+          J_block(0, 31) = jacobian_local[6];
+          J_block(0, 34) = jacobian_local[7];
+          J_block(0, 35) = jacobian_local[8];
+          J_block(0, 38) = jacobian_local[9];
+          J_block(0, 39) = jacobian_local[10];
+          J_block(0, 45) = jacobian_local[11];
+          J_block(0, 46) = jacobian_local[12];
+          J_block(0, 47) = jacobian_local[13];
+          J_block(0, 71) = jacobian_local[14];
+          J_block(0, 73) = jacobian_local[15];
+          J_block(0, 74) = jacobian_local[16];
+          J_block(0, 82) = jacobian_local[17];
+          J_block(0, 88) = jacobian_local[18];
+          J_block(0, 90) = jacobian_local[19];
+          J_block(1, 1) = jacobian_local[20];
+          J_block(1, 73) = jacobian_local[21];
+          J_block(1, 74) = jacobian_local[22];
+          J_block(1, 88) = jacobian_local[23];
+          J_block(1, 91) = jacobian_local[24];
+          J_block(2, 0) = jacobian_local[25];
+          J_block(2, 2) = jacobian_local[26];
+          J_block(2, 3) = jacobian_local[27];
+          J_block(2, 4) = jacobian_local[28];
+          J_block(2, 6) = jacobian_local[29];
+          J_block(2, 67) = jacobian_local[30];
+          J_block(2, 71) = jacobian_local[31];
+          J_block(2, 73) = jacobian_local[32];
+          J_block(2, 74) = jacobian_local[33];
+          J_block(2, 75) = jacobian_local[34];
+          J_block(2, 78) = jacobian_local[35];
+          J_block(2, 82) = jacobian_local[36];
+          J_block(2, 88) = jacobian_local[37];
+          J_block(2, 90) = jacobian_local[38];
+          J_block(3, 0) = jacobian_local[39];
+          J_block(3, 2) = jacobian_local[40];
+          J_block(3, 3) = jacobian_local[41];
+          J_block(3, 4) = jacobian_local[42];
+          J_block(3, 5) = jacobian_local[43];
+          J_block(3, 6) = jacobian_local[44];
+          J_block(3, 7) = jacobian_local[45];
+          J_block(3, 8) = jacobian_local[46];
+          J_block(3, 35) = jacobian_local[47];
+          J_block(3, 46) = jacobian_local[48];
+          J_block(3, 47) = jacobian_local[49];
+          J_block(3, 48) = jacobian_local[50];
+          J_block(3, 51) = jacobian_local[51];
+          J_block(3, 52) = jacobian_local[52];
+          J_block(3, 53) = jacobian_local[53];
+          J_block(3, 54) = jacobian_local[54];
+          J_block(3, 67) = jacobian_local[55];
+          J_block(3, 71) = jacobian_local[56];
+          J_block(3, 73) = jacobian_local[57];
+          J_block(3, 74) = jacobian_local[58];
+          J_block(3, 75) = jacobian_local[59];
+          J_block(3, 78) = jacobian_local[60];
+          J_block(3, 82) = jacobian_local[61];
+          J_block(3, 83) = jacobian_local[62];
+          J_block(3, 85) = jacobian_local[63];
+          J_block(3, 87) = jacobian_local[64];
+          J_block(3, 88) = jacobian_local[65];
+          J_block(3, 90) = jacobian_local[66];
+          J_block(4, 0) = jacobian_local[67];
+          J_block(4, 2) = jacobian_local[68];
+          J_block(4, 3) = jacobian_local[69];
+          J_block(4, 4) = jacobian_local[70];
+          J_block(4, 5) = jacobian_local[71];
+          J_block(4, 7) = jacobian_local[72];
+          J_block(4, 8) = jacobian_local[73];
+          J_block(4, 12) = jacobian_local[74];
+          J_block(4, 13) = jacobian_local[75];
+          J_block(4, 14) = jacobian_local[76];
+          J_block(4, 22) = jacobian_local[77];
+          J_block(4, 23) = jacobian_local[78];
+          J_block(4, 25) = jacobian_local[79];
+          J_block(4, 26) = jacobian_local[80];
+          J_block(4, 27) = jacobian_local[81];
+          J_block(4, 28) = jacobian_local[82];
+          J_block(4, 34) = jacobian_local[83];
+          J_block(4, 35) = jacobian_local[84];
+          J_block(4, 39) = jacobian_local[85];
+          J_block(4, 45) = jacobian_local[86];
+          J_block(4, 46) = jacobian_local[87];
+          J_block(4, 47) = jacobian_local[88];
+          J_block(4, 50) = jacobian_local[89];
+          J_block(4, 71) = jacobian_local[90];
+          J_block(4, 73) = jacobian_local[91];
+          J_block(4, 74) = jacobian_local[92];
+          J_block(4, 75) = jacobian_local[93];
+          J_block(4, 78) = jacobian_local[94];
+          J_block(4, 82) = jacobian_local[95];
+          J_block(4, 88) = jacobian_local[96];
+          J_block(5, 3) = jacobian_local[97];
+          J_block(5, 4) = jacobian_local[98];
+          J_block(5, 5) = jacobian_local[99];
+          J_block(5, 88) = jacobian_local[100];
+          J_block(5, 91) = jacobian_local[101];
+          J_block(6, 2) = jacobian_local[102];
+          J_block(6, 6) = jacobian_local[103];
+          J_block(6, 73) = jacobian_local[104];
+          J_block(6, 88) = jacobian_local[105];
+          J_block(7, 3) = jacobian_local[106];
+          J_block(7, 4) = jacobian_local[107];
+          J_block(7, 5) = jacobian_local[108];
+          J_block(7, 7) = jacobian_local[109];
+          J_block(7, 12) = jacobian_local[110];
+          J_block(7, 13) = jacobian_local[111];
+          J_block(7, 14) = jacobian_local[112];
+          J_block(7, 22) = jacobian_local[113];
+          J_block(7, 23) = jacobian_local[114];
+          J_block(7, 25) = jacobian_local[115];
+          J_block(7, 26) = jacobian_local[116];
+          J_block(7, 27) = jacobian_local[117];
+          J_block(7, 28) = jacobian_local[118];
+          J_block(7, 50) = jacobian_local[119];
+          J_block(7, 73) = jacobian_local[120];
+          J_block(7, 74) = jacobian_local[121];
+          J_block(7, 88) = jacobian_local[122];
+          J_block(7, 91) = jacobian_local[123];
+          J_block(8, 3) = jacobian_local[124];
+          J_block(8, 8) = jacobian_local[125];
+          J_block(8, 73) = jacobian_local[126];
+          J_block(8, 74) = jacobian_local[127];
+          J_block(8, 88) = jacobian_local[128];
+          J_block(9, 9) = jacobian_local[129];
+          J_block(9, 73) = jacobian_local[130];
+          J_block(9, 88) = jacobian_local[131];
+          J_block(10, 9) = jacobian_local[132];
+          J_block(10, 10) = jacobian_local[133];
+          J_block(10, 73) = jacobian_local[134];
+          J_block(10, 88) = jacobian_local[135];
+          J_block(11, 0) = jacobian_local[136];
+          J_block(11, 4) = jacobian_local[137];
+          J_block(11, 11) = jacobian_local[138];
+          J_block(11, 12) = jacobian_local[139];
+          J_block(11, 13) = jacobian_local[140];
+          J_block(11, 14) = jacobian_local[141];
+          J_block(11, 22) = jacobian_local[142];
+          J_block(11, 23) = jacobian_local[143];
+          J_block(11, 27) = jacobian_local[144];
+          J_block(11, 28) = jacobian_local[145];
+          J_block(11, 29) = jacobian_local[146];
+          J_block(11, 31) = jacobian_local[147];
+          J_block(11, 32) = jacobian_local[148];
+          J_block(11, 33) = jacobian_local[149];
+          J_block(11, 34) = jacobian_local[150];
+          J_block(11, 35) = jacobian_local[151];
+          J_block(11, 38) = jacobian_local[152];
+          J_block(11, 39) = jacobian_local[153];
+          J_block(11, 41) = jacobian_local[154];
+          J_block(11, 45) = jacobian_local[155];
+          J_block(11, 46) = jacobian_local[156];
+          J_block(11, 47) = jacobian_local[157];
+          J_block(11, 71) = jacobian_local[158];
+          J_block(11, 73) = jacobian_local[159];
+          J_block(11, 88) = jacobian_local[160];
+          J_block(12, 0) = jacobian_local[161];
+          J_block(12, 2) = jacobian_local[162];
+          J_block(12, 4) = jacobian_local[163];
+          J_block(12, 12) = jacobian_local[164];
+          J_block(12, 15) = jacobian_local[165];
+          J_block(12, 16) = jacobian_local[166];
+          J_block(12, 18) = jacobian_local[167];
+          J_block(12, 22) = jacobian_local[168];
+          J_block(12, 27) = jacobian_local[169];
+          J_block(12, 28) = jacobian_local[170];
+          J_block(12, 29) = jacobian_local[171];
+          J_block(12, 30) = jacobian_local[172];
+          J_block(12, 34) = jacobian_local[173];
+          J_block(12, 35) = jacobian_local[174];
+          J_block(12, 38) = jacobian_local[175];
+          J_block(12, 39) = jacobian_local[176];
+          J_block(12, 40) = jacobian_local[177];
+          J_block(12, 41) = jacobian_local[178];
+          J_block(12, 42) = jacobian_local[179];
+          J_block(12, 45) = jacobian_local[180];
+          J_block(12, 46) = jacobian_local[181];
+          J_block(12, 47) = jacobian_local[182];
+          J_block(12, 48) = jacobian_local[183];
+          J_block(12, 71) = jacobian_local[184];
+          J_block(12, 73) = jacobian_local[185];
+          J_block(12, 74) = jacobian_local[186];
+          J_block(12, 75) = jacobian_local[187];
+          J_block(12, 76) = jacobian_local[188];
+          J_block(12, 78) = jacobian_local[189];
+          J_block(12, 81) = jacobian_local[190];
+          J_block(12, 82) = jacobian_local[191];
+          J_block(13, 0) = jacobian_local[192];
+          J_block(13, 2) = jacobian_local[193];
+          J_block(13, 4) = jacobian_local[194];
+          J_block(13, 13) = jacobian_local[195];
+          J_block(13, 14) = jacobian_local[196];
+          J_block(13, 16) = jacobian_local[197];
+          J_block(13, 27) = jacobian_local[198];
+          J_block(13, 30) = jacobian_local[199];
+          J_block(13, 34) = jacobian_local[200];
+          J_block(13, 36) = jacobian_local[201];
+          J_block(13, 39) = jacobian_local[202];
+          J_block(13, 40) = jacobian_local[203];
+          J_block(13, 41) = jacobian_local[204];
+          J_block(13, 42) = jacobian_local[205];
+          J_block(13, 45) = jacobian_local[206];
+          J_block(13, 46) = jacobian_local[207];
+          J_block(13, 48) = jacobian_local[208];
+          J_block(13, 67) = jacobian_local[209];
+          J_block(13, 71) = jacobian_local[210];
+          J_block(13, 73) = jacobian_local[211];
+          J_block(14, 0) = jacobian_local[212];
+          J_block(14, 4) = jacobian_local[213];
+          J_block(14, 14) = jacobian_local[214];
+          J_block(14, 16) = jacobian_local[215];
+          J_block(14, 27) = jacobian_local[216];
+          J_block(14, 28) = jacobian_local[217];
+          J_block(14, 29) = jacobian_local[218];
+          J_block(14, 30) = jacobian_local[219];
+          J_block(14, 31) = jacobian_local[220];
+          J_block(14, 32) = jacobian_local[221];
+          J_block(14, 33) = jacobian_local[222];
+          J_block(14, 34) = jacobian_local[223];
+          J_block(14, 39) = jacobian_local[224];
+          J_block(14, 40) = jacobian_local[225];
+          J_block(14, 41) = jacobian_local[226];
+          J_block(14, 42) = jacobian_local[227];
+          J_block(14, 45) = jacobian_local[228];
+          J_block(14, 46) = jacobian_local[229];
+          J_block(14, 47) = jacobian_local[230];
+          J_block(14, 48) = jacobian_local[231];
+          J_block(14, 71) = jacobian_local[232];
+          J_block(14, 73) = jacobian_local[233];
+          J_block(14, 77) = jacobian_local[234];
+          J_block(15, 0) = jacobian_local[235];
+          J_block(15, 4) = jacobian_local[236];
+          J_block(15, 15) = jacobian_local[237];
+          J_block(15, 40) = jacobian_local[238];
+          J_block(15, 41) = jacobian_local[239];
+          J_block(15, 42) = jacobian_local[240];
+          J_block(15, 45) = jacobian_local[241];
+          J_block(15, 46) = jacobian_local[242];
+          J_block(15, 47) = jacobian_local[243];
+          J_block(15, 48) = jacobian_local[244];
+          J_block(15, 73) = jacobian_local[245];
+          J_block(15, 87) = jacobian_local[246];
+          J_block(16, 0) = jacobian_local[247];
+          J_block(16, 4) = jacobian_local[248];
+          J_block(16, 16) = jacobian_local[249];
+          J_block(16, 27) = jacobian_local[250];
+          J_block(16, 28) = jacobian_local[251];
+          J_block(16, 29) = jacobian_local[252];
+          J_block(16, 30) = jacobian_local[253];
+          J_block(16, 39) = jacobian_local[254];
+          J_block(16, 40) = jacobian_local[255];
+          J_block(16, 41) = jacobian_local[256];
+          J_block(16, 42) = jacobian_local[257];
+          J_block(16, 45) = jacobian_local[258];
+          J_block(16, 46) = jacobian_local[259];
+          J_block(16, 48) = jacobian_local[260];
+          J_block(16, 71) = jacobian_local[261];
+          J_block(16, 73) = jacobian_local[262];
+          J_block(17, 0) = jacobian_local[263];
+          J_block(17, 27) = jacobian_local[264];
+          J_block(17, 28) = jacobian_local[265];
+          J_block(17, 29) = jacobian_local[266];
+          J_block(17, 34) = jacobian_local[267];
+          J_block(17, 35) = jacobian_local[268];
+          J_block(17, 38) = jacobian_local[269];
+          J_block(17, 39) = jacobian_local[270];
+          J_block(17, 45) = jacobian_local[271];
+          J_block(17, 46) = jacobian_local[272];
+          J_block(17, 47) = jacobian_local[273];
+          J_block(17, 73) = jacobian_local[274];
+          J_block(18, 18) = jacobian_local[275];
+          J_block(18, 73) = jacobian_local[276];
+          J_block(18, 75) = jacobian_local[277];
+          J_block(18, 78) = jacobian_local[278];
+          J_block(20, 0) = jacobian_local[279];
+          J_block(20, 39) = jacobian_local[280];
+          J_block(20, 45) = jacobian_local[281];
+          J_block(20, 46) = jacobian_local[282];
+          J_block(20, 74) = jacobian_local[283];
+          J_block(20, 75) = jacobian_local[284];
+          J_block(20, 78) = jacobian_local[285];
+          J_block(20, 80) = jacobian_local[286];
+          J_block(20, 82) = jacobian_local[287];
+          J_block(21, 0) = jacobian_local[288];
+          J_block(21, 27) = jacobian_local[289];
+          J_block(21, 35) = jacobian_local[290];
+          J_block(21, 45) = jacobian_local[291];
+          J_block(21, 46) = jacobian_local[292];
+          J_block(21, 47) = jacobian_local[293];
+          J_block(22, 0) = jacobian_local[294];
+          J_block(22, 4) = jacobian_local[295];
+          J_block(22, 22) = jacobian_local[296];
+          J_block(22, 27) = jacobian_local[297];
+          J_block(22, 31) = jacobian_local[298];
+          J_block(22, 32) = jacobian_local[299];
+          J_block(22, 33) = jacobian_local[300];
+          J_block(22, 34) = jacobian_local[301];
+          J_block(22, 38) = jacobian_local[302];
+          J_block(22, 43) = jacobian_local[303];
+          J_block(22, 44) = jacobian_local[304];
+          J_block(22, 47) = jacobian_local[305];
+          J_block(22, 50) = jacobian_local[306];
+          J_block(22, 71) = jacobian_local[307];
+          J_block(22, 73) = jacobian_local[308];
+          J_block(23, 0) = jacobian_local[309];
+          J_block(23, 4) = jacobian_local[310];
+          J_block(23, 23) = jacobian_local[311];
+          J_block(23, 25) = jacobian_local[312];
+          J_block(23, 27) = jacobian_local[313];
+          J_block(23, 28) = jacobian_local[314];
+          J_block(23, 29) = jacobian_local[315];
+          J_block(23, 32) = jacobian_local[316];
+          J_block(23, 33) = jacobian_local[317];
+          J_block(23, 43) = jacobian_local[318];
+          J_block(23, 44) = jacobian_local[319];
+          J_block(23, 73) = jacobian_local[320];
+          J_block(24, 0) = jacobian_local[321];
+          J_block(24, 24) = jacobian_local[322];
+          J_block(24, 44) = jacobian_local[323];
+          J_block(24, 47) = jacobian_local[324];
+          J_block(24, 73) = jacobian_local[325];
+          J_block(25, 4) = jacobian_local[326];
+          J_block(25, 25) = jacobian_local[327];
+          J_block(25, 43) = jacobian_local[328];
+          J_block(25, 44) = jacobian_local[329];
+          J_block(25, 73) = jacobian_local[330];
+          J_block(26, 0) = jacobian_local[331];
+          J_block(26, 4) = jacobian_local[332];
+          J_block(26, 26) = jacobian_local[333];
+          J_block(26, 43) = jacobian_local[334];
+          J_block(26, 44) = jacobian_local[335];
+          J_block(26, 46) = jacobian_local[336];
+          J_block(26, 73) = jacobian_local[337];
+          J_block(27, 0) = jacobian_local[338];
+          J_block(27, 4) = jacobian_local[339];
+          J_block(27, 27) = jacobian_local[340];
+          J_block(27, 35) = jacobian_local[341];
+          J_block(27, 46) = jacobian_local[342];
+          J_block(27, 73) = jacobian_local[343];
+          J_block(28, 0) = jacobian_local[344];
+          J_block(28, 4) = jacobian_local[345];
+          J_block(28, 28) = jacobian_local[346];
+          J_block(28, 35) = jacobian_local[347];
+          J_block(28, 46) = jacobian_local[348];
+          J_block(28, 71) = jacobian_local[349];
+          J_block(28, 73) = jacobian_local[350];
+          J_block(29, 0) = jacobian_local[351];
+          J_block(29, 4) = jacobian_local[352];
+          J_block(29, 29) = jacobian_local[353];
+          J_block(29, 35) = jacobian_local[354];
+          J_block(29, 46) = jacobian_local[355];
+          J_block(29, 71) = jacobian_local[356];
+          J_block(29, 73) = jacobian_local[357];
+          J_block(30, 0) = jacobian_local[358];
+          J_block(30, 27) = jacobian_local[359];
+          J_block(30, 29) = jacobian_local[360];
+          J_block(30, 30) = jacobian_local[361];
+          J_block(30, 35) = jacobian_local[362];
+          J_block(30, 41) = jacobian_local[363];
+          J_block(30, 42) = jacobian_local[364];
+          J_block(30, 43) = jacobian_local[365];
+          J_block(30, 45) = jacobian_local[366];
+          J_block(30, 46) = jacobian_local[367];
+          J_block(30, 47) = jacobian_local[368];
+          J_block(30, 48) = jacobian_local[369];
+          J_block(30, 71) = jacobian_local[370];
+          J_block(30, 73) = jacobian_local[371];
+          J_block(30, 80) = jacobian_local[372];
+          J_block(30, 82) = jacobian_local[373];
+          J_block(31, 0) = jacobian_local[374];
+          J_block(31, 31) = jacobian_local[375];
+          J_block(31, 43) = jacobian_local[376];
+          J_block(31, 44) = jacobian_local[377];
+          J_block(31, 73) = jacobian_local[378];
+          J_block(32, 32) = jacobian_local[379];
+          J_block(32, 43) = jacobian_local[380];
+          J_block(32, 44) = jacobian_local[381];
+          J_block(32, 73) = jacobian_local[382];
+          J_block(33, 33) = jacobian_local[383];
+          J_block(33, 43) = jacobian_local[384];
+          J_block(33, 44) = jacobian_local[385];
+          J_block(33, 73) = jacobian_local[386];
+          J_block(34, 0) = jacobian_local[387];
+          J_block(34, 4) = jacobian_local[388];
+          J_block(34, 34) = jacobian_local[389];
+          J_block(34, 71) = jacobian_local[390];
+          J_block(34, 73) = jacobian_local[391];
+          J_block(35, 0) = jacobian_local[392];
+          J_block(35, 4) = jacobian_local[393];
+          J_block(35, 35) = jacobian_local[394];
+          J_block(35, 71) = jacobian_local[395];
+          J_block(35, 73) = jacobian_local[396];
+          J_block(36, 36) = jacobian_local[397];
+          J_block(36, 73) = jacobian_local[398];
+          J_block(38, 0) = jacobian_local[399];
+          J_block(38, 38) = jacobian_local[400];
+          J_block(38, 73) = jacobian_local[401];
+          J_block(39, 0) = jacobian_local[402];
+          J_block(39, 4) = jacobian_local[403];
+          J_block(39, 39) = jacobian_local[404];
+          J_block(39, 71) = jacobian_local[405];
+          J_block(39, 73) = jacobian_local[406];
+          J_block(40, 40) = jacobian_local[407];
+          J_block(40, 73) = jacobian_local[408];
+          J_block(41, 41) = jacobian_local[409];
+          J_block(41, 73) = jacobian_local[410];
+          J_block(42, 42) = jacobian_local[411];
+          J_block(42, 73) = jacobian_local[412];
+          J_block(43, 43) = jacobian_local[413];
+          J_block(43, 73) = jacobian_local[414];
+          J_block(44, 44) = jacobian_local[415];
+          J_block(44, 73) = jacobian_local[416];
+          J_block(45, 0) = jacobian_local[417];
+          J_block(45, 4) = jacobian_local[418];
+          J_block(45, 45) = jacobian_local[419];
+          J_block(45, 71) = jacobian_local[420];
+          J_block(45, 73) = jacobian_local[421];
+          J_block(46, 0) = jacobian_local[422];
+          J_block(46, 4) = jacobian_local[423];
+          J_block(46, 46) = jacobian_local[424];
+          J_block(46, 71) = jacobian_local[425];
+          J_block(46, 73) = jacobian_local[426];
+          J_block(47, 0) = jacobian_local[427];
+          J_block(47, 4) = jacobian_local[428];
+          J_block(47, 47) = jacobian_local[429];
+          J_block(47, 71) = jacobian_local[430];
+          J_block(47, 73) = jacobian_local[431];
+          J_block(48, 3) = jacobian_local[432];
+          J_block(48, 4) = jacobian_local[433];
+          J_block(48, 27) = jacobian_local[434];
+          J_block(48, 45) = jacobian_local[435];
+          J_block(48, 46) = jacobian_local[436];
+          J_block(48, 47) = jacobian_local[437];
+          J_block(48, 48) = jacobian_local[438];
+          J_block(48, 73) = jacobian_local[439];
+          J_block(48, 87) = jacobian_local[440];
+          J_block(49, 3) = jacobian_local[441];
+          J_block(49, 85) = jacobian_local[442];
+          J_block(50, 4) = jacobian_local[443];
+          J_block(50, 43) = jacobian_local[444];
+          J_block(50, 50) = jacobian_local[445];
+          J_block(50, 73) = jacobian_local[446];
+          J_block(50, 85) = jacobian_local[447];
+          J_block(51, 3) = jacobian_local[448];
+          J_block(51, 51) = jacobian_local[449];
+          J_block(51, 82) = jacobian_local[450];
+          J_block(51, 88) = jacobian_local[451];
+          J_block(52, 3) = jacobian_local[452];
+          J_block(52, 52) = jacobian_local[453];
+          J_block(52, 67) = jacobian_local[454];
+          J_block(53, 3) = jacobian_local[455];
+          J_block(53, 53) = jacobian_local[456];
+          J_block(53, 83) = jacobian_local[457];
+          J_block(54, 54) = jacobian_local[458];
+          J_block(55, 55) = jacobian_local[459];
+          J_block(56, 56) = jacobian_local[460];
+          J_block(57, 57) = jacobian_local[461];
+          J_block(58, 58) = jacobian_local[462];
+          J_block(59, 59) = jacobian_local[463];
+          J_block(60, 60) = jacobian_local[464];
+          J_block(61, 61) = jacobian_local[465];
+          J_block(62, 62) = jacobian_local[466];
+          J_block(63, 63) = jacobian_local[467];
+          J_block(64, 64) = jacobian_local[468];
+          J_block(65, 0) = jacobian_local[469];
+          J_block(65, 38) = jacobian_local[470];
+          J_block(65, 39) = jacobian_local[471];
+          J_block(65, 65) = jacobian_local[472];
+          J_block(66, 74) = jacobian_local[473];
+          J_block(66, 82) = jacobian_local[474];
+          J_block(67, 0) = jacobian_local[475];
+          J_block(67, 2) = jacobian_local[476];
+          J_block(67, 3) = jacobian_local[477];
+          J_block(67, 4) = jacobian_local[478];
+          J_block(67, 14) = jacobian_local[479];
+          J_block(67, 16) = jacobian_local[480];
+          J_block(67, 22) = jacobian_local[481];
+          J_block(67, 27) = jacobian_local[482];
+          J_block(67, 28) = jacobian_local[483];
+          J_block(67, 29) = jacobian_local[484];
+          J_block(67, 30) = jacobian_local[485];
+          J_block(67, 46) = jacobian_local[486];
+          J_block(67, 47) = jacobian_local[487];
+          J_block(67, 52) = jacobian_local[488];
+          J_block(67, 67) = jacobian_local[489];
+          J_block(67, 73) = jacobian_local[490];
+          J_block(69, 4) = jacobian_local[491];
+          J_block(69, 39) = jacobian_local[492];
+          J_block(70, 0) = jacobian_local[493];
+          J_block(70, 4) = jacobian_local[494];
+          J_block(70, 26) = jacobian_local[495];
+          J_block(70, 39) = jacobian_local[496];
+          J_block(70, 71) = jacobian_local[497];
+          J_block(70, 73) = jacobian_local[498];
+          J_block(71, 0) = jacobian_local[499];
+          J_block(71, 2) = jacobian_local[500];
+          J_block(71, 3) = jacobian_local[501];
+          J_block(71, 4) = jacobian_local[502];
+          J_block(71, 28) = jacobian_local[503];
+          J_block(71, 29) = jacobian_local[504];
+          J_block(71, 34) = jacobian_local[505];
+          J_block(71, 35) = jacobian_local[506];
+          J_block(71, 39) = jacobian_local[507];
+          J_block(71, 45) = jacobian_local[508];
+          J_block(71, 46) = jacobian_local[509];
+          J_block(71, 47) = jacobian_local[510];
+          J_block(71, 71) = jacobian_local[511];
+          J_block(71, 72) = jacobian_local[512];
+          J_block(71, 88) = jacobian_local[513];
+          J_block(71, 90) = jacobian_local[514];
+          J_block(72, 0) = jacobian_local[515];
+          J_block(72, 72) = jacobian_local[516];
+          J_block(72, 88) = jacobian_local[517];
+          J_block(72, 91) = jacobian_local[518];
+          J_block(73, 0) = jacobian_local[519];
+          J_block(73, 1) = jacobian_local[520];
+          J_block(73, 2) = jacobian_local[521];
+          J_block(73, 3) = jacobian_local[522];
+          J_block(73, 4) = jacobian_local[523];
+          J_block(73, 6) = jacobian_local[524];
+          J_block(73, 7) = jacobian_local[525];
+          J_block(73, 8) = jacobian_local[526];
+          J_block(73, 9) = jacobian_local[527];
+          J_block(73, 11) = jacobian_local[528];
+          J_block(73, 12) = jacobian_local[529];
+          J_block(73, 13) = jacobian_local[530];
+          J_block(73, 14) = jacobian_local[531];
+          J_block(73, 15) = jacobian_local[532];
+          J_block(73, 16) = jacobian_local[533];
+          J_block(73, 18) = jacobian_local[534];
+          J_block(73, 22) = jacobian_local[535];
+          J_block(73, 23) = jacobian_local[536];
+          J_block(73, 25) = jacobian_local[537];
+          J_block(73, 26) = jacobian_local[538];
+          J_block(73, 27) = jacobian_local[539];
+          J_block(73, 28) = jacobian_local[540];
+          J_block(73, 29) = jacobian_local[541];
+          J_block(73, 30) = jacobian_local[542];
+          J_block(73, 31) = jacobian_local[543];
+          J_block(73, 32) = jacobian_local[544];
+          J_block(73, 33) = jacobian_local[545];
+          J_block(73, 34) = jacobian_local[546];
+          J_block(73, 35) = jacobian_local[547];
+          J_block(73, 36) = jacobian_local[548];
+          J_block(73, 38) = jacobian_local[549];
+          J_block(73, 39) = jacobian_local[550];
+          J_block(73, 40) = jacobian_local[551];
+          J_block(73, 41) = jacobian_local[552];
+          J_block(73, 42) = jacobian_local[553];
+          J_block(73, 43) = jacobian_local[554];
+          J_block(73, 44) = jacobian_local[555];
+          J_block(73, 45) = jacobian_local[556];
+          J_block(73, 46) = jacobian_local[557];
+          J_block(73, 47) = jacobian_local[558];
+          J_block(73, 48) = jacobian_local[559];
+          J_block(73, 50) = jacobian_local[560];
+          J_block(73, 72) = jacobian_local[561];
+          J_block(73, 73) = jacobian_local[562];
+          J_block(73, 74) = jacobian_local[563];
+          J_block(73, 76) = jacobian_local[564];
+          J_block(73, 77) = jacobian_local[565];
+          J_block(73, 88) = jacobian_local[566];
+          J_block(73, 91) = jacobian_local[567];
+          J_block(73, 92) = jacobian_local[568];
+          J_block(73, 93) = jacobian_local[569];
+          J_block(74, 0) = jacobian_local[570];
+          J_block(74, 1) = jacobian_local[571];
+          J_block(74, 2) = jacobian_local[572];
+          J_block(74, 3) = jacobian_local[573];
+          J_block(74, 4) = jacobian_local[574];
+          J_block(74, 6) = jacobian_local[575];
+          J_block(74, 8) = jacobian_local[576];
+          J_block(74, 9) = jacobian_local[577];
+          J_block(74, 11) = jacobian_local[578];
+          J_block(74, 12) = jacobian_local[579];
+          J_block(74, 13) = jacobian_local[580];
+          J_block(74, 14) = jacobian_local[581];
+          J_block(74, 18) = jacobian_local[582];
+          J_block(74, 22) = jacobian_local[583];
+          J_block(74, 23) = jacobian_local[584];
+          J_block(74, 27) = jacobian_local[585];
+          J_block(74, 28) = jacobian_local[586];
+          J_block(74, 29) = jacobian_local[587];
+          J_block(74, 30) = jacobian_local[588];
+          J_block(74, 31) = jacobian_local[589];
+          J_block(74, 32) = jacobian_local[590];
+          J_block(74, 33) = jacobian_local[591];
+          J_block(74, 34) = jacobian_local[592];
+          J_block(74, 38) = jacobian_local[593];
+          J_block(74, 39) = jacobian_local[594];
+          J_block(74, 43) = jacobian_local[595];
+          J_block(74, 44) = jacobian_local[596];
+          J_block(74, 45) = jacobian_local[597];
+          J_block(74, 46) = jacobian_local[598];
+          J_block(74, 47) = jacobian_local[599];
+          J_block(74, 48) = jacobian_local[600];
+          J_block(74, 71) = jacobian_local[601];
+          J_block(74, 73) = jacobian_local[602];
+          J_block(74, 74) = jacobian_local[603];
+          J_block(74, 75) = jacobian_local[604];
+          J_block(74, 76) = jacobian_local[605];
+          J_block(74, 77) = jacobian_local[606];
+          J_block(74, 78) = jacobian_local[607];
+          J_block(74, 81) = jacobian_local[608];
+          J_block(74, 82) = jacobian_local[609];
+          J_block(74, 88) = jacobian_local[610];
+          J_block(74, 91) = jacobian_local[611];
+          J_block(74, 92) = jacobian_local[612];
+          J_block(75, 0) = jacobian_local[613];
+          J_block(75, 2) = jacobian_local[614];
+          J_block(75, 4) = jacobian_local[615];
+          J_block(75, 13) = jacobian_local[616];
+          J_block(75, 15) = jacobian_local[617];
+          J_block(75, 29) = jacobian_local[618];
+          J_block(75, 34) = jacobian_local[619];
+          J_block(75, 35) = jacobian_local[620];
+          J_block(75, 39) = jacobian_local[621];
+          J_block(75, 41) = jacobian_local[622];
+          J_block(75, 45) = jacobian_local[623];
+          J_block(75, 46) = jacobian_local[624];
+          J_block(75, 71) = jacobian_local[625];
+          J_block(75, 73) = jacobian_local[626];
+          J_block(75, 74) = jacobian_local[627];
+          J_block(75, 75) = jacobian_local[628];
+          J_block(75, 76) = jacobian_local[629];
+          J_block(75, 78) = jacobian_local[630];
+          J_block(75, 82) = jacobian_local[631];
+          J_block(75, 87) = jacobian_local[632];
+          J_block(75, 93) = jacobian_local[633];
+          J_block(76, 73) = jacobian_local[634];
+          J_block(76, 74) = jacobian_local[635];
+          J_block(76, 75) = jacobian_local[636];
+          J_block(76, 76) = jacobian_local[637];
+          J_block(77, 73) = jacobian_local[638];
+          J_block(77, 74) = jacobian_local[639];
+          J_block(77, 77) = jacobian_local[640];
+          J_block(77, 78) = jacobian_local[641];
+          J_block(78, 0) = jacobian_local[642];
+          J_block(78, 2) = jacobian_local[643];
+          J_block(78, 4) = jacobian_local[644];
+          J_block(78, 14) = jacobian_local[645];
+          J_block(78, 16) = jacobian_local[646];
+          J_block(78, 25) = jacobian_local[647];
+          J_block(78, 27) = jacobian_local[648];
+          J_block(78, 28) = jacobian_local[649];
+          J_block(78, 29) = jacobian_local[650];
+          J_block(78, 30) = jacobian_local[651];
+          J_block(78, 31) = jacobian_local[652];
+          J_block(78, 32) = jacobian_local[653];
+          J_block(78, 33) = jacobian_local[654];
+          J_block(78, 34) = jacobian_local[655];
+          J_block(78, 35) = jacobian_local[656];
+          J_block(78, 36) = jacobian_local[657];
+          J_block(78, 38) = jacobian_local[658];
+          J_block(78, 39) = jacobian_local[659];
+          J_block(78, 40) = jacobian_local[660];
+          J_block(78, 41) = jacobian_local[661];
+          J_block(78, 42) = jacobian_local[662];
+          J_block(78, 43) = jacobian_local[663];
+          J_block(78, 44) = jacobian_local[664];
+          J_block(78, 45) = jacobian_local[665];
+          J_block(78, 46) = jacobian_local[666];
+          J_block(78, 47) = jacobian_local[667];
+          J_block(78, 48) = jacobian_local[668];
+          J_block(78, 50) = jacobian_local[669];
+          J_block(78, 67) = jacobian_local[670];
+          J_block(78, 71) = jacobian_local[671];
+          J_block(78, 73) = jacobian_local[672];
+          J_block(78, 74) = jacobian_local[673];
+          J_block(78, 75) = jacobian_local[674];
+          J_block(78, 77) = jacobian_local[675];
+          J_block(78, 78) = jacobian_local[676];
+          J_block(78, 82) = jacobian_local[677];
+          J_block(79, 0) = jacobian_local[678];
+          J_block(79, 4) = jacobian_local[679];
+          J_block(79, 15) = jacobian_local[680];
+          J_block(79, 16) = jacobian_local[681];
+          J_block(79, 29) = jacobian_local[682];
+          J_block(79, 30) = jacobian_local[683];
+          J_block(79, 32) = jacobian_local[684];
+          J_block(79, 33) = jacobian_local[685];
+          J_block(79, 35) = jacobian_local[686];
+          J_block(79, 40) = jacobian_local[687];
+          J_block(79, 41) = jacobian_local[688];
+          J_block(79, 42) = jacobian_local[689];
+          J_block(79, 45) = jacobian_local[690];
+          J_block(79, 46) = jacobian_local[691];
+          J_block(79, 47) = jacobian_local[692];
+          J_block(79, 48) = jacobian_local[693];
+          J_block(79, 71) = jacobian_local[694];
+          J_block(79, 73) = jacobian_local[695];
+          J_block(79, 79) = jacobian_local[696];
+          J_block(79, 82) = jacobian_local[697];
+          J_block(80, 0) = jacobian_local[698];
+          J_block(80, 4) = jacobian_local[699];
+          J_block(80, 14) = jacobian_local[700];
+          J_block(80, 16) = jacobian_local[701];
+          J_block(80, 27) = jacobian_local[702];
+          J_block(80, 29) = jacobian_local[703];
+          J_block(80, 30) = jacobian_local[704];
+          J_block(80, 35) = jacobian_local[705];
+          J_block(80, 39) = jacobian_local[706];
+          J_block(80, 40) = jacobian_local[707];
+          J_block(80, 41) = jacobian_local[708];
+          J_block(80, 42) = jacobian_local[709];
+          J_block(80, 43) = jacobian_local[710];
+          J_block(80, 44) = jacobian_local[711];
+          J_block(80, 45) = jacobian_local[712];
+          J_block(80, 46) = jacobian_local[713];
+          J_block(80, 47) = jacobian_local[714];
+          J_block(80, 48) = jacobian_local[715];
+          J_block(80, 71) = jacobian_local[716];
+          J_block(80, 73) = jacobian_local[717];
+          J_block(80, 80) = jacobian_local[718];
+          J_block(80, 82) = jacobian_local[719];
+          J_block(81, 12) = jacobian_local[720];
+          J_block(81, 74) = jacobian_local[721];
+          J_block(81, 81) = jacobian_local[722];
+          J_block(82, 0) = jacobian_local[723];
+          J_block(82, 2) = jacobian_local[724];
+          J_block(82, 3) = jacobian_local[725];
+          J_block(82, 4) = jacobian_local[726];
+          J_block(82, 13) = jacobian_local[727];
+          J_block(82, 15) = jacobian_local[728];
+          J_block(82, 16) = jacobian_local[729];
+          J_block(82, 23) = jacobian_local[730];
+          J_block(82, 24) = jacobian_local[731];
+          J_block(82, 27) = jacobian_local[732];
+          J_block(82, 28) = jacobian_local[733];
+          J_block(82, 29) = jacobian_local[734];
+          J_block(82, 30) = jacobian_local[735];
+          J_block(82, 32) = jacobian_local[736];
+          J_block(82, 33) = jacobian_local[737];
+          J_block(82, 41) = jacobian_local[738];
+          J_block(82, 46) = jacobian_local[739];
+          J_block(82, 47) = jacobian_local[740];
+          J_block(82, 51) = jacobian_local[741];
+          J_block(82, 73) = jacobian_local[742];
+          J_block(82, 74) = jacobian_local[743];
+          J_block(82, 75) = jacobian_local[744];
+          J_block(82, 78) = jacobian_local[745];
+          J_block(82, 80) = jacobian_local[746];
+          J_block(82, 82) = jacobian_local[747];
+          J_block(82, 88) = jacobian_local[748];
+          J_block(83, 3) = jacobian_local[749];
+          J_block(83, 4) = jacobian_local[750];
+          J_block(83, 26) = jacobian_local[751];
+          J_block(83, 53) = jacobian_local[752];
+          J_block(83, 73) = jacobian_local[753];
+          J_block(83, 83) = jacobian_local[754];
+          J_block(85, 3) = jacobian_local[755];
+          J_block(85, 4) = jacobian_local[756];
+          J_block(85, 25) = jacobian_local[757];
+          J_block(85, 50) = jacobian_local[758];
+          J_block(85, 73) = jacobian_local[759];
+          J_block(85, 85) = jacobian_local[760];
+          J_block(86, 0) = jacobian_local[761];
+          J_block(86, 4) = jacobian_local[762];
+          J_block(86, 27) = jacobian_local[763];
+          J_block(86, 28) = jacobian_local[764];
+          J_block(86, 29) = jacobian_local[765];
+          J_block(86, 35) = jacobian_local[766];
+          J_block(86, 54) = jacobian_local[767];
+          J_block(86, 71) = jacobian_local[768];
+          J_block(86, 73) = jacobian_local[769];
+          J_block(87, 3) = jacobian_local[770];
+          J_block(87, 40) = jacobian_local[771];
+          J_block(87, 73) = jacobian_local[772];
+          J_block(87, 87) = jacobian_local[773];
+          J_block(90, 0) = jacobian_local[774];
+          J_block(90, 2) = jacobian_local[775];
+          J_block(90, 71) = jacobian_local[776];
+          J_block(90, 73) = jacobian_local[777];
+          J_block(90, 74) = jacobian_local[778];
+          J_block(90, 88) = jacobian_local[779];
+          J_block(90, 90) = jacobian_local[780];
+          J_block(91, 5) = jacobian_local[781];
+          J_block(91, 72) = jacobian_local[782];
+          J_block(91, 73) = jacobian_local[783];
+          J_block(91, 74) = jacobian_local[784];
+          J_block(91, 88) = jacobian_local[785];
+          J_block(91, 91) = jacobian_local[786];
+          J_block(92, 73) = jacobian_local[787];
+          J_block(92, 92) = jacobian_local[788];
+          J_block(93, 73) = jacobian_local[789];
+          J_block(93, 93) = jacobian_local[790];
       }
 
 #ifdef MKPP_ENABLE_ADJOINT
       template <class StateView, class JacView>
-      KOKKOS_INLINE_FUNCTION void compute_adjoint(const StateView& state, JacView& J_adj_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
+      KOKKOS_INLINE_FUNCTION void compute_adjoint(const StateView& state_view_, JacView& J_adj_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
           const double* jvals = jvals_view.data();
           const double Temp = temp;
           const double RH = rh;
           const double AirDensity = air_density;
           (void)RH;  // Reserved for future deliquescence modeling
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index.
+          double state[96];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
+          state[7] = state_view_(7);
+          state[8] = state_view_(8);
+          state[9] = state_view_(9);
+          state[10] = state_view_(10);
+          state[11] = state_view_(11);
+          state[12] = state_view_(12);
+          state[13] = state_view_(13);
+          state[14] = state_view_(14);
+          state[15] = state_view_(15);
+          state[16] = state_view_(16);
+          state[17] = state_view_(17);
+          state[18] = state_view_(18);
+          state[19] = state_view_(19);
+          state[20] = state_view_(20);
+          state[21] = state_view_(21);
+          state[22] = state_view_(22);
+          state[23] = state_view_(23);
+          state[24] = state_view_(24);
+          state[25] = state_view_(25);
+          state[26] = state_view_(26);
+          state[27] = state_view_(27);
+          state[28] = state_view_(28);
+          state[29] = state_view_(29);
+          state[30] = state_view_(30);
+          state[31] = state_view_(31);
+          state[32] = state_view_(32);
+          state[33] = state_view_(33);
+          state[34] = state_view_(34);
+          state[35] = state_view_(35);
+          state[36] = state_view_(36);
+          state[37] = state_view_(37);
+          state[38] = state_view_(38);
+          state[39] = state_view_(39);
+          state[40] = state_view_(40);
+          state[41] = state_view_(41);
+          state[42] = state_view_(42);
+          state[43] = state_view_(43);
+          state[44] = state_view_(44);
+          state[45] = state_view_(45);
+          state[46] = state_view_(46);
+          state[47] = state_view_(47);
+          state[48] = state_view_(48);
+          state[49] = state_view_(49);
+          state[50] = state_view_(50);
+          state[51] = state_view_(51);
+          state[52] = state_view_(52);
+          state[53] = state_view_(53);
+          state[54] = state_view_(54);
+          state[55] = state_view_(55);
+          state[56] = state_view_(56);
+          state[57] = state_view_(57);
+          state[58] = state_view_(58);
+          state[59] = state_view_(59);
+          state[60] = state_view_(60);
+          state[61] = state_view_(61);
+          state[62] = state_view_(62);
+          state[63] = state_view_(63);
+          state[64] = state_view_(64);
+          state[65] = state_view_(65);
+          state[66] = state_view_(66);
+          state[67] = state_view_(67);
+          state[68] = state_view_(68);
+          state[69] = state_view_(69);
+          state[70] = state_view_(70);
+          state[71] = state_view_(71);
+          state[72] = state_view_(72);
+          state[73] = state_view_(73);
+          state[74] = state_view_(74);
+          state[75] = state_view_(75);
+          state[76] = state_view_(76);
+          state[77] = state_view_(77);
+          state[78] = state_view_(78);
+          state[79] = state_view_(79);
+          state[80] = state_view_(80);
+          state[81] = state_view_(81);
+          state[82] = state_view_(82);
+          state[83] = state_view_(83);
+          state[84] = state_view_(84);
+          state[85] = state_view_(85);
+          state[86] = state_view_(86);
+          state[87] = state_view_(87);
+          state[88] = state_view_(88);
+          state[89] = state_view_(89);
+          state[90] = state_view_(90);
+          state[91] = state_view_(91);
+          state[92] = state_view_(92);
+          state[93] = state_view_(93);
+          state[94] = state_view_(94);
+          state[95] = state_view_(95);
           // --- Sparse Analytical Adjoint Jacobian Entries J_adj_block(i, j) = J^T(i, j) ---
           // J^T(O3, O3): d(d[O3]/dt) / d[O3]
-          J_adj_block(0, 0) = -2.2e-10*state(38) - 2.2e-10*state(39) - 2e-18*state(31) - 9.14e-15*state(34)*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state(74)*Kokkos::exp(-600.0/Temp) - 7.86e-15*state(35)*Kokkos::exp(-1912.0/Temp) - 4.18e-18*state(27) - 1.36e-15*state(28)*Kokkos::exp(-2114.0/Temp) - 7.51e-16*state(29)*Kokkos::exp(-1520.0/Temp) - 1.8e-12*state(2)*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state(3)*Kokkos::exp(-2470.0/Temp) - 8e-12*state(71)*Kokkos::exp(-2060.0/Temp) - 1.9e-12*state(73)*Kokkos::exp(-1000.0/Temp) - 2.617e-15*state(45)*Kokkos::exp(-1640.0/Temp) - 5.022e-16*state(46)*Kokkos::exp(-461.0/Temp) - 1.08e-15*state(47)*Kokkos::exp(-821.0/Temp) - 1.0*jvals[2] - 1.0*jvals[3];
+          J_adj_block(0, 0) = -2.2e-10*state[38] - 2.2e-10*state[39] - 2e-18*state[31] - 9.14e-15*state[34]*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state[74]*Kokkos::exp(-600.0/Temp) - 7.86e-15*state[35]*Kokkos::exp(-1912.0/Temp) - 4.18e-18*state[27] - 1.36e-15*state[28]*Kokkos::exp(-2114.0/Temp) - 7.51e-16*state[29]*Kokkos::exp(-1520.0/Temp) - 1.8e-12*state[2]*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state[3]*Kokkos::exp(-2470.0/Temp) - 8e-12*state[71]*Kokkos::exp(-2060.0/Temp) - 1.9e-12*state[73]*Kokkos::exp(-1000.0/Temp) - 2.617e-15*state[45]*Kokkos::exp(-1640.0/Temp) - 5.022e-16*state[46]*Kokkos::exp(-461.0/Temp) - 1.08e-15*state[47]*Kokkos::exp(-821.0/Temp) - 1.0*jvals[2] - 1.0*jvals[3];
           // J^T(O3, NO): d(d[NO]/dt) / d[O3]
-          J_adj_block(0, 2) = -1.8e-12*state(2)*Kokkos::exp(-1370.0/Temp);
+          J_adj_block(0, 2) = -1.8e-12*state[2]*Kokkos::exp(-1370.0/Temp);
           // J^T(O3, NO2): d(d[NO2]/dt) / d[O3]
-          J_adj_block(0, 3) = 1.8e-12*state(2)*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state(3)*Kokkos::exp(-2470.0/Temp);
+          J_adj_block(0, 3) = 1.8e-12*state[2]*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state[3]*Kokkos::exp(-2470.0/Temp);
           // J^T(O3, NO3): d(d[NO3]/dt) / d[O3]
-          J_adj_block(0, 4) = 1.4e-13*state(3)*Kokkos::exp(-2470.0/Temp);
+          J_adj_block(0, 4) = 1.4e-13*state[3]*Kokkos::exp(-2470.0/Temp);
           // J^T(O3, CO): d(d[CO]/dt) / d[O3]
-          J_adj_block(0, 11) = 3.3e-10*state(38) + 1.122e-10*state(39) + 3e-18*state(31) + 4.57e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 2.1615e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 2.08164e-18*state(27) + 6.12e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 3.56725e-16*state(29)*Kokkos::exp(-1520.0/Temp) + 9.02865e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.33083e-16*state(46)*Kokkos::exp(-461.0/Temp) + 1.6956e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 11) = 3.3e-10*state[38] + 1.122e-10*state[39] + 3e-18*state[31] + 4.57e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 2.1615e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 2.08164e-18*state[27] + 6.12e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 3.56725e-16*state[29]*Kokkos::exp(-1520.0/Temp) + 9.02865e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.33083e-16*state[46]*Kokkos::exp(-461.0/Temp) + 1.6956e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, HCHO): d(d[HCHO]/dt) / d[O3]
-          J_adj_block(0, 12) = 1.1e-10*state(39) + 9.14e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 4.65312e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 5.225e-19*state(27) + 2.72e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 7.51e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 1.3085e-15*state(45)*Kokkos::exp(-1640.0/Temp) + 1.350918e-16*state(46)*Kokkos::exp(-461.0/Temp) + 2.538e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 12) = 1.1e-10*state[39] + 9.14e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 4.65312e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 5.225e-19*state[27] + 2.72e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 7.51e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 1.3085e-15*state[45]*Kokkos::exp(-1640.0/Temp) + 1.350918e-16*state[46]*Kokkos::exp(-461.0/Temp) + 2.538e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, CCHO): d(d[CCHO]/dt) / d[O3]
-          J_adj_block(0, 13) = 1.1e-10*state(39) + 1.9646e-19*state(27) + 4.03018e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 2.290032e-16*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 13) = 1.1e-10*state[39] + 1.9646e-19*state[27] + 4.03018e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 2.290032e-16*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, RCHO): d(d[RCHO]/dt) / d[O3]
-          J_adj_block(0, 14) = 9.49971e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.53171e-16*state(46)*Kokkos::exp(-461.0/Temp) + 2.214e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 14) = 9.49971e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.53171e-16*state[46]*Kokkos::exp(-461.0/Temp) + 2.214e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, ACET): d(d[ACET]/dt) / d[O3]
-          J_adj_block(0, 15) = 2.617e-18*state(45)*Kokkos::exp(-1640.0/Temp) + 2.2599e-17*state(46)*Kokkos::exp(-461.0/Temp) + 1.404e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 15) = 2.617e-18*state[45]*Kokkos::exp(-1640.0/Temp) + 2.2599e-17*state[46]*Kokkos::exp(-461.0/Temp) + 1.404e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, MEK): d(d[MEK]/dt) / d[O3]
-          J_adj_block(0, 16) = 8.778e-19*state(27) + 1.30572e-17*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 16) = 8.778e-19*state[27] + 1.30572e-17*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, HCOOH): d(d[HCOOH]/dt) / d[O3]
-          J_adj_block(0, 17) = 4.07e-11*state(39) + 3.3818e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 1.60344e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 4.18e-19*state(27) + 4.5288e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 2.63601e-16*state(29)*Kokkos::exp(-1520.0/Temp) + 4.84145e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 3.66606e-17*state(46)*Kokkos::exp(-461.0/Temp) + 1.1124e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 17) = 4.07e-11*state[39] + 3.3818e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 1.60344e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 4.18e-19*state[27] + 4.5288e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 2.63601e-16*state[29]*Kokkos::exp(-1520.0/Temp) + 4.84145e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 3.66606e-17*state[46]*Kokkos::exp(-461.0/Temp) + 1.1124e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, CCO_OH): d(d[CCO_OH]/dt) / d[O3]
-          J_adj_block(0, 20) = 3.74e-11*state(39) + 1.3085e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 6.47838e-17*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 20) = 3.74e-11*state[39] + 1.3085e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 6.47838e-17*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, RCO_OH): d(d[RCO_OH]/dt) / d[O3]
-          J_adj_block(0, 21) = 1.179e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 1.55496e-18*state(27) + 3.11423e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.240434e-16*state(46)*Kokkos::exp(-461.0/Temp) + 2.0412e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 21) = 1.179e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 1.55496e-18*state[27] + 3.11423e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.240434e-16*state[46]*Kokkos::exp(-461.0/Temp) + 2.0412e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, GLY): d(d[GLY]/dt) / d[O3]
-          J_adj_block(0, 22) = 2e-18*state(31) + 9.614e-20*state(27) + 1.08e-18*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 22) = 2e-18*state[31] + 9.614e-20*state[27] + 1.08e-18*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, MGLY): d(d[MGLY]/dt) / d[O3]
-          J_adj_block(0, 23) = 3.10156e-18*state(27) + 1.224e-15*state(28)*Kokkos::exp(-2114.0/Temp) + 7.1345e-16*state(29)*Kokkos::exp(-1520.0/Temp);
+          J_adj_block(0, 23) = 3.10156e-18*state[27] + 1.224e-15*state[28]*Kokkos::exp(-2114.0/Temp) + 7.1345e-16*state[29]*Kokkos::exp(-1520.0/Temp);
           // J^T(O3, BACL): d(d[BACL]/dt) / d[O3]
-          J_adj_block(0, 24) = 3.348e-17*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 24) = 3.348e-17*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, BALD): d(d[BALD]/dt) / d[O3]
-          J_adj_block(0, 26) = 2.10924e-17*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 26) = 2.10924e-17*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, ISOPROD): d(d[ISOPROD]/dt) / d[O3]
-          J_adj_block(0, 27) = -4.18e-18*state(27);
+          J_adj_block(0, 27) = -4.18e-18*state[27];
           // J^T(O3, METHACRO): d(d[METHACRO]/dt) / d[O3]
-          J_adj_block(0, 28) = 3.0654e-15*state(35)*Kokkos::exp(-1912.0/Temp) - 1.36e-15*state(28)*Kokkos::exp(-2114.0/Temp) + 1.30572e-17*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 28) = 3.0654e-15*state[35]*Kokkos::exp(-1912.0/Temp) - 1.36e-15*state[28]*Kokkos::exp(-2114.0/Temp) + 1.30572e-17*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, MVK): d(d[MVK]/dt) / d[O3]
-          J_adj_block(0, 29) = 1.2576e-15*state(35)*Kokkos::exp(-1912.0/Temp) - 7.51e-16*state(29)*Kokkos::exp(-1520.0/Temp) + 9.5418e-18*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 29) = 1.2576e-15*state[35]*Kokkos::exp(-1912.0/Temp) - 7.51e-16*state[29]*Kokkos::exp(-1520.0/Temp) + 9.5418e-18*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, PROD2): d(d[PROD2]/dt) / d[O3]
-          J_adj_block(0, 30) = 7.86e-16*state(35)*Kokkos::exp(-1912.0/Temp) + 5.62655e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 2.15946e-17*state(46)*Kokkos::exp(-461.0/Temp) + 2.9808e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 30) = 7.86e-16*state[35]*Kokkos::exp(-1912.0/Temp) + 5.62655e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 2.15946e-17*state[46]*Kokkos::exp(-461.0/Temp) + 2.9808e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, DCB1): d(d[DCB1]/dt) / d[O3]
-          J_adj_block(0, 31) = -2e-18*state(31);
+          J_adj_block(0, 31) = -2e-18*state[31];
           // J^T(O3, ETHENE): d(d[ETHENE]/dt) / d[O3]
-          J_adj_block(0, 34) = -9.14e-15*state(34)*Kokkos::exp(-2580.0/Temp);
+          J_adj_block(0, 34) = -9.14e-15*state[34]*Kokkos::exp(-2580.0/Temp);
           // J^T(O3, ISOPRENE): d(d[ISOPRENE]/dt) / d[O3]
-          J_adj_block(0, 35) = -7.86e-15*state(35)*Kokkos::exp(-1912.0/Temp);
+          J_adj_block(0, 35) = -7.86e-15*state[35]*Kokkos::exp(-1912.0/Temp);
           // J^T(O3, C2H2): d(d[C2H2]/dt) / d[O3]
-          J_adj_block(0, 38) = -2.2e-10*state(38);
+          J_adj_block(0, 38) = -2.2e-10*state[38];
           // J^T(O3, C3H6): d(d[C3H6]/dt) / d[O3]
-          J_adj_block(0, 39) = -2.2e-10*state(39);
+          J_adj_block(0, 39) = -2.2e-10*state[39];
           // J^T(O3, OLE1): d(d[OLE1]/dt) / d[O3]
-          J_adj_block(0, 45) = -2.617e-15*state(45)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(0, 45) = -2.617e-15*state[45]*Kokkos::exp(-1640.0/Temp);
           // J^T(O3, OLE2): d(d[OLE2]/dt) / d[O3]
-          J_adj_block(0, 46) = -5.022e-16*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 46) = -5.022e-16*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, TERP): d(d[TERP]/dt) / d[O3]
-          J_adj_block(0, 47) = -1.08e-15*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 47) = -1.08e-15*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, CO2): d(d[CO2]/dt) / d[O3]
-          J_adj_block(0, 65) = 1.1e-10*state(38) + 2.97e-11*state(39);
+          J_adj_block(0, 65) = 1.1e-10*state[38] + 2.97e-11*state[39];
           // J^T(O3, RCO_O2): d(d[RCO_O2]/dt) / d[O3]
-          J_adj_block(0, 67) = 2.0064e-19*state(27) + 1.36e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 3.0132e-18*state(46)*Kokkos::exp(-461.0/Temp) + 2.1708e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 67) = 2.0064e-19*state[27] + 1.36e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 3.0132e-18*state[46]*Kokkos::exp(-461.0/Temp) + 2.1708e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, XC): d(d[XC]/dt) / d[O3]
-          J_adj_block(0, 70) = 1.54e-11*state(39);
+          J_adj_block(0, 70) = 1.54e-11*state[39];
           // J^T(O3, O3P): d(d[O3P]/dt) / d[O3]
-          J_adj_block(0, 71) = -8e-12*state(71)*Kokkos::exp(-2060.0/Temp) + 1.0*jvals[2];
+          J_adj_block(0, 71) = -8e-12*state[71]*Kokkos::exp(-2060.0/Temp) + 1.0*jvals[2];
           // J^T(O3, O1D): d(d[O1D]/dt) / d[O3]
           J_adj_block(0, 72) = 1.0*jvals[3];
           // J^T(O3, OH): d(d[OH]/dt) / d[O3]
-          J_adj_block(0, 73) = 1.1e-10*state(38) + 7.04e-11*state(39) + 1e-18*state(31) + 1.0968e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 1.4e-14*state(74)*Kokkos::exp(-600.0/Temp) + 2.09076e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 1.1913e-18*state(27) + 2.8288e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 1.23164e-16*state(29)*Kokkos::exp(-1520.0/Temp) - 1.9e-12*state(73)*Kokkos::exp(-1000.0/Temp) + 4.05635e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.898316e-16*state(46)*Kokkos::exp(-461.0/Temp) + 6.1236e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 73) = 1.1e-10*state[38] + 7.04e-11*state[39] + 1e-18*state[31] + 1.0968e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 1.4e-14*state[74]*Kokkos::exp(-600.0/Temp) + 2.09076e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 1.1913e-18*state[27] + 2.8288e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 1.23164e-16*state[29]*Kokkos::exp(-1520.0/Temp) - 1.9e-12*state[73]*Kokkos::exp(-1000.0/Temp) + 4.05635e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.898316e-16*state[46]*Kokkos::exp(-461.0/Temp) + 6.1236e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, HO2): d(d[HO2]/dt) / d[O3]
-          J_adj_block(0, 74) = 3.3e-10*state(38) + 1.32e-11*state(39) + 3e-18*state(31) + 1.0968e-15*state(34)*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state(74)*Kokkos::exp(-600.0/Temp) + 1.672e-18*state(27) + 1.088e-17*state(28)*Kokkos::exp(-2114.0/Temp) + 4.8064e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 1.9e-12*state(73)*Kokkos::exp(-1000.0/Temp) + 1.46552e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.5066e-18*state(46)*Kokkos::exp(-461.0/Temp) + 3.564e-17*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 74) = 3.3e-10*state[38] + 1.32e-11*state[39] + 3e-18*state[31] + 1.0968e-15*state[34]*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state[74]*Kokkos::exp(-600.0/Temp) + 1.672e-18*state[27] + 1.088e-17*state[28]*Kokkos::exp(-2114.0/Temp) + 4.8064e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 1.9e-12*state[73]*Kokkos::exp(-1000.0/Temp) + 1.46552e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.5066e-18*state[46]*Kokkos::exp(-461.0/Temp) + 3.564e-17*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, C_O2): d(d[C_O2]/dt) / d[O3]
-          J_adj_block(0, 75) = 5.72e-11*state(39) + 1.98892e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 9.89334e-17*state(46)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(0, 75) = 5.72e-11*state[39] + 1.98892e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 9.89334e-17*state[46]*Kokkos::exp(-461.0/Temp);
           // J^T(O3, RO2_R): d(d[RO2_R]/dt) / d[O3]
-          J_adj_block(0, 78) = 5.1876e-16*state(35)*Kokkos::exp(-1912.0/Temp) + 2.0064e-19*state(27) + 1.36e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 5.7574e-17*state(45)*Kokkos::exp(-1640.0/Temp) + 1.65726e-17*state(46)*Kokkos::exp(-461.0/Temp) + 3.348e-17*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 78) = 5.1876e-16*state[35]*Kokkos::exp(-1912.0/Temp) + 2.0064e-19*state[27] + 1.36e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 5.7574e-17*state[45]*Kokkos::exp(-1640.0/Temp) + 1.65726e-17*state[46]*Kokkos::exp(-461.0/Temp) + 3.348e-17*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, R2O2): d(d[R2O2]/dt) / d[O3]
-          J_adj_block(0, 79) = 9.9036e-16*state(35)*Kokkos::exp(-1912.0/Temp) + 6.88014e-17*state(46)*Kokkos::exp(-461.0/Temp) + 7.8732e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 79) = 9.9036e-16*state[35]*Kokkos::exp(-1912.0/Temp) + 6.88014e-17*state[46]*Kokkos::exp(-461.0/Temp) + 7.8732e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, RO2_N): d(d[RO2_N]/dt) / d[O3]
-          J_adj_block(0, 80) = 6.288e-17*state(35)*Kokkos::exp(-1912.0/Temp) + 2.617e-18*state(45)*Kokkos::exp(-1640.0/Temp) + 1.0044e-18*state(46)*Kokkos::exp(-461.0/Temp) + 1.944e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 80) = 6.288e-17*state[35]*Kokkos::exp(-1912.0/Temp) + 2.617e-18*state[45]*Kokkos::exp(-1640.0/Temp) + 1.0044e-18*state[46]*Kokkos::exp(-461.0/Temp) + 1.944e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, CCO_O2): d(d[CCO_O2]/dt) / d[O3]
-          J_adj_block(0, 82) = 6.88014e-17*state(46)*Kokkos::exp(-461.0/Temp) + 1.3284e-16*state(47)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(0, 82) = 6.88014e-17*state[46]*Kokkos::exp(-461.0/Temp) + 1.3284e-16*state[47]*Kokkos::exp(-821.0/Temp);
           // J^T(O3, MA_RCO3): d(d[MA_RCO3]/dt) / d[O3]
-          J_adj_block(0, 86) = 1.50912e-15*state(35)*Kokkos::exp(-1912.0/Temp);
+          J_adj_block(0, 86) = 1.50912e-15*state[35]*Kokkos::exp(-1912.0/Temp);
           // J^T(O3, O2): d(d[O2]/dt) / d[O3]
-          J_adj_block(0, 90) = 1.6e-11*state(71)*Kokkos::exp(-2060.0/Temp);
+          J_adj_block(0, 90) = 1.6e-11*state[71]*Kokkos::exp(-2060.0/Temp);
           // J^T(H2O2, H2O2): d(d[H2O2]/dt) / d[H2O2]
-          J_adj_block(1, 1) = -2.9e-12*state(73)*Kokkos::exp(-160.0/Temp) - 1.0*jvals[8] - 2.2e-10;
+          J_adj_block(1, 1) = -2.9e-12*state[73]*Kokkos::exp(-160.0/Temp) - 1.0*jvals[8] - 2.2e-10;
           // J^T(H2O2, OH): d(d[OH]/dt) / d[H2O2]
-          J_adj_block(1, 73) = -2.9e-12*state(73)*Kokkos::exp(-160.0/Temp) + 2.0*jvals[8];
+          J_adj_block(1, 73) = -2.9e-12*state[73]*Kokkos::exp(-160.0/Temp) + 2.0*jvals[8];
           // J^T(H2O2, HO2): d(d[HO2]/dt) / d[H2O2]
-          J_adj_block(1, 74) = 2.9e-12*state(73)*Kokkos::exp(-160.0/Temp);
+          J_adj_block(1, 74) = 2.9e-12*state[73]*Kokkos::exp(-160.0/Temp);
           // J^T(NO, O3): d(d[O3]/dt) / d[NO]
-          J_adj_block(2, 0) = -1.8e-12*state(0)*Kokkos::exp(-1370.0/Temp);
+          J_adj_block(2, 0) = -1.8e-12*state[0]*Kokkos::exp(-1370.0/Temp);
           // J^T(NO, NO): d(d[NO]/dt) / d[NO]
-          J_adj_block(2, 2) = -7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 9.19166118840122e-28*state(88)*state(71)*Kokkos::pow(Temp, -1.6) - 7.8e-12*state(82)*Kokkos::exp(300.0/Temp) - 2.8e-12*state(75)*Kokkos::exp(285.0/Temp) - 3.4e-12*state(74)*Kokkos::exp(270.0/Temp) - 1.32e-38*state(2)*state(90)*Kokkos::exp(530.0/Temp) - 1.8e-11*state(4)*Kokkos::exp(110.0/Temp) - 1.8e-12*state(0)*Kokkos::exp(-1370.0/Temp) - 1.25e-11*state(67)*Kokkos::exp(240.0/Temp) - 2.7e-12*state(78)*Kokkos::exp(360.0/Temp);
+          J_adj_block(2, 2) = -7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 9.19166118840122e-28*state[88]*state[71]*Kokkos::pow(Temp, -1.6) - 7.8e-12*state[82]*Kokkos::exp(300.0/Temp) - 2.8e-12*state[75]*Kokkos::exp(285.0/Temp) - 3.4e-12*state[74]*Kokkos::exp(270.0/Temp) - 1.32e-38*state[2]*state[90]*Kokkos::exp(530.0/Temp) - 1.8e-11*state[4]*Kokkos::exp(110.0/Temp) - 1.8e-12*state[0]*Kokkos::exp(-1370.0/Temp) - 1.25e-11*state[67]*Kokkos::exp(240.0/Temp) - 2.7e-12*state[78]*Kokkos::exp(360.0/Temp);
           // J^T(NO, NO2): d(d[NO2]/dt) / d[NO]
-          J_adj_block(2, 3) = 9.19166118840122e-28*state(88)*state(71)*Kokkos::pow(Temp, -1.6) + 7.8e-12*state(82)*Kokkos::exp(300.0/Temp) + 2.8e-12*state(75)*Kokkos::exp(285.0/Temp) + 3.4e-12*state(74)*Kokkos::exp(270.0/Temp) + 1.32e-38*state(2)*state(90)*Kokkos::exp(530.0/Temp) + 3.6e-11*state(4)*Kokkos::exp(110.0/Temp) + 1.8e-12*state(0)*Kokkos::exp(-1370.0/Temp) + 1.25e-11*state(67)*Kokkos::exp(240.0/Temp) + 2.7e-12*state(78)*Kokkos::exp(360.0/Temp);
+          J_adj_block(2, 3) = 9.19166118840122e-28*state[88]*state[71]*Kokkos::pow(Temp, -1.6) + 7.8e-12*state[82]*Kokkos::exp(300.0/Temp) + 2.8e-12*state[75]*Kokkos::exp(285.0/Temp) + 3.4e-12*state[74]*Kokkos::exp(270.0/Temp) + 1.32e-38*state[2]*state[90]*Kokkos::exp(530.0/Temp) + 3.6e-11*state[4]*Kokkos::exp(110.0/Temp) + 1.8e-12*state[0]*Kokkos::exp(-1370.0/Temp) + 1.25e-11*state[67]*Kokkos::exp(240.0/Temp) + 2.7e-12*state[78]*Kokkos::exp(360.0/Temp);
           // J^T(NO, NO3): d(d[NO3]/dt) / d[NO]
-          J_adj_block(2, 4) = -1.8e-11*state(4)*Kokkos::exp(110.0/Temp);
+          J_adj_block(2, 4) = -1.8e-11*state[4]*Kokkos::exp(110.0/Temp);
           // J^T(NO, HONO): d(d[HONO]/dt) / d[NO]
-          J_adj_block(2, 6) = 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0);
+          J_adj_block(2, 6) = 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0);
           // J^T(NO, HCHO): d(d[HCHO]/dt) / d[NO]
-          J_adj_block(2, 12) = 2.8e-12*state(75)*Kokkos::exp(285.0/Temp);
+          J_adj_block(2, 12) = 2.8e-12*state[75]*Kokkos::exp(285.0/Temp);
           // J^T(NO, CCHO): d(d[CCHO]/dt) / d[NO]
-          J_adj_block(2, 13) = 1.25e-11*state(67)*Kokkos::exp(240.0/Temp);
+          J_adj_block(2, 13) = 1.25e-11*state[67]*Kokkos::exp(240.0/Temp);
           // J^T(NO, RCO_O2): d(d[RCO_O2]/dt) / d[NO]
-          J_adj_block(2, 67) = -1.25e-11*state(67)*Kokkos::exp(240.0/Temp);
+          J_adj_block(2, 67) = -1.25e-11*state[67]*Kokkos::exp(240.0/Temp);
           // J^T(NO, O3P): d(d[O3P]/dt) / d[NO]
-          J_adj_block(2, 71) = -9.19166118840122e-28*state(88)*state(71)*Kokkos::pow(Temp, -1.6);
+          J_adj_block(2, 71) = -9.19166118840122e-28*state[88]*state[71]*Kokkos::pow(Temp, -1.6);
           // J^T(NO, OH): d(d[OH]/dt) / d[NO]
-          J_adj_block(2, 73) = -7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) + 3.4e-12*state(74)*Kokkos::exp(270.0/Temp);
+          J_adj_block(2, 73) = -7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) + 3.4e-12*state[74]*Kokkos::exp(270.0/Temp);
           // J^T(NO, HO2): d(d[HO2]/dt) / d[NO]
-          J_adj_block(2, 74) = 2.8e-12*state(75)*Kokkos::exp(285.0/Temp) - 3.4e-12*state(74)*Kokkos::exp(270.0/Temp) + 2.7e-12*state(78)*Kokkos::exp(360.0/Temp);
+          J_adj_block(2, 74) = 2.8e-12*state[75]*Kokkos::exp(285.0/Temp) - 3.4e-12*state[74]*Kokkos::exp(270.0/Temp) + 2.7e-12*state[78]*Kokkos::exp(360.0/Temp);
           // J^T(NO, C_O2): d(d[C_O2]/dt) / d[NO]
-          J_adj_block(2, 75) = 7.8e-12*state(82)*Kokkos::exp(300.0/Temp) - 2.8e-12*state(75)*Kokkos::exp(285.0/Temp);
+          J_adj_block(2, 75) = 7.8e-12*state[82]*Kokkos::exp(300.0/Temp) - 2.8e-12*state[75]*Kokkos::exp(285.0/Temp);
           // J^T(NO, RO2_R): d(d[RO2_R]/dt) / d[NO]
-          J_adj_block(2, 78) = 1.25e-11*state(67)*Kokkos::exp(240.0/Temp) - 2.7e-12*state(78)*Kokkos::exp(360.0/Temp);
+          J_adj_block(2, 78) = 1.25e-11*state[67]*Kokkos::exp(240.0/Temp) - 2.7e-12*state[78]*Kokkos::exp(360.0/Temp);
           // J^T(NO, CCO_O2): d(d[CCO_O2]/dt) / d[NO]
-          J_adj_block(2, 82) = -7.8e-12*state(82)*Kokkos::exp(300.0/Temp);
+          J_adj_block(2, 82) = -7.8e-12*state[82]*Kokkos::exp(300.0/Temp);
           // J^T(NO, O2): d(d[O2]/dt) / d[NO]
-          J_adj_block(2, 90) = -6.6e-39*state(2)*state(90)*Kokkos::exp(530.0/Temp);
+          J_adj_block(2, 90) = -6.6e-39*state[2]*state[90]*Kokkos::exp(530.0/Temp);
           // J^T(NO2, O3): d(d[O3]/dt) / d[NO2]
-          J_adj_block(3, 0) = -1.4e-13*state(0)*Kokkos::exp(-2470.0/Temp);
+          J_adj_block(3, 0) = -1.4e-13*state[0]*Kokkos::exp(-2470.0/Temp);
           // J^T(NO2, NO): d(d[NO]/dt) / d[NO2]
-          J_adj_block(3, 2) = 4.5e-14*state(4)*Kokkos::exp(-1260.0/Temp) + 6.5e-12*state(71)*Kokkos::exp(120.0/Temp);
+          J_adj_block(3, 2) = 4.5e-14*state[4]*Kokkos::exp(-1260.0/Temp) + 6.5e-12*state[71]*Kokkos::exp(120.0/Temp);
           // J^T(NO2, NO2): d(d[NO2]/dt) / d[NO2]
-          J_adj_block(3, 3) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 1.37e-11*state(83) - 2.3e-11*state(85)*Kokkos::exp(150.0/Temp) - 1.4e-13*state(0)*Kokkos::exp(-2470.0/Temp) - 6.5e-12*state(71)*Kokkos::exp(120.0/Temp) - 2.03512165410849e-09*state(67)*Kokkos::pow(Temp, -0.9) - 2.4e-11*state(87);
+          J_adj_block(3, 3) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 1.37e-11*state[83] - 2.3e-11*state[85]*Kokkos::exp(150.0/Temp) - 1.4e-13*state[0]*Kokkos::exp(-2470.0/Temp) - 6.5e-12*state[71]*Kokkos::exp(120.0/Temp) - 2.03512165410849e-09*state[67]*Kokkos::pow(Temp, -0.9) - 2.4e-11*state[87];
           // J^T(NO2, NO3): d(d[NO3]/dt) / d[NO2]
-          J_adj_block(3, 4) = -2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 4.5e-14*state(4)*Kokkos::exp(-1260.0/Temp) + 1.4e-13*state(0)*Kokkos::exp(-2470.0/Temp);
+          J_adj_block(3, 4) = -2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 4.5e-14*state[4]*Kokkos::exp(-1260.0/Temp) + 1.4e-13*state[0]*Kokkos::exp(-2470.0/Temp);
           // J^T(NO2, N2O5): d(d[N2O5]/dt) / d[NO2]
-          J_adj_block(3, 5) = 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0);
+          J_adj_block(3, 5) = 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0);
           // J^T(NO2, HNO3): d(d[HNO3]/dt) / d[NO2]
-          J_adj_block(3, 7) = 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0);
+          J_adj_block(3, 7) = 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0);
           // J^T(NO2, HNO4): d(d[HNO4]/dt) / d[NO2]
-          J_adj_block(3, 8) = 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0);
+          J_adj_block(3, 8) = 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0);
           // J^T(NO2, RNO3): d(d[RNO3]/dt) / d[NO2]
-          J_adj_block(3, 48) = 2.4e-11*state(87);
+          J_adj_block(3, 48) = 2.4e-11*state[87];
           // J^T(NO2, NPHE): d(d[NPHE]/dt) / d[NO2]
-          J_adj_block(3, 49) = 2.3e-11*state(85)*Kokkos::exp(150.0/Temp);
+          J_adj_block(3, 49) = 2.3e-11*state[85]*Kokkos::exp(150.0/Temp);
           // J^T(NO2, PAN): d(d[PAN]/dt) / d[NO2]
-          J_adj_block(3, 51) = 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0);
+          J_adj_block(3, 51) = 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0);
           // J^T(NO2, PAN2): d(d[PAN2]/dt) / d[NO2]
-          J_adj_block(3, 52) = 2.03512165410849e-09*state(67)*Kokkos::pow(Temp, -0.9);
+          J_adj_block(3, 52) = 2.03512165410849e-09*state[67]*Kokkos::pow(Temp, -0.9);
           // J^T(NO2, PBZN): d(d[PBZN]/dt) / d[NO2]
-          J_adj_block(3, 53) = 1.37e-11*state(83);
+          J_adj_block(3, 53) = 1.37e-11*state[83];
           // J^T(NO2, RCO_O2): d(d[RCO_O2]/dt) / d[NO2]
-          J_adj_block(3, 67) = -2.03512165410849e-09*state(67)*Kokkos::pow(Temp, -0.9);
+          J_adj_block(3, 67) = -2.03512165410849e-09*state[67]*Kokkos::pow(Temp, -0.9);
           // J^T(NO2, O3P): d(d[O3P]/dt) / d[NO2]
-          J_adj_block(3, 71) = -9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 6.5e-12*state(71)*Kokkos::exp(120.0/Temp);
+          J_adj_block(3, 71) = -9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 6.5e-12*state[71]*Kokkos::exp(120.0/Temp);
           // J^T(NO2, OH): d(d[OH]/dt) / d[NO2]
-          J_adj_block(3, 73) = -2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0);
+          J_adj_block(3, 73) = -2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0);
           // J^T(NO2, HO2): d(d[HO2]/dt) / d[NO2]
-          J_adj_block(3, 74) = -1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0);
+          J_adj_block(3, 74) = -1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0);
           // J^T(NO2, CCO_O2): d(d[CCO_O2]/dt) / d[NO2]
-          J_adj_block(3, 82) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0);
+          J_adj_block(3, 82) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0);
           // J^T(NO2, BZCO_O2): d(d[BZCO_O2]/dt) / d[NO2]
-          J_adj_block(3, 83) = -1.37e-11*state(83);
+          J_adj_block(3, 83) = -1.37e-11*state[83];
           // J^T(NO2, BZ_O): d(d[BZ_O]/dt) / d[NO2]
-          J_adj_block(3, 85) = -2.3e-11*state(85)*Kokkos::exp(150.0/Temp);
+          J_adj_block(3, 85) = -2.3e-11*state[85]*Kokkos::exp(150.0/Temp);
           // J^T(NO2, TBU_O): d(d[TBU_O]/dt) / d[NO2]
-          J_adj_block(3, 87) = -2.4e-11*state(87);
+          J_adj_block(3, 87) = -2.4e-11*state[87];
           // J^T(NO3, NO): d(d[NO]/dt) / d[NO3]
-          J_adj_block(4, 2) = -1.8e-11*state(2)*Kokkos::exp(110.0/Temp) + 4.5e-14*state(3)*Kokkos::exp(-1260.0/Temp) + 1.0*jvals[0];
+          J_adj_block(4, 2) = -1.8e-11*state[2]*Kokkos::exp(110.0/Temp) + 4.5e-14*state[3]*Kokkos::exp(-1260.0/Temp) + 1.0*jvals[0];
           // J^T(NO3, NO2): d(d[NO2]/dt) / d[NO3]
-          J_adj_block(4, 3) = -2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) + 4e-12*state(82) + 1.3e-12*state(75) + 3.2e-12*state(74) + 5.6661e-13*state(35)*Kokkos::exp(-448.0/Temp) + 3.6e-11*state(2)*Kokkos::exp(110.0/Temp) + 3.4e-12*state(4)*Kokkos::exp(-2450.0/Temp) + 2e-11*state(73) + 2.840615e-13*state(46) + 2.3e-12*state(78) + 1.73484e-12*state(47)*Kokkos::exp(175.0/Temp) + 1.0*jvals[1];
+          J_adj_block(4, 3) = -2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) + 4e-12*state[82] + 1.3e-12*state[75] + 3.2e-12*state[74] + 5.6661e-13*state[35]*Kokkos::exp(-448.0/Temp) + 3.6e-11*state[2]*Kokkos::exp(110.0/Temp) + 3.4e-12*state[4]*Kokkos::exp(-2450.0/Temp) + 2e-11*state[73] + 2.840615e-13*state[46] + 2.3e-12*state[78] + 1.73484e-12*state[47]*Kokkos::exp(175.0/Temp) + 1.0*jvals[1];
           // J^T(NO3, NO3): d(d[NO3]/dt) / d[NO3]
-          J_adj_block(4, 4) = -2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp) - 2.2e-10*state(39) - 1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) - 4e-12*state(82) - 1.37e-11*state(25) - 1.3e-12*state(75) - 4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 2.8e-12*state(22)*Kokkos::exp(-2376.0/Temp) - 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) - 4e-12*state(74) - 3.03e-12*state(35)*Kokkos::exp(-448.0/Temp) - 1e-13*state(27) - 1.5e-12*state(28)*Kokkos::exp(-1726.0/Temp) - 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp) - 1.8e-11*state(2)*Kokkos::exp(110.0/Temp) - 4.5e-14*state(3)*Kokkos::exp(-1260.0/Temp) - 3.4e-12*state(4)*Kokkos::exp(-2450.0/Temp) - 2e-11*state(73) - 4.453e-14*state(45)*Kokkos::exp(-376.0/Temp) - 7.265e-13*state(46) - 3.78e-12*state(50) - 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp) - 2.3e-12*state(78) - 3.66e-12*state(47)*Kokkos::exp(175.0/Temp) - 1.0*jvals[0] - 1.0*jvals[1];
+          J_adj_block(4, 4) = -2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp) - 2.2e-10*state[39] - 1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) - 4e-12*state[82] - 1.37e-11*state[25] - 1.3e-12*state[75] - 4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 2.8e-12*state[22]*Kokkos::exp(-2376.0/Temp) - 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) - 4e-12*state[74] - 3.03e-12*state[35]*Kokkos::exp(-448.0/Temp) - 1e-13*state[27] - 1.5e-12*state[28]*Kokkos::exp(-1726.0/Temp) - 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp) - 1.8e-11*state[2]*Kokkos::exp(110.0/Temp) - 4.5e-14*state[3]*Kokkos::exp(-1260.0/Temp) - 3.4e-12*state[4]*Kokkos::exp(-2450.0/Temp) - 2e-11*state[73] - 4.453e-14*state[45]*Kokkos::exp(-376.0/Temp) - 7.265e-13*state[46] - 3.78e-12*state[50] - 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp) - 2.3e-12*state[78] - 3.66e-12*state[47]*Kokkos::exp(175.0/Temp) - 1.0*jvals[0] - 1.0*jvals[1];
           // J^T(NO3, N2O5): d(d[N2O5]/dt) / d[NO3]
-          J_adj_block(4, 5) = 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0);
+          J_adj_block(4, 5) = 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0);
           // J^T(NO3, HNO3): d(d[HNO3]/dt) / d[NO3]
-          J_adj_block(4, 7) = 1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp) + 1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) + 1.37e-11*state(25) + 2.8e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) + 8e-13*state(74) + 1.5e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp) + 3.78e-12*state(50) + 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp);
+          J_adj_block(4, 7) = 1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp) + 1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) + 1.37e-11*state[25] + 2.8e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) + 8e-13*state[74] + 1.5e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp) + 3.78e-12*state[50] + 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp);
           // J^T(NO3, CO): d(d[CO]/dt) / d[NO3]
-          J_adj_block(4, 11) = 3.528e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) + 5.72e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp);
+          J_adj_block(4, 11) = 3.528e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) + 5.72e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp);
           // J^T(NO3, HCHO): d(d[HCHO]/dt) / d[NO3]
-          J_adj_block(4, 12) = 1.3e-12*state(75) - 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) + 2.27e-14*state(27) + 5.73935e-14*state(46);
+          J_adj_block(4, 12) = 1.3e-12*state[75] - 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) + 2.27e-14*state[27] + 5.73935e-14*state[46];
           // J^T(NO3, CCHO): d(d[CCHO]/dt) / d[NO3]
-          J_adj_block(4, 13) = -1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) + 4.0077e-16*state(45)*Kokkos::exp(-376.0/Temp) + 3.683355e-13*state(46);
+          J_adj_block(4, 13) = -1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) + 4.0077e-16*state[45]*Kokkos::exp(-376.0/Temp) + 3.683355e-13*state[46];
           // J^T(NO3, RCHO): d(d[RCHO]/dt) / d[NO3]
-          J_adj_block(4, 14) = 4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.18e-14*state(27) + 1.64761e-15*state(45)*Kokkos::exp(-376.0/Temp) + 1.097015e-13*state(46) - 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp) + 1.73484e-12*state(47)*Kokkos::exp(175.0/Temp);
+          J_adj_block(4, 14) = 4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.18e-14*state[27] + 1.64761e-15*state[45]*Kokkos::exp(-376.0/Temp) + 1.097015e-13*state[46] - 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp) + 1.73484e-12*state[47]*Kokkos::exp(175.0/Temp);
           // J^T(NO3, ACET): d(d[ACET]/dt) / d[NO3]
-          J_adj_block(4, 15) = 1.06872e-15*state(45)*Kokkos::exp(-376.0/Temp) + 7.4103e-14*state(46);
+          J_adj_block(4, 15) = 1.06872e-15*state[45]*Kokkos::exp(-376.0/Temp) + 7.4103e-14*state[46];
           // J^T(NO3, MEK): d(d[MEK]/dt) / d[NO3]
-          J_adj_block(4, 16) = 7.265e-16*state(46);
+          J_adj_block(4, 16) = 7.265e-16*state[46];
           // J^T(NO3, GLY): d(d[GLY]/dt) / d[NO3]
-          J_adj_block(4, 22) = -2.8e-12*state(22)*Kokkos::exp(-2376.0/Temp);
+          J_adj_block(4, 22) = -2.8e-12*state[22]*Kokkos::exp(-2376.0/Temp);
           // J^T(NO3, MGLY): d(d[MGLY]/dt) / d[NO3]
-          J_adj_block(4, 23) = 8e-16*state(27) - 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp);
+          J_adj_block(4, 23) = 8e-16*state[27] - 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp);
           // J^T(NO3, CRES): d(d[CRES]/dt) / d[NO3]
-          J_adj_block(4, 25) = -1.37e-11*state(25);
+          J_adj_block(4, 25) = -1.37e-11*state[25];
           // J^T(NO3, BALD): d(d[BALD]/dt) / d[NO3]
-          J_adj_block(4, 26) = -1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp) + 1.08975e-14*state(46);
+          J_adj_block(4, 26) = -1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp) + 1.08975e-14*state[46];
           // J^T(NO3, ISOPROD): d(d[ISOPROD]/dt) / d[NO3]
-          J_adj_block(4, 27) = 2.83608e-12*state(35)*Kokkos::exp(-448.0/Temp) - 1e-13*state(27);
+          J_adj_block(4, 27) = 2.83608e-12*state[35]*Kokkos::exp(-448.0/Temp) - 1e-13*state[27];
           // J^T(NO3, METHACRO): d(d[METHACRO]/dt) / d[NO3]
-          J_adj_block(4, 28) = -1.5e-12*state(28)*Kokkos::exp(-1726.0/Temp);
+          J_adj_block(4, 28) = -1.5e-12*state[28]*Kokkos::exp(-1726.0/Temp);
           // J^T(NO3, MVK): d(d[MVK]/dt) / d[NO3]
-          J_adj_block(4, 29) = 3.4872e-14*state(46);
+          J_adj_block(4, 29) = 3.4872e-14*state[46];
           // J^T(NO3, ETHENE): d(d[ETHENE]/dt) / d[NO3]
-          J_adj_block(4, 34) = -4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp);
+          J_adj_block(4, 34) = -4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp);
           // J^T(NO3, ISOPRENE): d(d[ISOPRENE]/dt) / d[NO3]
-          J_adj_block(4, 35) = -3.03e-12*state(35)*Kokkos::exp(-448.0/Temp);
+          J_adj_block(4, 35) = -3.03e-12*state[35]*Kokkos::exp(-448.0/Temp);
           // J^T(NO3, C3H6): d(d[C3H6]/dt) / d[NO3]
-          J_adj_block(4, 39) = -2.2e-10*state(39);
+          J_adj_block(4, 39) = -2.2e-10*state[39];
           // J^T(NO3, OLE1): d(d[OLE1]/dt) / d[NO3]
-          J_adj_block(4, 45) = -4.453e-14*state(45)*Kokkos::exp(-376.0/Temp);
+          J_adj_block(4, 45) = -4.453e-14*state[45]*Kokkos::exp(-376.0/Temp);
           // J^T(NO3, OLE2): d(d[OLE2]/dt) / d[NO3]
-          J_adj_block(4, 46) = -7.265e-13*state(46);
+          J_adj_block(4, 46) = -7.265e-13*state[46];
           // J^T(NO3, TERP): d(d[TERP]/dt) / d[NO3]
-          J_adj_block(4, 47) = -3.66e-12*state(47)*Kokkos::exp(175.0/Temp);
+          J_adj_block(4, 47) = -3.66e-12*state[47]*Kokkos::exp(175.0/Temp);
           // J^T(NO3, RNO3): d(d[RNO3]/dt) / d[NO3]
-          J_adj_block(4, 48) = 5.72e-14*state(27) + 2.275483e-14*state(45)*Kokkos::exp(-376.0/Temp) + 2.332065e-13*state(46) + 1.01016e-12*state(47)*Kokkos::exp(175.0/Temp);
+          J_adj_block(4, 48) = 5.72e-14*state[27] + 2.275483e-14*state[45]*Kokkos::exp(-376.0/Temp) + 2.332065e-13*state[46] + 1.01016e-12*state[47]*Kokkos::exp(175.0/Temp);
           // J^T(NO3, PHEN): d(d[PHEN]/dt) / d[NO3]
-          J_adj_block(4, 50) = -3.78e-12*state(50);
+          J_adj_block(4, 50) = -3.78e-12*state[50];
           // J^T(NO3, RCO_O2): d(d[RCO_O2]/dt) / d[NO3]
-          J_adj_block(4, 67) = 1.036e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp);
+          J_adj_block(4, 67) = 1.036e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp);
           // J^T(NO3, XN): d(d[XN]/dt) / d[NO3]
-          J_adj_block(4, 69) = 2.2e-10*state(39);
+          J_adj_block(4, 69) = 2.2e-10*state[39];
           // J^T(NO3, XC): d(d[XC]/dt) / d[NO3]
-          J_adj_block(4, 70) = 5.9246e-10*state(39);
+          J_adj_block(4, 70) = 5.9246e-10*state[39];
           // J^T(NO3, O3P): d(d[O3P]/dt) / d[NO3]
           J_adj_block(4, 71) = 1.0*jvals[1];
           // J^T(NO3, OH): d(d[OH]/dt) / d[NO3]
-          J_adj_block(4, 73) = 3.2e-12*state(74) - 2e-11*state(73);
+          J_adj_block(4, 73) = 3.2e-12*state[74] - 2e-11*state[73];
           // J^T(NO3, HO2): d(d[HO2]/dt) / d[NO3]
-          J_adj_block(4, 74) = 1.3e-12*state(75) + 1.764e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) - 4e-12*state(74) + 2e-11*state(73) + 2.3e-12*state(78);
+          J_adj_block(4, 74) = 1.3e-12*state[75] + 1.764e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) - 4e-12*state[74] + 2e-11*state[73] + 2.3e-12*state[78];
           // J^T(NO3, C_O2): d(d[C_O2]/dt) / d[NO3]
-          J_adj_block(4, 75) = 4e-12*state(82) - 1.3e-12*state(75) + 2.1795e-14*state(46);
+          J_adj_block(4, 75) = 4e-12*state[82] - 1.3e-12*state[75] + 2.1795e-14*state[46];
           // J^T(NO3, RO2_R): d(d[RO2_R]/dt) / d[NO3]
-          J_adj_block(4, 78) = 2.0878e-10*state(39) + 4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.26947e-12*state(35)*Kokkos::exp(-448.0/Temp) + 7.99e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp) + 3.669272e-14*state(45)*Kokkos::exp(-376.0/Temp) + 3.21113e-13*state(46) - 2.3e-12*state(78) + 1.01016e-12*state(47)*Kokkos::exp(175.0/Temp);
+          J_adj_block(4, 78) = 2.0878e-10*state[39] + 4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.26947e-12*state[35]*Kokkos::exp(-448.0/Temp) + 7.99e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp) + 3.669272e-14*state[45]*Kokkos::exp(-376.0/Temp) + 3.21113e-13*state[46] - 2.3e-12*state[78] + 1.01016e-12*state[47]*Kokkos::exp(175.0/Temp);
           // J^T(NO3, R2O2): d(d[R2O2]/dt) / d[NO3]
-          J_adj_block(4, 79) = 5.6661e-13*state(35)*Kokkos::exp(-448.0/Temp) + 2.173064e-14*state(45)*Kokkos::exp(-376.0/Temp) + 5.165415e-13*state(46) + 2.745e-12*state(47)*Kokkos::exp(175.0/Temp);
+          J_adj_block(4, 79) = 5.6661e-13*state[35]*Kokkos::exp(-448.0/Temp) + 2.173064e-14*state[45]*Kokkos::exp(-376.0/Temp) + 5.165415e-13*state[46] + 2.745e-12*state[47]*Kokkos::exp(175.0/Temp);
           // J^T(NO3, RO2_N): d(d[RO2_N]/dt) / d[NO3]
-          J_adj_block(4, 80) = 1.122e-11*state(39) + 1.9392e-13*state(35)*Kokkos::exp(-448.0/Temp) + 5.1e-15*state(27) + 7.83728e-15*state(45)*Kokkos::exp(-376.0/Temp) + 9.8804e-14*state(46) + 9.15e-13*state(47)*Kokkos::exp(175.0/Temp);
+          J_adj_block(4, 80) = 1.122e-11*state[39] + 1.9392e-13*state[35]*Kokkos::exp(-448.0/Temp) + 5.1e-15*state[27] + 7.83728e-15*state[45]*Kokkos::exp(-376.0/Temp) + 9.8804e-14*state[46] + 9.15e-13*state[47]*Kokkos::exp(175.0/Temp);
           // J^T(NO3, CCO_O2): d(d[CCO_O2]/dt) / d[NO3]
-          J_adj_block(4, 82) = 1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) - 4e-12*state(82) + 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp);
+          J_adj_block(4, 82) = 1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) - 4e-12*state[82] + 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp);
           // J^T(NO3, BZCO_O2): d(d[BZCO_O2]/dt) / d[NO3]
-          J_adj_block(4, 83) = 1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp);
+          J_adj_block(4, 83) = 1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp);
           // J^T(NO3, BZ_O): d(d[BZ_O]/dt) / d[NO3]
-          J_adj_block(4, 85) = 1.37e-11*state(25) + 3.78e-12*state(50);
+          J_adj_block(4, 85) = 1.37e-11*state[25] + 3.78e-12*state[50];
           // J^T(NO3, MA_RCO3): d(d[MA_RCO3]/dt) / d[NO3]
-          J_adj_block(4, 86) = 1.5e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp);
+          J_adj_block(4, 86) = 1.5e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp);
           // J^T(N2O5, NO2): d(d[NO2]/dt) / d[N2O5]
-          J_adj_block(5, 3) = 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0);
+          J_adj_block(5, 3) = 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0);
           // J^T(N2O5, NO3): d(d[NO3]/dt) / d[N2O5]
-          J_adj_block(5, 4) = 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0);
+          J_adj_block(5, 4) = 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0);
           // J^T(N2O5, N2O5): d(d[N2O5]/dt) / d[N2O5]
-          J_adj_block(5, 5) = -2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 2.6e-22*state(91);
+          J_adj_block(5, 5) = -2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 2.6e-22*state[91];
           // J^T(N2O5, HNO3): d(d[HNO3]/dt) / d[N2O5]
-          J_adj_block(5, 7) = 5.2e-22*state(91);
+          J_adj_block(5, 7) = 5.2e-22*state[91];
           // J^T(N2O5, H2O): d(d[H2O]/dt) / d[N2O5]
-          J_adj_block(5, 91) = -2.6e-22*state(91);
+          J_adj_block(5, 91) = -2.6e-22*state[91];
           // J^T(HONO, NO): d(d[NO]/dt) / d[HONO]
           J_adj_block(6, 2) = 1.0*jvals[4];
           // J^T(HONO, NO2): d(d[NO2]/dt) / d[HONO]
-          J_adj_block(6, 3) = 2.7e-12*state(73)*Kokkos::exp(260.0/Temp) + 1.0*jvals[5];
+          J_adj_block(6, 3) = 2.7e-12*state[73]*Kokkos::exp(260.0/Temp) + 1.0*jvals[5];
           // J^T(HONO, HONO): d(d[HONO]/dt) / d[HONO]
-          J_adj_block(6, 6) = -2.7e-12*state(73)*Kokkos::exp(260.0/Temp) - 1.0*jvals[4] - 1.0*jvals[5];
+          J_adj_block(6, 6) = -2.7e-12*state[73]*Kokkos::exp(260.0/Temp) - 1.0*jvals[4] - 1.0*jvals[5];
           // J^T(HONO, OH): d(d[OH]/dt) / d[HONO]
-          J_adj_block(6, 73) = -2.7e-12*state(73)*Kokkos::exp(260.0/Temp) + 1.0*jvals[4];
+          J_adj_block(6, 73) = -2.7e-12*state[73]*Kokkos::exp(260.0/Temp) + 1.0*jvals[4];
           // J^T(HONO, HO2): d(d[HO2]/dt) / d[HONO]
           J_adj_block(6, 74) = 1.0*jvals[5];
           // J^T(HNO3, NO2): d(d[NO2]/dt) / d[HNO3]
           J_adj_block(7, 3) = 1.0*jvals[6];
           // J^T(HNO3, NO3): d(d[NO3]/dt) / d[HNO3]
-          J_adj_block(7, 4) = 1.0*state(73)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp));
+          J_adj_block(7, 4) = 1.0*state[73]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp));
           // J^T(HNO3, HNO3): d(d[HNO3]/dt) / d[HNO3]
-          J_adj_block(7, 7) = -1.0*state(73)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.0*jvals[6] - 2.2e-10;
+          J_adj_block(7, 7) = -1.0*state[73]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.0*jvals[6] - 2.2e-10;
           // J^T(HNO3, OH): d(d[OH]/dt) / d[HNO3]
-          J_adj_block(7, 73) = -1.0*state(73)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) + 1.0*jvals[6];
+          J_adj_block(7, 73) = -1.0*state[73]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) + 1.0*jvals[6];
           // J^T(HNO4, NO2): d(d[NO2]/dt) / d[HNO4]
-          J_adj_block(8, 3) = 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 1.5e-12*state(73)*Kokkos::exp(360.0/Temp) + 0.61*jvals[7];
+          J_adj_block(8, 3) = 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 1.5e-12*state[73]*Kokkos::exp(360.0/Temp) + 0.61*jvals[7];
           // J^T(HNO4, NO3): d(d[NO3]/dt) / d[HNO4]
           J_adj_block(8, 4) = 0.39*jvals[7];
           // J^T(HNO4, HNO4): d(d[HNO4]/dt) / d[HNO4]
-          J_adj_block(8, 8) = -4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) - 1.5e-12*state(73)*Kokkos::exp(360.0/Temp) - 1.0*jvals[7];
+          J_adj_block(8, 8) = -4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) - 1.5e-12*state[73]*Kokkos::exp(360.0/Temp) - 1.0*jvals[7];
           // J^T(HNO4, OH): d(d[OH]/dt) / d[HNO4]
-          J_adj_block(8, 73) = -1.5e-12*state(73)*Kokkos::exp(360.0/Temp) + 0.39*jvals[7];
+          J_adj_block(8, 73) = -1.5e-12*state[73]*Kokkos::exp(360.0/Temp) + 0.39*jvals[7];
           // J^T(HNO4, HO2): d(d[HO2]/dt) / d[HNO4]
-          J_adj_block(8, 74) = 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 0.61*jvals[7];
+          J_adj_block(8, 74) = 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 0.61*jvals[7];
           // J^T(SO2, SO2): d(d[SO2]/dt) / d[SO2]
-          J_adj_block(9, 9) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 4.4e-10;
+          J_adj_block(9, 9) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 4.4e-10;
           // J^T(SO2, H2SO4): d(d[H2SO4]/dt) / d[SO2]
-          J_adj_block(9, 10) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 2.2e-10;
+          J_adj_block(9, 10) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 2.2e-10;
           // J^T(SO2, OH): d(d[OH]/dt) / d[SO2]
-          J_adj_block(9, 73) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0);
+          J_adj_block(9, 73) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0);
           // J^T(SO2, HO2): d(d[HO2]/dt) / d[SO2]
-          J_adj_block(9, 74) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0);
+          J_adj_block(9, 74) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0);
           // J^T(H2SO4, H2SO4): d(d[H2SO4]/dt) / d[H2SO4]
           J_adj_block(10, 10) = -2.2e-10;
           // J^T(CO, CO): d(d[CO]/dt) / d[CO]
-          J_adj_block(11, 11) = -1.0*state(73)*(3.19e-33*state(88) + 1.3e-13);
+          J_adj_block(11, 11) = -1.0*state[73]*(3.19e-33*state[88] + 1.3e-13);
           // J^T(CO, OH): d(d[OH]/dt) / d[CO]
-          J_adj_block(11, 73) = -1.0*state(73)*(3.19e-33*state(88) + 1.3e-13);
+          J_adj_block(11, 73) = -1.0*state[73]*(3.19e-33*state[88] + 1.3e-13);
           // J^T(CO, HO2): d(d[HO2]/dt) / d[CO]
-          J_adj_block(11, 74) = 1.0*state(73)*(3.19e-33*state(88) + 1.3e-13);
+          J_adj_block(11, 74) = 1.0*state[73]*(3.19e-33*state[88] + 1.3e-13);
           // J^T(HCHO, NO3): d(d[NO3]/dt) / d[HCHO]
-          J_adj_block(12, 4) = -2e-12*state(4)*Kokkos::exp(-2431.0/Temp);
+          J_adj_block(12, 4) = -2e-12*state[4]*Kokkos::exp(-2431.0/Temp);
           // J^T(HCHO, HNO3): d(d[HNO3]/dt) / d[HCHO]
-          J_adj_block(12, 7) = 2e-12*state(4)*Kokkos::exp(-2431.0/Temp);
+          J_adj_block(12, 7) = 2e-12*state[4]*Kokkos::exp(-2431.0/Temp);
           // J^T(HCHO, CO): d(d[CO]/dt) / d[HCHO]
-          J_adj_block(12, 11) = 2e-12*state(4)*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state(73)*Kokkos::exp(20.0/Temp) + 1.0*jvals[10] + 1.0*jvals[9];
+          J_adj_block(12, 11) = 2e-12*state[4]*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state[73]*Kokkos::exp(20.0/Temp) + 1.0*jvals[10] + 1.0*jvals[9];
           // J^T(HCHO, HCHO): d(d[HCHO]/dt) / d[HCHO]
-          J_adj_block(12, 12) = -9.7e-15*state(74)*Kokkos::exp(625.0/Temp) - 2e-12*state(4)*Kokkos::exp(-2431.0/Temp) - 8.6e-12*state(73)*Kokkos::exp(20.0/Temp) - 1.0*jvals[10] - 1.0*jvals[9];
+          J_adj_block(12, 12) = -9.7e-15*state[74]*Kokkos::exp(625.0/Temp) - 2e-12*state[4]*Kokkos::exp(-2431.0/Temp) - 8.6e-12*state[73]*Kokkos::exp(20.0/Temp) - 1.0*jvals[10] - 1.0*jvals[9];
           // J^T(HCHO, OH): d(d[OH]/dt) / d[HCHO]
-          J_adj_block(12, 73) = -8.6e-12*state(73)*Kokkos::exp(20.0/Temp);
+          J_adj_block(12, 73) = -8.6e-12*state[73]*Kokkos::exp(20.0/Temp);
           // J^T(HCHO, HO2): d(d[HO2]/dt) / d[HCHO]
-          J_adj_block(12, 74) = -9.7e-15*state(74)*Kokkos::exp(625.0/Temp) + 2e-12*state(4)*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state(73)*Kokkos::exp(20.0/Temp) + 2.0*jvals[9];
+          J_adj_block(12, 74) = -9.7e-15*state[74]*Kokkos::exp(625.0/Temp) + 2e-12*state[4]*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state[73]*Kokkos::exp(20.0/Temp) + 2.0*jvals[9];
           // J^T(HCHO, HOCOO): d(d[HOCOO]/dt) / d[HCHO]
-          J_adj_block(12, 81) = 9.7e-15*state(74)*Kokkos::exp(625.0/Temp);
+          J_adj_block(12, 81) = 9.7e-15*state[74]*Kokkos::exp(625.0/Temp);
           // J^T(CCHO, NO3): d(d[NO3]/dt) / d[CCHO]
-          J_adj_block(13, 4) = -1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp);
+          J_adj_block(13, 4) = -1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp);
           // J^T(CCHO, HNO3): d(d[HNO3]/dt) / d[CCHO]
-          J_adj_block(13, 7) = 1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp);
+          J_adj_block(13, 7) = 1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp);
           // J^T(CCHO, CO): d(d[CO]/dt) / d[CCHO]
           J_adj_block(13, 11) = 1.0*jvals[11];
           // J^T(CCHO, CCHO): d(d[CCHO]/dt) / d[CCHO]
-          J_adj_block(13, 13) = -1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp) - 5.6e-12*state(73)*Kokkos::exp(310.0/Temp) - 1.0*jvals[11];
+          J_adj_block(13, 13) = -1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp) - 5.6e-12*state[73]*Kokkos::exp(310.0/Temp) - 1.0*jvals[11];
           // J^T(CCHO, OH): d(d[OH]/dt) / d[CCHO]
-          J_adj_block(13, 73) = -5.6e-12*state(73)*Kokkos::exp(310.0/Temp);
+          J_adj_block(13, 73) = -5.6e-12*state[73]*Kokkos::exp(310.0/Temp);
           // J^T(CCHO, HO2): d(d[HO2]/dt) / d[CCHO]
           J_adj_block(13, 74) = 1.0*jvals[11];
           // J^T(CCHO, C_O2): d(d[C_O2]/dt) / d[CCHO]
           J_adj_block(13, 75) = 1.0*jvals[11];
           // J^T(CCHO, CCO_O2): d(d[CCO_O2]/dt) / d[CCHO]
-          J_adj_block(13, 82) = 1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp) + 5.6e-12*state(73)*Kokkos::exp(310.0/Temp);
+          J_adj_block(13, 82) = 1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp) + 5.6e-12*state[73]*Kokkos::exp(310.0/Temp);
           // J^T(RCHO, NO3): d(d[NO3]/dt) / d[RCHO]
-          J_adj_block(14, 4) = -1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp);
+          J_adj_block(14, 4) = -1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp);
           // J^T(RCHO, HNO3): d(d[HNO3]/dt) / d[RCHO]
-          J_adj_block(14, 7) = 1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp);
+          J_adj_block(14, 7) = 1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp);
           // J^T(RCHO, CO): d(d[CO]/dt) / d[RCHO]
-          J_adj_block(14, 11) = 6.8e-13*state(73) + 1.0*jvals[12];
+          J_adj_block(14, 11) = 6.8e-13*state[73] + 1.0*jvals[12];
           // J^T(RCHO, CCHO): d(d[CCHO]/dt) / d[RCHO]
-          J_adj_block(14, 13) = 6.8e-13*state(73) + 1.0*jvals[12];
+          J_adj_block(14, 13) = 6.8e-13*state[73] + 1.0*jvals[12];
           // J^T(RCHO, RCHO): d(d[RCHO]/dt) / d[RCHO]
-          J_adj_block(14, 14) = -1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp) - 2e-11*state(73) - 1.0*jvals[12];
+          J_adj_block(14, 14) = -1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp) - 2e-11*state[73] - 1.0*jvals[12];
           // J^T(RCHO, RCO_O2): d(d[RCO_O2]/dt) / d[RCHO]
-          J_adj_block(14, 67) = 1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp) + 1.93e-11*state(73);
+          J_adj_block(14, 67) = 1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp) + 1.93e-11*state[73];
           // J^T(RCHO, OH): d(d[OH]/dt) / d[RCHO]
-          J_adj_block(14, 73) = -2e-11*state(73);
+          J_adj_block(14, 73) = -2e-11*state[73];
           // J^T(RCHO, HO2): d(d[HO2]/dt) / d[RCHO]
           J_adj_block(14, 74) = 1.0*jvals[12];
           // J^T(RCHO, RO2_R): d(d[RO2_R]/dt) / d[RCHO]
-          J_adj_block(14, 78) = 6.8e-13*state(73) + 1.0*jvals[12];
+          J_adj_block(14, 78) = 6.8e-13*state[73] + 1.0*jvals[12];
           // J^T(RCHO, RO2_N): d(d[RO2_N]/dt) / d[RCHO]
-          J_adj_block(14, 80) = 2e-14*state(73);
+          J_adj_block(14, 80) = 2e-14*state[73];
           // J^T(ACET, HCHO): d(d[HCHO]/dt) / d[ACET]
-          J_adj_block(15, 12) = 1.1e-12*state(73)*Kokkos::exp(-520.0/Temp);
+          J_adj_block(15, 12) = 1.1e-12*state[73]*Kokkos::exp(-520.0/Temp);
           // J^T(ACET, ACET): d(d[ACET]/dt) / d[ACET]
-          J_adj_block(15, 15) = -1.1e-12*state(73)*Kokkos::exp(-520.0/Temp) - 1.0*jvals[13];
+          J_adj_block(15, 15) = -1.1e-12*state[73]*Kokkos::exp(-520.0/Temp) - 1.0*jvals[13];
           // J^T(ACET, OH): d(d[OH]/dt) / d[ACET]
-          J_adj_block(15, 73) = -1.1e-12*state(73)*Kokkos::exp(-520.0/Temp);
+          J_adj_block(15, 73) = -1.1e-12*state[73]*Kokkos::exp(-520.0/Temp);
           // J^T(ACET, C_O2): d(d[C_O2]/dt) / d[ACET]
           J_adj_block(15, 75) = 1.0*jvals[13];
           // J^T(ACET, R2O2): d(d[R2O2]/dt) / d[ACET]
-          J_adj_block(15, 79) = 1.1e-12*state(73)*Kokkos::exp(-520.0/Temp);
+          J_adj_block(15, 79) = 1.1e-12*state[73]*Kokkos::exp(-520.0/Temp);
           // J^T(ACET, CCO_O2): d(d[CCO_O2]/dt) / d[ACET]
-          J_adj_block(15, 82) = 1.1e-12*state(73)*Kokkos::exp(-520.0/Temp) + 1.0*jvals[13];
+          J_adj_block(15, 82) = 1.1e-12*state[73]*Kokkos::exp(-520.0/Temp) + 1.0*jvals[13];
           // J^T(MEK, HCHO): d(d[HCHO]/dt) / d[MEK]
-          J_adj_block(16, 12) = 1.66111111111111e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
+          J_adj_block(16, 12) = 1.66111111111111e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
           // J^T(MEK, CCHO): d(d[CCHO]/dt) / d[MEK]
-          J_adj_block(16, 13) = 6.96222222222222e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14];
+          J_adj_block(16, 13) = 6.96222222222222e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14];
           // J^T(MEK, RCHO): d(d[RCHO]/dt) / d[MEK]
-          J_adj_block(16, 14) = 5.34444444444444e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
+          J_adj_block(16, 14) = 5.34444444444444e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
           // J^T(MEK, MEK): d(d[MEK]/dt) / d[MEK]
-          J_adj_block(16, 16) = -1.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 1.0*jvals[14];
+          J_adj_block(16, 16) = -1.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 1.0*jvals[14];
           // J^T(MEK, RCO_O2): d(d[RCO_O2]/dt) / d[MEK]
-          J_adj_block(16, 67) = 1.38666666666667e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
+          J_adj_block(16, 67) = 1.38666666666667e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
           // J^T(MEK, OH): d(d[OH]/dt) / d[MEK]
-          J_adj_block(16, 73) = -1.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
+          J_adj_block(16, 73) = -1.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
           // J^T(MEK, RO2_R): d(d[RO2_R]/dt) / d[MEK]
-          J_adj_block(16, 78) = 5.34444444444444e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14];
+          J_adj_block(16, 78) = 5.34444444444444e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14];
           // J^T(MEK, R2O2): d(d[R2O2]/dt) / d[MEK]
-          J_adj_block(16, 79) = 8.89777777777778e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
+          J_adj_block(16, 79) = 8.89777777777778e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
           // J^T(MEK, RO2_N): d(d[RO2_N]/dt) / d[MEK]
-          J_adj_block(16, 80) = 6.06666666666667e-19*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
+          J_adj_block(16, 80) = 6.06666666666667e-19*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp);
           // J^T(MEK, CCO_O2): d(d[CCO_O2]/dt) / d[MEK]
-          J_adj_block(16, 82) = 7.10666666666667e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14];
+          J_adj_block(16, 82) = 7.10666666666667e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14];
           // J^T(MEOH, HCHO): d(d[HCHO]/dt) / d[MEOH]
-          J_adj_block(18, 12) = 3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
+          J_adj_block(18, 12) = 3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
           // J^T(MEOH, MEOH): d(d[MEOH]/dt) / d[MEOH]
-          J_adj_block(18, 18) = -3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
+          J_adj_block(18, 18) = -3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
           // J^T(MEOH, OH): d(d[OH]/dt) / d[MEOH]
-          J_adj_block(18, 73) = -3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
+          J_adj_block(18, 73) = -3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
           // J^T(MEOH, HO2): d(d[HO2]/dt) / d[MEOH]
-          J_adj_block(18, 74) = 3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
+          J_adj_block(18, 74) = 3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
           // J^T(GLY, NO3): d(d[NO3]/dt) / d[GLY]
-          J_adj_block(22, 4) = -2.8e-12*state(4)*Kokkos::exp(-2376.0/Temp);
+          J_adj_block(22, 4) = -2.8e-12*state[4]*Kokkos::exp(-2376.0/Temp);
           // J^T(GLY, HNO3): d(d[HNO3]/dt) / d[GLY]
-          J_adj_block(22, 7) = 2.8e-12*state(4)*Kokkos::exp(-2376.0/Temp);
+          J_adj_block(22, 7) = 2.8e-12*state[4]*Kokkos::exp(-2376.0/Temp);
           // J^T(GLY, CO): d(d[CO]/dt) / d[GLY]
-          J_adj_block(22, 11) = 3.528e-12*state(4)*Kokkos::exp(-2376.0/Temp) + 1.386e-11*state(73) + 2.0*jvals[17] + 1.0*jvals[18];
+          J_adj_block(22, 11) = 3.528e-12*state[4]*Kokkos::exp(-2376.0/Temp) + 1.386e-11*state[73] + 2.0*jvals[17] + 1.0*jvals[18];
           // J^T(GLY, HCHO): d(d[HCHO]/dt) / d[GLY]
           J_adj_block(22, 12) = 1.0*jvals[18];
           // J^T(GLY, GLY): d(d[GLY]/dt) / d[GLY]
-          J_adj_block(22, 22) = -2.8e-12*state(4)*Kokkos::exp(-2376.0/Temp) - 1.1e-11*state(73) - 1.0*jvals[17] - 1.0*jvals[18];
+          J_adj_block(22, 22) = -2.8e-12*state[4]*Kokkos::exp(-2376.0/Temp) - 1.1e-11*state[73] - 1.0*jvals[17] - 1.0*jvals[18];
           // J^T(GLY, RCO_O2): d(d[RCO_O2]/dt) / d[GLY]
-          J_adj_block(22, 67) = 1.036e-12*state(4)*Kokkos::exp(-2376.0/Temp) + 4.07e-12*state(73);
+          J_adj_block(22, 67) = 1.036e-12*state[4]*Kokkos::exp(-2376.0/Temp) + 4.07e-12*state[73];
           // J^T(GLY, OH): d(d[OH]/dt) / d[GLY]
-          J_adj_block(22, 73) = -1.1e-11*state(73);
+          J_adj_block(22, 73) = -1.1e-11*state[73];
           // J^T(GLY, HO2): d(d[HO2]/dt) / d[GLY]
-          J_adj_block(22, 74) = 1.764e-12*state(4)*Kokkos::exp(-2376.0/Temp) + 6.93e-12*state(73) + 2.0*jvals[17];
+          J_adj_block(22, 74) = 1.764e-12*state[4]*Kokkos::exp(-2376.0/Temp) + 6.93e-12*state[73] + 2.0*jvals[17];
           // J^T(MGLY, NO3): d(d[NO3]/dt) / d[MGLY]
-          J_adj_block(23, 4) = -1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp);
+          J_adj_block(23, 4) = -1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp);
           // J^T(MGLY, HNO3): d(d[HNO3]/dt) / d[MGLY]
-          J_adj_block(23, 7) = 1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp);
+          J_adj_block(23, 7) = 1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp);
           // J^T(MGLY, CO): d(d[CO]/dt) / d[MGLY]
-          J_adj_block(23, 11) = 1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state(73) + 1.0*jvals[19];
+          J_adj_block(23, 11) = 1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state[73] + 1.0*jvals[19];
           // J^T(MGLY, MGLY): d(d[MGLY]/dt) / d[MGLY]
-          J_adj_block(23, 23) = -1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp) - 1.5e-11*state(73) - 1.0*jvals[19];
+          J_adj_block(23, 23) = -1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp) - 1.5e-11*state[73] - 1.0*jvals[19];
           // J^T(MGLY, OH): d(d[OH]/dt) / d[MGLY]
-          J_adj_block(23, 73) = -1.5e-11*state(73);
+          J_adj_block(23, 73) = -1.5e-11*state[73];
           // J^T(MGLY, HO2): d(d[HO2]/dt) / d[MGLY]
           J_adj_block(23, 74) = 1.0*jvals[19];
           // J^T(MGLY, CCO_O2): d(d[CCO_O2]/dt) / d[MGLY]
-          J_adj_block(23, 82) = 1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state(73) + 1.0*jvals[19];
+          J_adj_block(23, 82) = 1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state[73] + 1.0*jvals[19];
           // J^T(BACL, BACL): d(d[BACL]/dt) / d[BACL]
           J_adj_block(24, 24) = -1.0*jvals[20];
           // J^T(BACL, CCO_O2): d(d[CCO_O2]/dt) / d[BACL]
           J_adj_block(24, 82) = 2.0*jvals[20];
           // J^T(CRES, NO3): d(d[NO3]/dt) / d[CRES]
-          J_adj_block(25, 4) = -1.37e-11*state(4);
+          J_adj_block(25, 4) = -1.37e-11*state[4];
           // J^T(CRES, HNO3): d(d[HNO3]/dt) / d[CRES]
-          J_adj_block(25, 7) = 1.37e-11*state(4);
+          J_adj_block(25, 7) = 1.37e-11*state[4];
           // J^T(CRES, MGLY): d(d[MGLY]/dt) / d[CRES]
-          J_adj_block(25, 23) = 9.66e-12*state(73);
+          J_adj_block(25, 23) = 9.66e-12*state[73];
           // J^T(CRES, CRES): d(d[CRES]/dt) / d[CRES]
-          J_adj_block(25, 25) = -1.37e-11*state(4) - 4.2e-11*state(73);
+          J_adj_block(25, 25) = -1.37e-11*state[4] - 4.2e-11*state[73];
           // J^T(CRES, OH): d(d[OH]/dt) / d[CRES]
-          J_adj_block(25, 73) = -4.2e-11*state(73);
+          J_adj_block(25, 73) = -4.2e-11*state[73];
           // J^T(CRES, RO2_R): d(d[RO2_R]/dt) / d[CRES]
-          J_adj_block(25, 78) = 3.192e-11*state(73);
+          J_adj_block(25, 78) = 3.192e-11*state[73];
           // J^T(CRES, BZ_O): d(d[BZ_O]/dt) / d[CRES]
-          J_adj_block(25, 85) = 1.37e-11*state(4) + 1.008e-11*state(73);
+          J_adj_block(25, 85) = 1.37e-11*state[4] + 1.008e-11*state[73];
           // J^T(BALD, NO3): d(d[NO3]/dt) / d[BALD]
-          J_adj_block(26, 4) = -1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp);
+          J_adj_block(26, 4) = -1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp);
           // J^T(BALD, HNO3): d(d[HNO3]/dt) / d[BALD]
-          J_adj_block(26, 7) = 1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp);
+          J_adj_block(26, 7) = 1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp);
           // J^T(BALD, BALD): d(d[BALD]/dt) / d[BALD]
-          J_adj_block(26, 26) = -1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp) - 1.29e-11*state(73) - 1.0*jvals[21];
+          J_adj_block(26, 26) = -1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp) - 1.29e-11*state[73] - 1.0*jvals[21];
           // J^T(BALD, XC): d(d[XC]/dt) / d[BALD]
           J_adj_block(26, 70) = 7.0*jvals[21];
           // J^T(BALD, OH): d(d[OH]/dt) / d[BALD]
-          J_adj_block(26, 73) = -1.29e-11*state(73);
+          J_adj_block(26, 73) = -1.29e-11*state[73];
           // J^T(BALD, BZCO_O2): d(d[BZCO_O2]/dt) / d[BALD]
-          J_adj_block(26, 83) = 1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp) + 1.29e-11*state(73);
+          J_adj_block(26, 83) = 1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp) + 1.29e-11*state[73];
           // J^T(ISOPROD, O3): d(d[O3]/dt) / d[ISOPROD]
-          J_adj_block(27, 0) = -4.18e-18*state(0);
+          J_adj_block(27, 0) = -4.18e-18*state[0];
           // J^T(ISOPROD, NO3): d(d[NO3]/dt) / d[ISOPROD]
-          J_adj_block(27, 4) = -1e-13*state(4);
+          J_adj_block(27, 4) = -1e-13*state[4];
           // J^T(ISOPROD, HNO3): d(d[HNO3]/dt) / d[ISOPROD]
-          J_adj_block(27, 7) = 1.5e-14*state(4);
+          J_adj_block(27, 7) = 1.5e-14*state[4];
           // J^T(ISOPROD, CO): d(d[CO]/dt) / d[ISOPROD]
-          J_adj_block(27, 11) = 5.72e-14*state(4) + 2.08164e-18*state(0) + 2.07984e-11*state(73) + 1.233*jvals[24];
+          J_adj_block(27, 11) = 5.72e-14*state[4] + 2.08164e-18*state[0] + 2.07984e-11*state[73] + 1.233*jvals[24];
           // J^T(ISOPROD, HCHO): d(d[HCHO]/dt) / d[ISOPROD]
-          J_adj_block(27, 12) = 2.27e-14*state(4) + 5.225e-19*state(0) + 3.4045e-12*state(73) + 0.3*jvals[24];
+          J_adj_block(27, 12) = 2.27e-14*state[4] + 5.225e-19*state[0] + 3.4045e-12*state[73] + 0.3*jvals[24];
           // J^T(ISOPROD, CCHO): d(d[CCHO]/dt) / d[ISOPROD]
-          J_adj_block(27, 13) = 1.9646e-19*state(0) + 7.9851e-12*state(73) + 0.467*jvals[24];
+          J_adj_block(27, 13) = 1.9646e-19*state[0] + 7.9851e-12*state[73] + 0.467*jvals[24];
           // J^T(ISOPROD, RCHO): d(d[RCHO]/dt) / d[ISOPROD]
-          J_adj_block(27, 14) = 2.18e-14*state(4) + 8.047e-13*state(73);
+          J_adj_block(27, 14) = 2.18e-14*state[4] + 8.047e-13*state[73];
           // J^T(ISOPROD, MEK): d(d[MEK]/dt) / d[ISOPROD]
-          J_adj_block(27, 16) = 8.778e-19*state(0) + 9.285e-12*state(73) + 0.233*jvals[24];
+          J_adj_block(27, 16) = 8.778e-19*state[0] + 9.285e-12*state[73] + 0.233*jvals[24];
           // J^T(ISOPROD, HCOOH): d(d[HCOOH]/dt) / d[ISOPROD]
-          J_adj_block(27, 17) = 4.18e-19*state(0);
+          J_adj_block(27, 17) = 4.18e-19*state[0];
           // J^T(ISOPROD, RCO_OH): d(d[RCO_OH]/dt) / d[ISOPROD]
-          J_adj_block(27, 21) = 1.55496e-18*state(0);
+          J_adj_block(27, 21) = 1.55496e-18*state[0];
           // J^T(ISOPROD, GLY): d(d[GLY]/dt) / d[ISOPROD]
-          J_adj_block(27, 22) = 9.614e-20*state(0) + 9.285e-12*state(73);
+          J_adj_block(27, 22) = 9.614e-20*state[0] + 9.285e-12*state[73];
           // J^T(ISOPROD, MGLY): d(d[MGLY]/dt) / d[ISOPROD]
-          J_adj_block(27, 23) = 8e-16*state(4) + 3.10156e-18*state(0) + 1.07706e-11*state(73);
+          J_adj_block(27, 23) = 8e-16*state[4] + 3.10156e-18*state[0] + 1.07706e-11*state[73];
           // J^T(ISOPROD, ISOPROD): d(d[ISOPROD]/dt) / d[ISOPROD]
-          J_adj_block(27, 27) = -1e-13*state(4) - 4.18e-18*state(0) - 6.19e-11*state(73) - 1.0*jvals[24];
+          J_adj_block(27, 27) = -1e-13*state[4] - 4.18e-18*state[0] - 6.19e-11*state[73] - 1.0*jvals[24];
           // J^T(ISOPROD, PROD2): d(d[PROD2]/dt) / d[ISOPROD]
-          J_adj_block(27, 30) = 2.05508e-11*state(73);
+          J_adj_block(27, 30) = 2.05508e-11*state[73];
           // J^T(ISOPROD, RNO3): d(d[RNO3]/dt) / d[ISOPROD]
-          J_adj_block(27, 48) = 5.72e-14*state(4);
+          J_adj_block(27, 48) = 5.72e-14*state[4];
           // J^T(ISOPROD, RCO_O2): d(d[RCO_O2]/dt) / d[ISOPROD]
-          J_adj_block(27, 67) = 2.0064e-19*state(0) + 0.3*jvals[24];
+          J_adj_block(27, 67) = 2.0064e-19*state[0] + 0.3*jvals[24];
           // J^T(ISOPROD, OH): d(d[OH]/dt) / d[ISOPROD]
-          J_adj_block(27, 73) = 1.1913e-18*state(0) - 6.19e-11*state(73);
+          J_adj_block(27, 73) = 1.1913e-18*state[0] - 6.19e-11*state[73];
           // J^T(ISOPROD, HO2): d(d[HO2]/dt) / d[ISOPROD]
-          J_adj_block(27, 74) = 1.672e-18*state(0) + 1.233*jvals[24];
+          J_adj_block(27, 74) = 1.672e-18*state[0] + 1.233*jvals[24];
           // J^T(ISOPROD, RO2_R): d(d[RO2_R]/dt) / d[ISOPROD]
-          J_adj_block(27, 78) = 7.99e-14*state(4) + 2.0064e-19*state(0) + 4.1473e-11*state(73);
+          J_adj_block(27, 78) = 7.99e-14*state[4] + 2.0064e-19*state[0] + 4.1473e-11*state[73];
           // J^T(ISOPROD, RO2_N): d(d[RO2_N]/dt) / d[ISOPROD]
-          J_adj_block(27, 80) = 5.1e-15*state(4) + 2.5379e-12*state(73);
+          J_adj_block(27, 80) = 5.1e-15*state[4] + 2.5379e-12*state[73];
           // J^T(ISOPROD, CCO_O2): d(d[CCO_O2]/dt) / d[ISOPROD]
           J_adj_block(27, 82) = 0.467*jvals[24];
           // J^T(ISOPROD, MA_RCO3): d(d[MA_RCO3]/dt) / d[ISOPROD]
-          J_adj_block(27, 86) = 1.5e-14*state(4) + 1.78891e-11*state(73);
+          J_adj_block(27, 86) = 1.5e-14*state[4] + 1.78891e-11*state[73];
           // J^T(METHACRO, O3): d(d[O3]/dt) / d[METHACRO]
-          J_adj_block(28, 0) = -1.36e-15*state(0)*Kokkos::exp(-2114.0/Temp);
+          J_adj_block(28, 0) = -1.36e-15*state[0]*Kokkos::exp(-2114.0/Temp);
           // J^T(METHACRO, NO3): d(d[NO3]/dt) / d[METHACRO]
-          J_adj_block(28, 4) = -1.5e-12*state(4)*Kokkos::exp(-1726.0/Temp);
+          J_adj_block(28, 4) = -1.5e-12*state[4]*Kokkos::exp(-1726.0/Temp);
           // J^T(METHACRO, HNO3): d(d[HNO3]/dt) / d[METHACRO]
-          J_adj_block(28, 7) = 7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp);
+          J_adj_block(28, 7) = 7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp);
           // J^T(METHACRO, CO): d(d[CO]/dt) / d[METHACRO]
-          J_adj_block(28, 11) = 7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp) + 6.12e-16*state(0)*Kokkos::exp(-2114.0/Temp) + 7.7376e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.67*jvals[22];
+          J_adj_block(28, 11) = 7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp) + 6.12e-16*state[0]*Kokkos::exp(-2114.0/Temp) + 7.7376e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.67*jvals[22];
           // J^T(METHACRO, HCHO): d(d[HCHO]/dt) / d[METHACRO]
-          J_adj_block(28, 12) = 2.72e-16*state(0)*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.67*jvals[22];
+          J_adj_block(28, 12) = 2.72e-16*state[0]*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.67*jvals[22];
           // J^T(METHACRO, RCHO): d(d[RCHO]/dt) / d[METHACRO]
-          J_adj_block(28, 14) = 6.34e-12*state(71);
+          J_adj_block(28, 14) = 6.34e-12*state[71];
           // J^T(METHACRO, MEK): d(d[MEK]/dt) / d[METHACRO]
-          J_adj_block(28, 16) = 7.7376e-12*state(73)*Kokkos::exp(176.0/Temp);
+          J_adj_block(28, 16) = 7.7376e-12*state[73]*Kokkos::exp(176.0/Temp);
           // J^T(METHACRO, HCOOH): d(d[HCOOH]/dt) / d[METHACRO]
-          J_adj_block(28, 17) = 4.5288e-16*state(0)*Kokkos::exp(-2114.0/Temp);
+          J_adj_block(28, 17) = 4.5288e-16*state[0]*Kokkos::exp(-2114.0/Temp);
           // J^T(METHACRO, MGLY): d(d[MGLY]/dt) / d[METHACRO]
-          J_adj_block(28, 23) = 1.224e-15*state(0)*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state(73)*Kokkos::exp(176.0/Temp);
+          J_adj_block(28, 23) = 1.224e-15*state[0]*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state[73]*Kokkos::exp(176.0/Temp);
           // J^T(METHACRO, METHACRO): d(d[METHACRO]/dt) / d[METHACRO]
-          J_adj_block(28, 28) = -1.5e-12*state(4)*Kokkos::exp(-1726.0/Temp) - 1.36e-15*state(0)*Kokkos::exp(-2114.0/Temp) - 6.34e-12*state(71) - 1.86e-11*state(73)*Kokkos::exp(176.0/Temp) - 1.0*jvals[22];
+          J_adj_block(28, 28) = -1.5e-12*state[4]*Kokkos::exp(-1726.0/Temp) - 1.36e-15*state[0]*Kokkos::exp(-2114.0/Temp) - 6.34e-12*state[71] - 1.86e-11*state[73]*Kokkos::exp(176.0/Temp) - 1.0*jvals[22];
           // J^T(METHACRO, RCO_O2): d(d[RCO_O2]/dt) / d[METHACRO]
-          J_adj_block(28, 67) = 1.36e-16*state(0)*Kokkos::exp(-2114.0/Temp);
+          J_adj_block(28, 67) = 1.36e-16*state[0]*Kokkos::exp(-2114.0/Temp);
           // J^T(METHACRO, O3P): d(d[O3P]/dt) / d[METHACRO]
-          J_adj_block(28, 71) = -6.34e-12*state(71);
+          J_adj_block(28, 71) = -6.34e-12*state[71];
           // J^T(METHACRO, OH): d(d[OH]/dt) / d[METHACRO]
-          J_adj_block(28, 73) = 2.8288e-16*state(0)*Kokkos::exp(-2114.0/Temp) - 1.86e-11*state(73)*Kokkos::exp(176.0/Temp) + 0.33*jvals[22];
+          J_adj_block(28, 73) = 2.8288e-16*state[0]*Kokkos::exp(-2114.0/Temp) - 1.86e-11*state[73]*Kokkos::exp(176.0/Temp) + 0.33*jvals[22];
           // J^T(METHACRO, HO2): d(d[HO2]/dt) / d[METHACRO]
-          J_adj_block(28, 74) = 1.088e-17*state(0)*Kokkos::exp(-2114.0/Temp) + 0.34*jvals[22];
+          J_adj_block(28, 74) = 1.088e-17*state[0]*Kokkos::exp(-2114.0/Temp) + 0.34*jvals[22];
           // J^T(METHACRO, RO2_R): d(d[RO2_R]/dt) / d[METHACRO]
-          J_adj_block(28, 78) = 7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp) + 1.36e-16*state(0)*Kokkos::exp(-2114.0/Temp) + 9.3e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.33*jvals[22];
+          J_adj_block(28, 78) = 7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp) + 1.36e-16*state[0]*Kokkos::exp(-2114.0/Temp) + 9.3e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.33*jvals[22];
           // J^T(METHACRO, CCO_O2): d(d[CCO_O2]/dt) / d[METHACRO]
           J_adj_block(28, 82) = 0.67*jvals[22];
           // J^T(METHACRO, MA_RCO3): d(d[MA_RCO3]/dt) / d[METHACRO]
-          J_adj_block(28, 86) = 7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp) + 9.3e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.33*jvals[22];
+          J_adj_block(28, 86) = 7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp) + 9.3e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.33*jvals[22];
           // J^T(MVK, O3): d(d[O3]/dt) / d[MVK]
-          J_adj_block(29, 0) = -7.51e-16*state(0)*Kokkos::exp(-1520.0/Temp);
+          J_adj_block(29, 0) = -7.51e-16*state[0]*Kokkos::exp(-1520.0/Temp);
           // J^T(MVK, CO): d(d[CO]/dt) / d[MVK]
-          J_adj_block(29, 11) = 3.56725e-16*state(0)*Kokkos::exp(-1520.0/Temp) + 0.7*jvals[23];
+          J_adj_block(29, 11) = 3.56725e-16*state[0]*Kokkos::exp(-1520.0/Temp) + 0.7*jvals[23];
           // J^T(MVK, HCHO): d(d[HCHO]/dt) / d[MVK]
-          J_adj_block(29, 12) = 7.51e-17*state(0)*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 12) = 7.51e-17*state[0]*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, RCHO): d(d[RCHO]/dt) / d[MVK]
-          J_adj_block(29, 14) = 1.944e-12*state(71) + 2.7945e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 14) = 1.944e-12*state[71] + 2.7945e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, MEK): d(d[MEK]/dt) / d[MVK]
-          J_adj_block(29, 16) = 2.376e-12*state(71);
+          J_adj_block(29, 16) = 2.376e-12*state[71];
           // J^T(MVK, HCOOH): d(d[HCOOH]/dt) / d[MVK]
-          J_adj_block(29, 17) = 2.63601e-16*state(0)*Kokkos::exp(-1520.0/Temp);
+          J_adj_block(29, 17) = 2.63601e-16*state[0]*Kokkos::exp(-1520.0/Temp);
           // J^T(MVK, MGLY): d(d[MGLY]/dt) / d[MVK]
-          J_adj_block(29, 23) = 7.1345e-16*state(0)*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 23) = 7.1345e-16*state[0]*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, MVK): d(d[MVK]/dt) / d[MVK]
-          J_adj_block(29, 29) = -7.51e-16*state(0)*Kokkos::exp(-1520.0/Temp) - 4.32e-12*state(71) - 4.14e-12*state(73)*Kokkos::exp(453.0/Temp) - 1.0*jvals[23];
+          J_adj_block(29, 29) = -7.51e-16*state[0]*Kokkos::exp(-1520.0/Temp) - 4.32e-12*state[71] - 4.14e-12*state[73]*Kokkos::exp(453.0/Temp) - 1.0*jvals[23];
           // J^T(MVK, PROD2): d(d[PROD2]/dt) / d[MVK]
           J_adj_block(29, 30) = 0.7*jvals[23];
           // J^T(MVK, RCO_O2): d(d[RCO_O2]/dt) / d[MVK]
-          J_adj_block(29, 67) = 3.755e-17*state(0)*Kokkos::exp(-1520.0/Temp);
+          J_adj_block(29, 67) = 3.755e-17*state[0]*Kokkos::exp(-1520.0/Temp);
           // J^T(MVK, O3P): d(d[O3P]/dt) / d[MVK]
-          J_adj_block(29, 71) = -4.32e-12*state(71);
+          J_adj_block(29, 71) = -4.32e-12*state[71];
           // J^T(MVK, OH): d(d[OH]/dt) / d[MVK]
-          J_adj_block(29, 73) = 1.23164e-16*state(0)*Kokkos::exp(-1520.0/Temp) - 4.14e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 73) = 1.23164e-16*state[0]*Kokkos::exp(-1520.0/Temp) - 4.14e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, HO2): d(d[HO2]/dt) / d[MVK]
-          J_adj_block(29, 74) = 4.8064e-17*state(0)*Kokkos::exp(-1520.0/Temp);
+          J_adj_block(29, 74) = 4.8064e-17*state[0]*Kokkos::exp(-1520.0/Temp);
           // J^T(MVK, C_O2): d(d[C_O2]/dt) / d[MVK]
           J_adj_block(29, 75) = 0.3*jvals[23];
           // J^T(MVK, RO2_R): d(d[RO2_R]/dt) / d[MVK]
-          J_adj_block(29, 78) = 3.755e-17*state(0)*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 78) = 3.755e-17*state[0]*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, R2O2): d(d[R2O2]/dt) / d[MVK]
-          J_adj_block(29, 79) = 2.7945e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 79) = 2.7945e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, RO2_N): d(d[RO2_N]/dt) / d[MVK]
-          J_adj_block(29, 80) = 1.035e-13*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 80) = 1.035e-13*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, CCO_O2): d(d[CCO_O2]/dt) / d[MVK]
-          J_adj_block(29, 82) = 2.7945e-12*state(73)*Kokkos::exp(453.0/Temp);
+          J_adj_block(29, 82) = 2.7945e-12*state[73]*Kokkos::exp(453.0/Temp);
           // J^T(MVK, MA_RCO3): d(d[MA_RCO3]/dt) / d[MVK]
           J_adj_block(29, 86) = 0.3*jvals[23];
           // J^T(PROD2, HCHO): d(d[HCHO]/dt) / d[PROD2]
-          J_adj_block(30, 12) = 3.195e-12*state(73) + 0.506*jvals[25];
+          J_adj_block(30, 12) = 3.195e-12*state[73] + 0.506*jvals[25];
           // J^T(PROD2, CCHO): d(d[CCHO]/dt) / d[PROD2]
-          J_adj_block(30, 13) = 1.26e-12*state(73) + 0.246*jvals[25];
+          J_adj_block(30, 13) = 1.26e-12*state[73] + 0.246*jvals[25];
           // J^T(PROD2, RCHO): d(d[RCHO]/dt) / d[PROD2]
-          J_adj_block(30, 14) = 8.37e-12*state(73) + 0.71*jvals[25];
+          J_adj_block(30, 14) = 8.37e-12*state[73] + 0.71*jvals[25];
           // J^T(PROD2, MEK): d(d[MEK]/dt) / d[PROD2]
-          J_adj_block(30, 16) = 1.725e-12*state(73);
+          J_adj_block(30, 16) = 1.725e-12*state[73];
           // J^T(PROD2, PROD2): d(d[PROD2]/dt) / d[PROD2]
-          J_adj_block(30, 30) = -1.0065e-11*state(73) - 1.0*jvals[25];
+          J_adj_block(30, 30) = -1.0065e-11*state[73] - 1.0*jvals[25];
           // J^T(PROD2, RCO_O2): d(d[RCO_O2]/dt) / d[PROD2]
-          J_adj_block(30, 67) = 7.35e-13*state(73) + 0.333*jvals[25];
+          J_adj_block(30, 67) = 7.35e-13*state[73] + 0.333*jvals[25];
           // J^T(PROD2, OH): d(d[OH]/dt) / d[PROD2]
-          J_adj_block(30, 73) = -1.5e-11*state(73);
+          J_adj_block(30, 73) = -1.5e-11*state[73];
           // J^T(PROD2, HO2): d(d[HO2]/dt) / d[PROD2]
-          J_adj_block(30, 74) = 5.685e-12*state(73);
+          J_adj_block(30, 74) = 5.685e-12*state[73];
           // J^T(PROD2, RO2_R): d(d[RO2_R]/dt) / d[PROD2]
-          J_adj_block(30, 78) = 7.095e-12*state(73) + 0.96*jvals[25];
+          J_adj_block(30, 78) = 7.095e-12*state[73] + 0.96*jvals[25];
           // J^T(PROD2, R2O2): d(d[R2O2]/dt) / d[PROD2]
           J_adj_block(30, 79) = 0.515*jvals[25];
           // J^T(PROD2, RO2_N): d(d[RO2_N]/dt) / d[PROD2]
-          J_adj_block(30, 80) = 1.05e-12*state(73) + 0.04*jvals[25];
+          J_adj_block(30, 80) = 1.05e-12*state[73] + 0.04*jvals[25];
           // J^T(PROD2, CCO_O2): d(d[CCO_O2]/dt) / d[PROD2]
-          J_adj_block(30, 82) = 4.35e-13*state(73) + 0.667*jvals[25];
+          J_adj_block(30, 82) = 4.35e-13*state[73] + 0.667*jvals[25];
           // J^T(DCB1, O3): d(d[O3]/dt) / d[DCB1]
-          J_adj_block(31, 0) = -2e-18*state(0);
+          J_adj_block(31, 0) = -2e-18*state[0];
           // J^T(DCB1, CO): d(d[CO]/dt) / d[DCB1]
-          J_adj_block(31, 11) = 3e-18*state(0) + 5e-11*state(73);
+          J_adj_block(31, 11) = 3e-18*state[0] + 5e-11*state[73];
           // J^T(DCB1, RCHO): d(d[RCHO]/dt) / d[DCB1]
-          J_adj_block(31, 14) = 5e-11*state(73);
+          J_adj_block(31, 14) = 5e-11*state[73];
           // J^T(DCB1, GLY): d(d[GLY]/dt) / d[DCB1]
-          J_adj_block(31, 22) = 2e-18*state(0);
+          J_adj_block(31, 22) = 2e-18*state[0];
           // J^T(DCB1, DCB1): d(d[DCB1]/dt) / d[DCB1]
-          J_adj_block(31, 31) = -2e-18*state(0) - 5e-11*state(73);
+          J_adj_block(31, 31) = -2e-18*state[0] - 5e-11*state[73];
           // J^T(DCB1, OH): d(d[OH]/dt) / d[DCB1]
-          J_adj_block(31, 73) = 1e-18*state(0) - 5e-11*state(73);
+          J_adj_block(31, 73) = 1e-18*state[0] - 5e-11*state[73];
           // J^T(DCB1, HO2): d(d[HO2]/dt) / d[DCB1]
-          J_adj_block(31, 74) = 3e-18*state(0);
+          J_adj_block(31, 74) = 3e-18*state[0];
           // J^T(DCB1, RO2_R): d(d[RO2_R]/dt) / d[DCB1]
-          J_adj_block(31, 78) = 5e-11*state(73);
+          J_adj_block(31, 78) = 5e-11*state[73];
           // J^T(DCB2, CO): d(d[CO]/dt) / d[DCB2]
           J_adj_block(32, 11) = 1.0*jvals[27];
           // J^T(DCB2, RCHO): d(d[RCHO]/dt) / d[DCB2]
-          J_adj_block(32, 14) = 5e-11*state(73);
+          J_adj_block(32, 14) = 5e-11*state[73];
           // J^T(DCB2, GLY): d(d[GLY]/dt) / d[DCB2]
           J_adj_block(32, 22) = 0.5*jvals[27];
           // J^T(DCB2, MGLY): d(d[MGLY]/dt) / d[DCB2]
           J_adj_block(32, 23) = 0.5*jvals[27];
           // J^T(DCB2, DCB2): d(d[DCB2]/dt) / d[DCB2]
-          J_adj_block(32, 32) = -5e-11*state(73) - 1.0*jvals[27];
+          J_adj_block(32, 32) = -5e-11*state[73] - 1.0*jvals[27];
           // J^T(DCB2, OH): d(d[OH]/dt) / d[DCB2]
-          J_adj_block(32, 73) = -5e-11*state(73);
+          J_adj_block(32, 73) = -5e-11*state[73];
           // J^T(DCB2, HO2): d(d[HO2]/dt) / d[DCB2]
           J_adj_block(32, 74) = 0.5*jvals[27];
           // J^T(DCB2, RO2_R): d(d[RO2_R]/dt) / d[DCB2]
           J_adj_block(32, 78) = 1.0*jvals[27];
           // J^T(DCB2, R2O2): d(d[R2O2]/dt) / d[DCB2]
-          J_adj_block(32, 79) = 5e-11*state(73) + 1.0*jvals[27];
+          J_adj_block(32, 79) = 5e-11*state[73] + 1.0*jvals[27];
           // J^T(DCB2, CCO_O2): d(d[CCO_O2]/dt) / d[DCB2]
-          J_adj_block(32, 82) = 5e-11*state(73) + 0.5*jvals[27];
+          J_adj_block(32, 82) = 5e-11*state[73] + 0.5*jvals[27];
           // J^T(DCB3, CO): d(d[CO]/dt) / d[DCB3]
           J_adj_block(33, 11) = 1.0*jvals[28];
           // J^T(DCB3, RCHO): d(d[RCHO]/dt) / d[DCB3]
-          J_adj_block(33, 14) = 5e-11*state(73);
+          J_adj_block(33, 14) = 5e-11*state[73];
           // J^T(DCB3, GLY): d(d[GLY]/dt) / d[DCB3]
           J_adj_block(33, 22) = 0.5*jvals[28];
           // J^T(DCB3, MGLY): d(d[MGLY]/dt) / d[DCB3]
           J_adj_block(33, 23) = 0.5*jvals[28];
           // J^T(DCB3, DCB3): d(d[DCB3]/dt) / d[DCB3]
-          J_adj_block(33, 33) = -5e-11*state(73) - 1.0*jvals[28];
+          J_adj_block(33, 33) = -5e-11*state[73] - 1.0*jvals[28];
           // J^T(DCB3, OH): d(d[OH]/dt) / d[DCB3]
-          J_adj_block(33, 73) = -5e-11*state(73);
+          J_adj_block(33, 73) = -5e-11*state[73];
           // J^T(DCB3, HO2): d(d[HO2]/dt) / d[DCB3]
           J_adj_block(33, 74) = 0.5*jvals[28];
           // J^T(DCB3, RO2_R): d(d[RO2_R]/dt) / d[DCB3]
           J_adj_block(33, 78) = 1.0*jvals[28];
           // J^T(DCB3, R2O2): d(d[R2O2]/dt) / d[DCB3]
-          J_adj_block(33, 79) = 5e-11*state(73) + 1.0*jvals[28];
+          J_adj_block(33, 79) = 5e-11*state[73] + 1.0*jvals[28];
           // J^T(DCB3, CCO_O2): d(d[CCO_O2]/dt) / d[DCB3]
-          J_adj_block(33, 82) = 5e-11*state(73) + 0.5*jvals[28];
+          J_adj_block(33, 82) = 5e-11*state[73] + 0.5*jvals[28];
           // J^T(ETHENE, O3): d(d[O3]/dt) / d[ETHENE]
-          J_adj_block(34, 0) = -9.14e-15*state(0)*Kokkos::exp(-2580.0/Temp);
+          J_adj_block(34, 0) = -9.14e-15*state[0]*Kokkos::exp(-2580.0/Temp);
           // J^T(ETHENE, NO3): d(d[NO3]/dt) / d[ETHENE]
-          J_adj_block(34, 4) = -4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp);
+          J_adj_block(34, 4) = -4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp);
           // J^T(ETHENE, CO): d(d[CO]/dt) / d[ETHENE]
-          J_adj_block(34, 11) = 4.57e-15*state(0)*Kokkos::exp(-2580.0/Temp) + 5.1064e-12*state(71)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(34, 11) = 4.57e-15*state[0]*Kokkos::exp(-2580.0/Temp) + 5.1064e-12*state[71]*Kokkos::exp(-792.0/Temp);
           // J^T(ETHENE, HCHO): d(d[HCHO]/dt) / d[ETHENE]
-          J_adj_block(34, 12) = 9.14e-15*state(0)*Kokkos::exp(-2580.0/Temp) + 1.9864e-12*state(71)*Kokkos::exp(-792.0/Temp) + 3.1556e-12*state(73)*Kokkos::exp(438.0/Temp);
+          J_adj_block(34, 12) = 9.14e-15*state[0]*Kokkos::exp(-2580.0/Temp) + 1.9864e-12*state[71]*Kokkos::exp(-792.0/Temp) + 3.1556e-12*state[73]*Kokkos::exp(438.0/Temp);
           // J^T(ETHENE, CCHO): d(d[CCHO]/dt) / d[ETHENE]
-          J_adj_block(34, 13) = 2.6e-12*state(71)*Kokkos::exp(-792.0/Temp) + 3.822e-13*state(73)*Kokkos::exp(438.0/Temp);
+          J_adj_block(34, 13) = 2.6e-12*state[71]*Kokkos::exp(-792.0/Temp) + 3.822e-13*state[73]*Kokkos::exp(438.0/Temp);
           // J^T(ETHENE, RCHO): d(d[RCHO]/dt) / d[ETHENE]
-          J_adj_block(34, 14) = 4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp);
+          J_adj_block(34, 14) = 4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp);
           // J^T(ETHENE, HCOOH): d(d[HCOOH]/dt) / d[ETHENE]
-          J_adj_block(34, 17) = 3.3818e-15*state(0)*Kokkos::exp(-2580.0/Temp);
+          J_adj_block(34, 17) = 3.3818e-15*state[0]*Kokkos::exp(-2580.0/Temp);
           // J^T(ETHENE, GLY): d(d[GLY]/dt) / d[ETHENE]
-          J_adj_block(34, 22) = 9.36e-14*state(71)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(34, 22) = 9.36e-14*state[71]*Kokkos::exp(-792.0/Temp);
           // J^T(ETHENE, ETHENE): d(d[ETHENE]/dt) / d[ETHENE]
-          J_adj_block(34, 34) = -4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 9.14e-15*state(0)*Kokkos::exp(-2580.0/Temp) - 1.04e-11*state(71)*Kokkos::exp(-792.0/Temp) - 1.96e-12*state(73)*Kokkos::exp(438.0/Temp);
+          J_adj_block(34, 34) = -4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 9.14e-15*state[0]*Kokkos::exp(-2580.0/Temp) - 1.04e-11*state[71]*Kokkos::exp(-792.0/Temp) - 1.96e-12*state[73]*Kokkos::exp(438.0/Temp);
           // J^T(ETHENE, O3P): d(d[O3P]/dt) / d[ETHENE]
-          J_adj_block(34, 71) = -1.04e-11*state(71)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(34, 71) = -1.04e-11*state[71]*Kokkos::exp(-792.0/Temp);
           // J^T(ETHENE, OH): d(d[OH]/dt) / d[ETHENE]
-          J_adj_block(34, 73) = 1.0968e-15*state(0)*Kokkos::exp(-2580.0/Temp) - 1.96e-12*state(73)*Kokkos::exp(438.0/Temp);
+          J_adj_block(34, 73) = 1.0968e-15*state[0]*Kokkos::exp(-2580.0/Temp) - 1.96e-12*state[73]*Kokkos::exp(438.0/Temp);
           // J^T(ETHENE, HO2): d(d[HO2]/dt) / d[ETHENE]
-          J_adj_block(34, 74) = 1.0968e-15*state(0)*Kokkos::exp(-2580.0/Temp) + 5.2e-12*state(71)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(34, 74) = 1.0968e-15*state[0]*Kokkos::exp(-2580.0/Temp) + 5.2e-12*state[71]*Kokkos::exp(-792.0/Temp);
           // J^T(ETHENE, C_O2): d(d[C_O2]/dt) / d[ETHENE]
-          J_adj_block(34, 75) = 3.12e-12*state(71)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(34, 75) = 3.12e-12*state[71]*Kokkos::exp(-792.0/Temp);
           // J^T(ETHENE, RO2_R): d(d[RO2_R]/dt) / d[ETHENE]
-          J_adj_block(34, 78) = 4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.08e-12*state(71)*Kokkos::exp(-792.0/Temp) + 1.96e-12*state(73)*Kokkos::exp(438.0/Temp);
+          J_adj_block(34, 78) = 4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.08e-12*state[71]*Kokkos::exp(-792.0/Temp) + 1.96e-12*state[73]*Kokkos::exp(438.0/Temp);
           // J^T(ISOPRENE, O3): d(d[O3]/dt) / d[ISOPRENE]
-          J_adj_block(35, 0) = -7.86e-15*state(0)*Kokkos::exp(-1912.0/Temp);
+          J_adj_block(35, 0) = -7.86e-15*state[0]*Kokkos::exp(-1912.0/Temp);
           // J^T(ISOPRENE, NO2): d(d[NO2]/dt) / d[ISOPRENE]
-          J_adj_block(35, 3) = 5.6661e-13*state(4)*Kokkos::exp(-448.0/Temp);
+          J_adj_block(35, 3) = 5.6661e-13*state[4]*Kokkos::exp(-448.0/Temp);
           // J^T(ISOPRENE, NO3): d(d[NO3]/dt) / d[ISOPRENE]
-          J_adj_block(35, 4) = -3.03e-12*state(4)*Kokkos::exp(-448.0/Temp);
+          J_adj_block(35, 4) = -3.03e-12*state[4]*Kokkos::exp(-448.0/Temp);
           // J^T(ISOPRENE, CO): d(d[CO]/dt) / d[ISOPRENE]
-          J_adj_block(35, 11) = 2.1615e-15*state(0)*Kokkos::exp(-1912.0/Temp);
+          J_adj_block(35, 11) = 2.1615e-15*state[0]*Kokkos::exp(-1912.0/Temp);
           // J^T(ISOPRENE, HCHO): d(d[HCHO]/dt) / d[ISOPRENE]
-          J_adj_block(35, 12) = 4.65312e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state(71) + 1.56e-11*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 12) = 4.65312e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state[71] + 1.56e-11*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, HCOOH): d(d[HCOOH]/dt) / d[ISOPRENE]
-          J_adj_block(35, 17) = 1.60344e-15*state(0)*Kokkos::exp(-1912.0/Temp);
+          J_adj_block(35, 17) = 1.60344e-15*state[0]*Kokkos::exp(-1912.0/Temp);
           // J^T(ISOPRENE, RCO_OH): d(d[RCO_OH]/dt) / d[ISOPRENE]
-          J_adj_block(35, 21) = 1.179e-15*state(0)*Kokkos::exp(-1912.0/Temp);
+          J_adj_block(35, 21) = 1.179e-15*state[0]*Kokkos::exp(-1912.0/Temp);
           // J^T(ISOPRENE, ISOPROD): d(d[ISOPROD]/dt) / d[ISOPRENE]
-          J_adj_block(35, 27) = 2.83608e-12*state(4)*Kokkos::exp(-448.0/Temp) + 8.925e-12*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 27) = 2.83608e-12*state[4]*Kokkos::exp(-448.0/Temp) + 8.925e-12*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, METHACRO): d(d[METHACRO]/dt) / d[ISOPRENE]
-          J_adj_block(35, 28) = 3.0654e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 5.75e-12*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 28) = 3.0654e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 5.75e-12*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, MVK): d(d[MVK]/dt) / d[ISOPRENE]
-          J_adj_block(35, 29) = 1.2576e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 8e-12*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 29) = 1.2576e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 8e-12*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, PROD2): d(d[PROD2]/dt) / d[ISOPRENE]
-          J_adj_block(35, 30) = 7.86e-16*state(0)*Kokkos::exp(-1912.0/Temp) + 2.7e-11*state(71);
+          J_adj_block(35, 30) = 7.86e-16*state[0]*Kokkos::exp(-1912.0/Temp) + 2.7e-11*state[71];
           // J^T(ISOPRENE, ISOPRENE): d(d[ISOPRENE]/dt) / d[ISOPRENE]
-          J_adj_block(35, 35) = -3.03e-12*state(4)*Kokkos::exp(-448.0/Temp) - 7.86e-15*state(0)*Kokkos::exp(-1912.0/Temp) - 3.6e-11*state(71) - 2.5e-11*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 35) = -3.03e-12*state[4]*Kokkos::exp(-448.0/Temp) - 7.86e-15*state[0]*Kokkos::exp(-1912.0/Temp) - 3.6e-11*state[71] - 2.5e-11*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, O3P): d(d[O3P]/dt) / d[ISOPRENE]
-          J_adj_block(35, 71) = -3.6e-11*state(71);
+          J_adj_block(35, 71) = -3.6e-11*state[71];
           // J^T(ISOPRENE, OH): d(d[OH]/dt) / d[ISOPRENE]
-          J_adj_block(35, 73) = 2.09076e-15*state(0)*Kokkos::exp(-1912.0/Temp) - 2.5e-11*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 73) = 2.09076e-15*state[0]*Kokkos::exp(-1912.0/Temp) - 2.5e-11*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, C_O2): d(d[C_O2]/dt) / d[ISOPRENE]
-          J_adj_block(35, 75) = 9e-12*state(71);
+          J_adj_block(35, 75) = 9e-12*state[71];
           // J^T(ISOPRENE, RO2_R): d(d[RO2_R]/dt) / d[ISOPRENE]
-          J_adj_block(35, 78) = 2.26947e-12*state(4)*Kokkos::exp(-448.0/Temp) + 5.1876e-16*state(0)*Kokkos::exp(-1912.0/Temp) + 2.2675e-11*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 78) = 2.26947e-12*state[4]*Kokkos::exp(-448.0/Temp) + 5.1876e-16*state[0]*Kokkos::exp(-1912.0/Temp) + 2.2675e-11*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, R2O2): d(d[R2O2]/dt) / d[ISOPRENE]
-          J_adj_block(35, 79) = 5.6661e-13*state(4)*Kokkos::exp(-448.0/Temp) + 9.9036e-16*state(0)*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state(71) + 1.975e-12*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 79) = 5.6661e-13*state[4]*Kokkos::exp(-448.0/Temp) + 9.9036e-16*state[0]*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state[71] + 1.975e-12*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, RO2_N): d(d[RO2_N]/dt) / d[ISOPRENE]
-          J_adj_block(35, 80) = 1.9392e-13*state(4)*Kokkos::exp(-448.0/Temp) + 6.288e-17*state(0)*Kokkos::exp(-1912.0/Temp) + 3.6e-13*state(71) + 2.325e-12*state(73)*Kokkos::exp(408.0/Temp);
+          J_adj_block(35, 80) = 1.9392e-13*state[4]*Kokkos::exp(-448.0/Temp) + 6.288e-17*state[0]*Kokkos::exp(-1912.0/Temp) + 3.6e-13*state[71] + 2.325e-12*state[73]*Kokkos::exp(408.0/Temp);
           // J^T(ISOPRENE, MA_RCO3): d(d[MA_RCO3]/dt) / d[ISOPRENE]
-          J_adj_block(35, 86) = 1.50912e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state(71);
+          J_adj_block(35, 86) = 1.50912e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state[71];
           // J^T(C2H6, CCHO): d(d[CCHO]/dt) / d[C2H6]
-          J_adj_block(36, 13) = 1.37e-12*state(73)*Kokkos::exp(-498.0/Temp);
+          J_adj_block(36, 13) = 1.37e-12*state[73]*Kokkos::exp(-498.0/Temp);
           // J^T(C2H6, C2H6): d(d[C2H6]/dt) / d[C2H6]
-          J_adj_block(36, 36) = -1.37e-12*state(73)*Kokkos::exp(-498.0/Temp);
+          J_adj_block(36, 36) = -1.37e-12*state[73]*Kokkos::exp(-498.0/Temp);
           // J^T(C2H6, OH): d(d[OH]/dt) / d[C2H6]
-          J_adj_block(36, 73) = -1.37e-12*state(73)*Kokkos::exp(-498.0/Temp);
+          J_adj_block(36, 73) = -1.37e-12*state[73]*Kokkos::exp(-498.0/Temp);
           // J^T(C2H6, RO2_R): d(d[RO2_R]/dt) / d[C2H6]
-          J_adj_block(36, 78) = 1.37e-12*state(73)*Kokkos::exp(-498.0/Temp);
+          J_adj_block(36, 78) = 1.37e-12*state[73]*Kokkos::exp(-498.0/Temp);
           // J^T(C2H2, O3): d(d[O3]/dt) / d[C2H2]
-          J_adj_block(38, 0) = -2.2e-10*state(0);
+          J_adj_block(38, 0) = -2.2e-10*state[0];
           // J^T(C2H2, CO): d(d[CO]/dt) / d[C2H2]
-          J_adj_block(38, 11) = 3.3e-10*state(0) + 3.87891e-12*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 11) = 3.3e-10*state[0] + 3.87891e-12*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, HCHO): d(d[HCHO]/dt) / d[C2H2]
-          J_adj_block(38, 12) = 9.4752e-13*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 12) = 9.4752e-13*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, HCOOH): d(d[HCOOH]/dt) / d[C2H2]
-          J_adj_block(38, 17) = 2.93139e-12*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 17) = 2.93139e-12*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, GLY): d(d[GLY]/dt) / d[C2H2]
-          J_adj_block(38, 22) = 5.99109e-12*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 22) = 5.99109e-12*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, C2H2): d(d[C2H2]/dt) / d[C2H2]
-          J_adj_block(38, 38) = -2.2e-10*state(0) - 9.87e-12*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 38) = -2.2e-10*state[0] - 9.87e-12*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, CO2): d(d[CO2]/dt) / d[C2H2]
-          J_adj_block(38, 65) = 1.1e-10*state(0);
+          J_adj_block(38, 65) = 1.1e-10*state[0];
           // J^T(C2H2, OH): d(d[OH]/dt) / d[C2H2]
-          J_adj_block(38, 73) = 1.1e-10*state(0) - 3.91839e-12*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 73) = 1.1e-10*state[0] - 3.91839e-12*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, HO2): d(d[HO2]/dt) / d[C2H2]
-          J_adj_block(38, 74) = 3.3e-10*state(0) + 2.93139e-12*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 74) = 3.3e-10*state[0] + 2.93139e-12*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C2H2, RO2_R): d(d[RO2_R]/dt) / d[C2H2]
-          J_adj_block(38, 78) = 9.87e-13*state(73)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(38, 78) = 9.87e-13*state[73]*Kokkos::exp(-671.0/Temp);
           // J^T(C3H6, O3): d(d[O3]/dt) / d[C3H6]
-          J_adj_block(39, 0) = -2.2e-10*state(0);
+          J_adj_block(39, 0) = -2.2e-10*state[0];
           // J^T(C3H6, NO3): d(d[NO3]/dt) / d[C3H6]
-          J_adj_block(39, 4) = -2.2e-10*state(4);
+          J_adj_block(39, 4) = -2.2e-10*state[4];
           // J^T(C3H6, CO): d(d[CO]/dt) / d[C3H6]
-          J_adj_block(39, 11) = 1.122e-10*state(0);
+          J_adj_block(39, 11) = 1.122e-10*state[0];
           // J^T(C3H6, HCHO): d(d[HCHO]/dt) / d[C3H6]
-          J_adj_block(39, 12) = 1.1e-10*state(0) + 2.1648e-10*state(73);
+          J_adj_block(39, 12) = 1.1e-10*state[0] + 2.1648e-10*state[73];
           // J^T(C3H6, CCHO): d(d[CCHO]/dt) / d[C3H6]
-          J_adj_block(39, 13) = 1.1e-10*state(0) + 2.1648e-10*state(73);
+          J_adj_block(39, 13) = 1.1e-10*state[0] + 2.1648e-10*state[73];
           // J^T(C3H6, RCHO): d(d[RCHO]/dt) / d[C3H6]
-          J_adj_block(39, 14) = 9.9e-11*state(71);
+          J_adj_block(39, 14) = 9.9e-11*state[71];
           // J^T(C3H6, MEK): d(d[MEK]/dt) / d[C3H6]
-          J_adj_block(39, 16) = 1.21e-10*state(71);
+          J_adj_block(39, 16) = 1.21e-10*state[71];
           // J^T(C3H6, HCOOH): d(d[HCOOH]/dt) / d[C3H6]
-          J_adj_block(39, 17) = 4.07e-11*state(0);
+          J_adj_block(39, 17) = 4.07e-11*state[0];
           // J^T(C3H6, CCO_OH): d(d[CCO_OH]/dt) / d[C3H6]
-          J_adj_block(39, 20) = 3.74e-11*state(0);
+          J_adj_block(39, 20) = 3.74e-11*state[0];
           // J^T(C3H6, C3H6): d(d[C3H6]/dt) / d[C3H6]
-          J_adj_block(39, 39) = -2.2e-10*state(4) - 2.2e-10*state(0) - 2.2e-10*state(71) - 2.2e-10*state(73);
+          J_adj_block(39, 39) = -2.2e-10*state[4] - 2.2e-10*state[0] - 2.2e-10*state[71] - 2.2e-10*state[73];
           // J^T(C3H6, CO2): d(d[CO2]/dt) / d[C3H6]
-          J_adj_block(39, 65) = 2.97e-11*state(0);
+          J_adj_block(39, 65) = 2.97e-11*state[0];
           // J^T(C3H6, XN): d(d[XN]/dt) / d[C3H6]
-          J_adj_block(39, 69) = 2.2e-10*state(4);
+          J_adj_block(39, 69) = 2.2e-10*state[4];
           // J^T(C3H6, XC): d(d[XC]/dt) / d[C3H6]
-          J_adj_block(39, 70) = 5.9246e-10*state(4) + 1.54e-11*state(0) + 1.21e-10*state(71) + 1.056e-11*state(73);
+          J_adj_block(39, 70) = 5.9246e-10*state[4] + 1.54e-11*state[0] + 1.21e-10*state[71] + 1.056e-11*state[73];
           // J^T(C3H6, O3P): d(d[O3P]/dt) / d[C3H6]
-          J_adj_block(39, 71) = -2.2e-10*state(71);
+          J_adj_block(39, 71) = -2.2e-10*state[71];
           // J^T(C3H6, OH): d(d[OH]/dt) / d[C3H6]
-          J_adj_block(39, 73) = 7.04e-11*state(0) - 2.2e-10*state(73);
+          J_adj_block(39, 73) = 7.04e-11*state[0] - 2.2e-10*state[73];
           // J^T(C3H6, HO2): d(d[HO2]/dt) / d[C3H6]
-          J_adj_block(39, 74) = 1.32e-11*state(0);
+          J_adj_block(39, 74) = 1.32e-11*state[0];
           // J^T(C3H6, C_O2): d(d[C_O2]/dt) / d[C3H6]
-          J_adj_block(39, 75) = 5.72e-11*state(0);
+          J_adj_block(39, 75) = 5.72e-11*state[0];
           // J^T(C3H6, RO2_R): d(d[RO2_R]/dt) / d[C3H6]
-          J_adj_block(39, 78) = 2.0878e-10*state(4) + 2.1648e-10*state(73);
+          J_adj_block(39, 78) = 2.0878e-10*state[4] + 2.1648e-10*state[73];
           // J^T(C3H6, RO2_N): d(d[RO2_N]/dt) / d[C3H6]
-          J_adj_block(39, 80) = 1.122e-11*state(4) + 3.52e-12*state(73);
+          J_adj_block(39, 80) = 1.122e-11*state[4] + 3.52e-12*state[73];
           // J^T(ALK3, HCHO): d(d[HCHO]/dt) / d[ALK3]
-          J_adj_block(40, 12) = 2.6494e-13*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 12) = 2.6494e-13*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, CCHO): d(d[CCHO]/dt) / d[ALK3]
-          J_adj_block(40, 13) = 4.53455e-12*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 13) = 4.53455e-12*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, RCHO): d(d[RCHO]/dt) / d[ALK3]
-          J_adj_block(40, 14) = 1.24318e-12*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 14) = 1.24318e-12*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, ACET): d(d[ACET]/dt) / d[ALK3]
-          J_adj_block(40, 15) = 2.4456e-13*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 15) = 2.4456e-13*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, MEK): d(d[MEK]/dt) / d[ALK3]
-          J_adj_block(40, 16) = 3.38308e-12*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 16) = 3.38308e-12*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, ALK3): d(d[ALK3]/dt) / d[ALK3]
-          J_adj_block(40, 40) = -1.019e-11*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 40) = -1.019e-11*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, OH): d(d[OH]/dt) / d[ALK3]
-          J_adj_block(40, 73) = -1.019e-11*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 73) = -1.019e-11*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, RO2_R): d(d[RO2_R]/dt) / d[ALK3]
-          J_adj_block(40, 78) = 7.08205e-12*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 78) = 7.08205e-12*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, R2O2): d(d[R2O2]/dt) / d[ALK3]
-          J_adj_block(40, 79) = 5.69621e-12*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 79) = 5.69621e-12*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, RO2_N): d(d[RO2_N]/dt) / d[ALK3]
-          J_adj_block(40, 80) = 7.133e-13*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 80) = 7.133e-13*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK3, TBU_O): d(d[TBU_O]/dt) / d[ALK3]
-          J_adj_block(40, 87) = 2.40484e-12*state(73)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(40, 87) = 2.40484e-12*state[73]*Kokkos::exp(-434.0/Temp);
           // J^T(ALK4, CO): d(d[CO]/dt) / d[ALK4]
-          J_adj_block(41, 11) = 1.1892e-14*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 11) = 1.1892e-14*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, HCHO): d(d[HCHO]/dt) / d[ALK4]
-          J_adj_block(41, 12) = 1.42704e-13*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 12) = 1.42704e-13*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, CCHO): d(d[CCHO]/dt) / d[ALK4]
-          J_adj_block(41, 13) = 2.70543e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 13) = 2.70543e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, RCHO): d(d[RCHO]/dt) / d[ALK4]
-          J_adj_block(41, 14) = 1.450824e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 14) = 1.450824e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, ACET): d(d[ACET]/dt) / d[ALK4]
-          J_adj_block(41, 15) = 2.687592e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 15) = 2.687592e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, MEK): d(d[MEK]/dt) / d[ALK4]
-          J_adj_block(41, 16) = 6.5406e-13*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 16) = 6.5406e-13*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, PROD2): d(d[PROD2]/dt) / d[ALK4]
-          J_adj_block(41, 30) = 7.4325e-13*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 30) = 7.4325e-13*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, ALK4): d(d[ALK4]/dt) / d[ALK4]
-          J_adj_block(41, 41) = -5.946e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 41) = -5.946e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, OH): d(d[OH]/dt) / d[ALK4]
-          J_adj_block(41, 73) = -5.946e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 73) = -5.946e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, C_O2): d(d[C_O2]/dt) / d[ALK4]
-          J_adj_block(41, 75) = 6.5406e-14*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 75) = 6.5406e-14*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, RO2_R): d(d[RO2_R]/dt) / d[ALK4]
-          J_adj_block(41, 78) = 4.96491e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 78) = 4.96491e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, R2O2): d(d[R2O2]/dt) / d[ALK4]
-          J_adj_block(41, 79) = 5.565456e-12*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 79) = 5.565456e-12*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, RO2_N): d(d[RO2_N]/dt) / d[ALK4]
-          J_adj_block(41, 80) = 8.50278e-13*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 80) = 8.50278e-13*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK4, CCO_O2): d(d[CCO_O2]/dt) / d[ALK4]
-          J_adj_block(41, 82) = 6.5406e-14*state(73)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(41, 82) = 6.5406e-14*state[73]*Kokkos::exp(-91.0/Temp);
           // J^T(ALK5, HCHO): d(d[HCHO]/dt) / d[ALK5]
-          J_adj_block(42, 12) = 2.8912e-13*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 12) = 2.8912e-13*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, CCHO): d(d[CCHO]/dt) / d[ALK5]
-          J_adj_block(42, 13) = 1.10088e-12*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 13) = 1.10088e-12*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, RCHO): d(d[RCHO]/dt) / d[ALK5]
-          J_adj_block(42, 14) = 2.26848e-12*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 14) = 2.26848e-12*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, ACET): d(d[ACET]/dt) / d[ALK5]
-          J_adj_block(42, 15) = 8.0064e-13*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 15) = 8.0064e-13*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, MEK): d(d[MEK]/dt) / d[ALK5]
-          J_adj_block(42, 16) = 9.8968e-13*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 16) = 9.8968e-13*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, PROD2): d(d[PROD2]/dt) / d[ALK5]
-          J_adj_block(42, 30) = 4.63704e-12*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 30) = 4.63704e-12*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, ALK5): d(d[ALK5]/dt) / d[ALK5]
-          J_adj_block(42, 42) = -1.112e-11*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 42) = -1.112e-11*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, OH): d(d[OH]/dt) / d[ALK5]
-          J_adj_block(42, 73) = -1.112e-11*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 73) = -1.112e-11*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, RO2_R): d(d[RO2_R]/dt) / d[ALK5]
-          J_adj_block(42, 78) = 7.26136e-12*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 78) = 7.26136e-12*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, R2O2): d(d[R2O2]/dt) / d[ALK5]
-          J_adj_block(42, 79) = 1.054176e-11*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 79) = 1.054176e-11*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ALK5, RO2_N): d(d[RO2_N]/dt) / d[ALK5]
-          J_adj_block(42, 80) = 3.85864e-12*state(73)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(42, 80) = 3.85864e-12*state[73]*Kokkos::exp(-52.0/Temp);
           // J^T(ARO1, GLY): d(d[GLY]/dt) / d[ARO1]
-          J_adj_block(43, 22) = 2.1358e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 22) = 2.1358e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, MGLY): d(d[MGLY]/dt) / d[ARO1]
-          J_adj_block(43, 23) = 2.1539e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 23) = 2.1539e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, CRES): d(d[CRES]/dt) / d[ARO1]
-          J_adj_block(43, 25) = 3.7467e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 25) = 3.7467e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, BALD): d(d[BALD]/dt) / d[ARO1]
-          J_adj_block(43, 26) = 1.0679e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 26) = 1.0679e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, PROD2): d(d[PROD2]/dt) / d[ARO1]
-          J_adj_block(43, 30) = 9.955e-14*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 30) = 9.955e-14*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, DCB1): d(d[DCB1]/dt) / d[ARO1]
-          J_adj_block(43, 31) = 8.8871e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 31) = 8.8871e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, DCB2): d(d[DCB2]/dt) / d[ARO1]
-          J_adj_block(43, 32) = 1.9548e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 32) = 1.9548e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, DCB3): d(d[DCB3]/dt) / d[ARO1]
-          J_adj_block(43, 33) = 9.231e-14*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 33) = 9.231e-14*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, ARO1): d(d[ARO1]/dt) / d[ARO1]
-          J_adj_block(43, 43) = -1.81e-12*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 43) = -1.81e-12*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, PHEN): d(d[PHEN]/dt) / d[ARO1]
-          J_adj_block(43, 50) = 3.077e-14*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 50) = 3.077e-14*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, OH): d(d[OH]/dt) / d[ARO1]
-          J_adj_block(43, 73) = -1.81e-12*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 73) = -1.81e-12*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, HO2): d(d[HO2]/dt) / d[ARO1]
-          J_adj_block(43, 74) = 4.0544e-13*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 74) = 4.0544e-13*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, RO2_R): d(d[RO2_R]/dt) / d[ARO1]
-          J_adj_block(43, 78) = 1.38465e-12*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 78) = 1.38465e-12*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO1, RO2_N): d(d[RO2_N]/dt) / d[ARO1]
-          J_adj_block(43, 80) = 1.991e-14*state(73)*Kokkos::exp(355.0/Temp);
+          J_adj_block(43, 80) = 1.991e-14*state[73]*Kokkos::exp(355.0/Temp);
           // J^T(ARO2, GLY): d(d[GLY]/dt) / d[ARO2]
-          J_adj_block(44, 22) = 2.5608e-12*state(73);
+          J_adj_block(44, 22) = 2.5608e-12*state[73];
           // J^T(ARO2, MGLY): d(d[MGLY]/dt) / d[ARO2]
-          J_adj_block(44, 23) = 7.5768e-12*state(73);
+          J_adj_block(44, 23) = 7.5768e-12*state[73];
           // J^T(ARO2, BACL): d(d[BACL]/dt) / d[ARO2]
-          J_adj_block(44, 24) = 2.2968e-12*state(73);
+          J_adj_block(44, 24) = 2.2968e-12*state[73];
           // J^T(ARO2, CRES): d(d[CRES]/dt) / d[ARO2]
-          J_adj_block(44, 25) = 4.9368e-12*state(73);
+          J_adj_block(44, 25) = 4.9368e-12*state[73];
           // J^T(ARO2, BALD): d(d[BALD]/dt) / d[ARO2]
-          J_adj_block(44, 26) = 1.32e-12*state(73);
+          J_adj_block(44, 26) = 1.32e-12*state[73];
           // J^T(ARO2, DCB1): d(d[DCB1]/dt) / d[ARO2]
-          J_adj_block(44, 31) = 1.48104e-11*state(73);
+          J_adj_block(44, 31) = 1.48104e-11*state[73];
           // J^T(ARO2, DCB2): d(d[DCB2]/dt) / d[ARO2]
-          J_adj_block(44, 32) = 2.6136e-12*state(73);
+          J_adj_block(44, 32) = 2.6136e-12*state[73];
           // J^T(ARO2, DCB3): d(d[DCB3]/dt) / d[ARO2]
-          J_adj_block(44, 33) = 2.4552e-12*state(73);
+          J_adj_block(44, 33) = 2.4552e-12*state[73];
           // J^T(ARO2, ARO2): d(d[ARO2]/dt) / d[ARO2]
-          J_adj_block(44, 44) = -2.64e-11*state(73);
+          J_adj_block(44, 44) = -2.64e-11*state[73];
           // J^T(ARO2, OH): d(d[OH]/dt) / d[ARO2]
-          J_adj_block(44, 73) = -2.64e-11*state(73);
+          J_adj_block(44, 73) = -2.64e-11*state[73];
           // J^T(ARO2, HO2): d(d[HO2]/dt) / d[ARO2]
-          J_adj_block(44, 74) = 4.9368e-12*state(73);
+          J_adj_block(44, 74) = 4.9368e-12*state[73];
           // J^T(ARO2, RO2_R): d(d[RO2_R]/dt) / d[ARO2]
-          J_adj_block(44, 78) = 2.12256e-11*state(73);
+          J_adj_block(44, 78) = 2.12256e-11*state[73];
           // J^T(ARO2, RO2_N): d(d[RO2_N]/dt) / d[ARO2]
-          J_adj_block(44, 80) = 2.376e-13*state(73);
+          J_adj_block(44, 80) = 2.376e-13*state[73];
           // J^T(OLE1, O3): d(d[O3]/dt) / d[OLE1]
-          J_adj_block(45, 0) = -2.617e-15*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 0) = -2.617e-15*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, NO3): d(d[NO3]/dt) / d[OLE1]
-          J_adj_block(45, 4) = -4.453e-14*state(4)*Kokkos::exp(-376.0/Temp);
+          J_adj_block(45, 4) = -4.453e-14*state[4]*Kokkos::exp(-376.0/Temp);
           // J^T(OLE1, CO): d(d[CO]/dt) / d[OLE1]
-          J_adj_block(45, 11) = 9.02865e-16*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 11) = 9.02865e-16*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, HCHO): d(d[HCHO]/dt) / d[OLE1]
-          J_adj_block(45, 12) = 1.3085e-15*state(0)*Kokkos::exp(-1640.0/Temp) + 5.19354e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 12) = 1.3085e-15*state[0]*Kokkos::exp(-1640.0/Temp) + 5.19354e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, CCHO): d(d[CCHO]/dt) / d[OLE1]
-          J_adj_block(45, 13) = 4.0077e-16*state(4)*Kokkos::exp(-376.0/Temp) + 4.03018e-16*state(0)*Kokkos::exp(-1640.0/Temp) + 2.08593e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 13) = 4.0077e-16*state[4]*Kokkos::exp(-376.0/Temp) + 4.03018e-16*state[0]*Kokkos::exp(-1640.0/Temp) + 2.08593e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, RCHO): d(d[RCHO]/dt) / d[OLE1]
-          J_adj_block(45, 14) = 1.64761e-15*state(4)*Kokkos::exp(-376.0/Temp) + 9.49971e-16*state(0)*Kokkos::exp(-1640.0/Temp) + 4.833e-12*state(71)*Kokkos::exp(-234.0/Temp) + 3.526215e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 14) = 1.64761e-15*state[4]*Kokkos::exp(-376.0/Temp) + 9.49971e-16*state[0]*Kokkos::exp(-1640.0/Temp) + 4.833e-12*state[71]*Kokkos::exp(-234.0/Temp) + 3.526215e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, ACET): d(d[ACET]/dt) / d[OLE1]
-          J_adj_block(45, 15) = 1.06872e-15*state(4)*Kokkos::exp(-376.0/Temp) + 2.617e-18*state(0)*Kokkos::exp(-1640.0/Temp) + 3.5475e-14*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 15) = 1.06872e-15*state[4]*Kokkos::exp(-376.0/Temp) + 2.617e-18*state[0]*Kokkos::exp(-1640.0/Temp) + 3.5475e-14*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, MEK): d(d[MEK]/dt) / d[OLE1]
-          J_adj_block(45, 16) = 4.69338e-12*state(71)*Kokkos::exp(-234.0/Temp);
+          J_adj_block(45, 16) = 4.69338e-12*state[71]*Kokkos::exp(-234.0/Temp);
           // J^T(OLE1, HCOOH): d(d[HCOOH]/dt) / d[OLE1]
-          J_adj_block(45, 17) = 4.84145e-16*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 17) = 4.84145e-16*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, CCO_OH): d(d[CCO_OH]/dt) / d[OLE1]
-          J_adj_block(45, 20) = 1.3085e-16*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 20) = 1.3085e-16*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, RCO_OH): d(d[RCO_OH]/dt) / d[OLE1]
-          J_adj_block(45, 21) = 3.11423e-16*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 21) = 3.11423e-16*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, PROD2): d(d[PROD2]/dt) / d[OLE1]
-          J_adj_block(45, 30) = 5.62655e-16*state(0)*Kokkos::exp(-1640.0/Temp) + 1.21362e-12*state(71)*Kokkos::exp(-234.0/Temp) + 8.44305e-13*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 30) = 5.62655e-16*state[0]*Kokkos::exp(-1640.0/Temp) + 1.21362e-12*state[71]*Kokkos::exp(-234.0/Temp) + 8.44305e-13*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, OLE1): d(d[OLE1]/dt) / d[OLE1]
-          J_adj_block(45, 45) = -4.453e-14*state(4)*Kokkos::exp(-376.0/Temp) - 2.617e-15*state(0)*Kokkos::exp(-1640.0/Temp) - 1.074e-11*state(71)*Kokkos::exp(-234.0/Temp) - 7.095e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 45) = -4.453e-14*state[4]*Kokkos::exp(-376.0/Temp) - 2.617e-15*state[0]*Kokkos::exp(-1640.0/Temp) - 1.074e-11*state[71]*Kokkos::exp(-234.0/Temp) - 7.095e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, RNO3): d(d[RNO3]/dt) / d[OLE1]
-          J_adj_block(45, 48) = 2.275483e-14*state(4)*Kokkos::exp(-376.0/Temp);
+          J_adj_block(45, 48) = 2.275483e-14*state[4]*Kokkos::exp(-376.0/Temp);
           // J^T(OLE1, O3P): d(d[O3P]/dt) / d[OLE1]
-          J_adj_block(45, 71) = -1.074e-11*state(71)*Kokkos::exp(-234.0/Temp);
+          J_adj_block(45, 71) = -1.074e-11*state[71]*Kokkos::exp(-234.0/Temp);
           // J^T(OLE1, OH): d(d[OH]/dt) / d[OLE1]
-          J_adj_block(45, 73) = 4.05635e-16*state(0)*Kokkos::exp(-1640.0/Temp) - 7.095e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 73) = 4.05635e-16*state[0]*Kokkos::exp(-1640.0/Temp) - 7.095e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, HO2): d(d[HO2]/dt) / d[OLE1]
-          J_adj_block(45, 74) = 1.46552e-16*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 74) = 1.46552e-16*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, C_O2): d(d[C_O2]/dt) / d[OLE1]
-          J_adj_block(45, 75) = 1.98892e-16*state(0)*Kokkos::exp(-1640.0/Temp);
+          J_adj_block(45, 75) = 1.98892e-16*state[0]*Kokkos::exp(-1640.0/Temp);
           // J^T(OLE1, RO2_R): d(d[RO2_R]/dt) / d[OLE1]
-          J_adj_block(45, 78) = 3.669272e-14*state(4)*Kokkos::exp(-376.0/Temp) + 5.7574e-17*state(0)*Kokkos::exp(-1640.0/Temp) + 6.45645e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 78) = 3.669272e-14*state[4]*Kokkos::exp(-376.0/Temp) + 5.7574e-17*state[0]*Kokkos::exp(-1640.0/Temp) + 6.45645e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, R2O2): d(d[R2O2]/dt) / d[OLE1]
-          J_adj_block(45, 79) = 2.173064e-14*state(4)*Kokkos::exp(-376.0/Temp) + 1.454475e-12*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 79) = 2.173064e-14*state[4]*Kokkos::exp(-376.0/Temp) + 1.454475e-12*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE1, RO2_N): d(d[RO2_N]/dt) / d[OLE1]
-          J_adj_block(45, 80) = 7.83728e-15*state(4)*Kokkos::exp(-376.0/Temp) + 2.617e-18*state(0)*Kokkos::exp(-1640.0/Temp) + 6.3855e-13*state(73)*Kokkos::exp(451.0/Temp);
+          J_adj_block(45, 80) = 7.83728e-15*state[4]*Kokkos::exp(-376.0/Temp) + 2.617e-18*state[0]*Kokkos::exp(-1640.0/Temp) + 6.3855e-13*state[73]*Kokkos::exp(451.0/Temp);
           // J^T(OLE2, O3): d(d[O3]/dt) / d[OLE2]
-          J_adj_block(46, 0) = -5.022e-16*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 0) = -5.022e-16*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, NO2): d(d[NO2]/dt) / d[OLE2]
-          J_adj_block(46, 3) = 2.840615e-13*state(4);
+          J_adj_block(46, 3) = 2.840615e-13*state[4];
           // J^T(OLE2, NO3): d(d[NO3]/dt) / d[OLE2]
-          J_adj_block(46, 4) = -7.265e-13*state(4);
+          J_adj_block(46, 4) = -7.265e-13*state[4];
           // J^T(OLE2, CO): d(d[CO]/dt) / d[OLE2]
-          J_adj_block(46, 11) = 1.33083e-16*state(0)*Kokkos::exp(-461.0/Temp) + 2.502e-13*state(71);
+          J_adj_block(46, 11) = 1.33083e-16*state[0]*Kokkos::exp(-461.0/Temp) + 2.502e-13*state[71];
           // J^T(OLE2, HCHO): d(d[HCHO]/dt) / d[OLE2]
-          J_adj_block(46, 12) = 5.73935e-14*state(4) + 1.350918e-16*state(0)*Kokkos::exp(-461.0/Temp) + 4.25292e-12*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 12) = 5.73935e-14*state[4] + 1.350918e-16*state[0]*Kokkos::exp(-461.0/Temp) + 4.25292e-12*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, CCHO): d(d[CCHO]/dt) / d[OLE2]
-          J_adj_block(46, 13) = 3.683355e-13*state(4) + 2.290032e-16*state(0)*Kokkos::exp(-461.0/Temp) + 1.275876e-11*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 13) = 3.683355e-13*state[4] + 2.290032e-16*state[0]*Kokkos::exp(-461.0/Temp) + 1.275876e-11*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, RCHO): d(d[RCHO]/dt) / d[OLE2]
-          J_adj_block(46, 14) = 1.097015e-13*state(4) + 1.53171e-16*state(0)*Kokkos::exp(-461.0/Temp) + 1.43865e-12*state(71) + 8.90673e-12*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 14) = 1.097015e-13*state[4] + 1.53171e-16*state[0]*Kokkos::exp(-461.0/Temp) + 1.43865e-12*state[71] + 8.90673e-12*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, ACET): d(d[ACET]/dt) / d[OLE2]
-          J_adj_block(46, 15) = 7.4103e-14*state(4) + 2.2599e-17*state(0)*Kokkos::exp(-461.0/Temp) + 2.21361e-12*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 15) = 7.4103e-14*state[4] + 2.2599e-17*state[0]*Kokkos::exp(-461.0/Temp) + 2.21361e-12*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, MEK): d(d[MEK]/dt) / d[OLE2]
-          J_adj_block(46, 16) = 7.265e-16*state(4) + 1.30572e-17*state(0)*Kokkos::exp(-461.0/Temp) + 1.374015e-11*state(71) + 1.25496e-12*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 16) = 7.265e-16*state[4] + 1.30572e-17*state[0]*Kokkos::exp(-461.0/Temp) + 1.374015e-11*state[71] + 1.25496e-12*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, HCOOH): d(d[HCOOH]/dt) / d[OLE2]
-          J_adj_block(46, 17) = 3.66606e-17*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 17) = 3.66606e-17*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, CCO_OH): d(d[CCO_OH]/dt) / d[OLE2]
-          J_adj_block(46, 20) = 6.47838e-17*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 20) = 6.47838e-17*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, RCO_OH): d(d[RCO_OH]/dt) / d[OLE2]
-          J_adj_block(46, 21) = 1.240434e-16*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 21) = 1.240434e-16*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, BALD): d(d[BALD]/dt) / d[OLE2]
-          J_adj_block(46, 26) = 1.08975e-14*state(4) + 2.10924e-17*state(0)*Kokkos::exp(-461.0/Temp) + 1.06323e-12*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 26) = 1.08975e-14*state[4] + 2.10924e-17*state[0]*Kokkos::exp(-461.0/Temp) + 1.06323e-12*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, ISOPROD): d(d[ISOPROD]/dt) / d[OLE2]
-          J_adj_block(46, 27) = 4.3575e-13*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 27) = 4.3575e-13*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, METHACRO): d(d[METHACRO]/dt) / d[OLE2]
-          J_adj_block(46, 28) = 1.30572e-17*state(0)*Kokkos::exp(-461.0/Temp) + 2.502e-13*state(71) + 4.3575e-13*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 28) = 1.30572e-17*state[0]*Kokkos::exp(-461.0/Temp) + 2.502e-13*state[71] + 4.3575e-13*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, MVK): d(d[MVK]/dt) / d[OLE2]
-          J_adj_block(46, 29) = 3.4872e-14*state(4) + 9.5418e-18*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 29) = 3.4872e-14*state[4] + 9.5418e-18*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, PROD2): d(d[PROD2]/dt) / d[OLE2]
-          J_adj_block(46, 30) = 2.15946e-17*state(0)*Kokkos::exp(-461.0/Temp) + 5.40015e-12*state(71);
+          J_adj_block(46, 30) = 2.15946e-17*state[0]*Kokkos::exp(-461.0/Temp) + 5.40015e-12*state[71];
           // J^T(OLE2, OLE2): d(d[OLE2]/dt) / d[OLE2]
-          J_adj_block(46, 46) = -7.265e-13*state(4) - 5.022e-16*state(0)*Kokkos::exp(-461.0/Temp) - 2.085e-11*state(71) - 1.743e-11*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 46) = -7.265e-13*state[4] - 5.022e-16*state[0]*Kokkos::exp(-461.0/Temp) - 2.085e-11*state[71] - 1.743e-11*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, RNO3): d(d[RNO3]/dt) / d[OLE2]
-          J_adj_block(46, 48) = 2.332065e-13*state(4);
+          J_adj_block(46, 48) = 2.332065e-13*state[4];
           // J^T(OLE2, RCO_O2): d(d[RCO_O2]/dt) / d[OLE2]
-          J_adj_block(46, 67) = 3.0132e-18*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 67) = 3.0132e-18*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, O3P): d(d[O3P]/dt) / d[OLE2]
-          J_adj_block(46, 71) = -2.085e-11*state(71);
+          J_adj_block(46, 71) = -2.085e-11*state[71];
           // J^T(OLE2, OH): d(d[OH]/dt) / d[OLE2]
-          J_adj_block(46, 73) = 1.898316e-16*state(0)*Kokkos::exp(-461.0/Temp) - 1.743e-11*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 73) = 1.898316e-16*state[0]*Kokkos::exp(-461.0/Temp) - 1.743e-11*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, HO2): d(d[HO2]/dt) / d[OLE2]
-          J_adj_block(46, 74) = 1.5066e-18*state(0)*Kokkos::exp(-461.0/Temp) + 2.7105e-13*state(71);
+          J_adj_block(46, 74) = 1.5066e-18*state[0]*Kokkos::exp(-461.0/Temp) + 2.7105e-13*state[71];
           // J^T(OLE2, C_O2): d(d[C_O2]/dt) / d[OLE2]
-          J_adj_block(46, 75) = 2.1795e-14*state(4) + 9.89334e-17*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 75) = 2.1795e-14*state[4] + 9.89334e-17*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(OLE2, RO2_R): d(d[RO2_R]/dt) / d[OLE2]
-          J_adj_block(46, 78) = 3.21113e-13*state(4) + 1.65726e-17*state(0)*Kokkos::exp(-461.0/Temp) + 2.502e-13*state(71) + 1.600074e-11*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 78) = 3.21113e-13*state[4] + 1.65726e-17*state[0]*Kokkos::exp(-461.0/Temp) + 2.502e-13*state[71] + 1.600074e-11*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, R2O2): d(d[R2O2]/dt) / d[OLE2]
-          J_adj_block(46, 79) = 5.165415e-13*state(4) + 6.88014e-17*state(0)*Kokkos::exp(-461.0/Temp) + 1.743e-14*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 79) = 5.165415e-13*state[4] + 6.88014e-17*state[0]*Kokkos::exp(-461.0/Temp) + 1.743e-14*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, RO2_N): d(d[RO2_N]/dt) / d[OLE2]
-          J_adj_block(46, 80) = 9.8804e-14*state(4) + 1.0044e-18*state(0)*Kokkos::exp(-461.0/Temp) + 2.085e-14*state(71) + 1.42926e-12*state(73)*Kokkos::exp(384.0/Temp);
+          J_adj_block(46, 80) = 9.8804e-14*state[4] + 1.0044e-18*state[0]*Kokkos::exp(-461.0/Temp) + 2.085e-14*state[71] + 1.42926e-12*state[73]*Kokkos::exp(384.0/Temp);
           // J^T(OLE2, CCO_O2): d(d[CCO_O2]/dt) / d[OLE2]
-          J_adj_block(46, 82) = 6.88014e-17*state(0)*Kokkos::exp(-461.0/Temp);
+          J_adj_block(46, 82) = 6.88014e-17*state[0]*Kokkos::exp(-461.0/Temp);
           // J^T(TERP, O3): d(d[O3]/dt) / d[TERP]
-          J_adj_block(47, 0) = -1.08e-15*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 0) = -1.08e-15*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, NO2): d(d[NO2]/dt) / d[TERP]
-          J_adj_block(47, 3) = 1.73484e-12*state(4)*Kokkos::exp(175.0/Temp);
+          J_adj_block(47, 3) = 1.73484e-12*state[4]*Kokkos::exp(175.0/Temp);
           // J^T(TERP, NO3): d(d[NO3]/dt) / d[TERP]
-          J_adj_block(47, 4) = -3.66e-12*state(4)*Kokkos::exp(175.0/Temp);
+          J_adj_block(47, 4) = -3.66e-12*state[4]*Kokkos::exp(175.0/Temp);
           // J^T(TERP, CO): d(d[CO]/dt) / d[TERP]
-          J_adj_block(47, 11) = 1.6956e-16*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 11) = 1.6956e-16*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, HCHO): d(d[HCHO]/dt) / d[TERP]
-          J_adj_block(47, 12) = 2.538e-16*state(0)*Kokkos::exp(-821.0/Temp) + 5.0508e-12*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 12) = 2.538e-16*state[0]*Kokkos::exp(-821.0/Temp) + 5.0508e-12*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, RCHO): d(d[RCHO]/dt) / d[TERP]
-          J_adj_block(47, 14) = 1.73484e-12*state(4)*Kokkos::exp(175.0/Temp) + 2.214e-16*state(0)*Kokkos::exp(-821.0/Temp) + 4.8069e-12*state(71) + 8.6742e-12*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 14) = 1.73484e-12*state[4]*Kokkos::exp(175.0/Temp) + 2.214e-16*state[0]*Kokkos::exp(-821.0/Temp) + 4.8069e-12*state[71] + 8.6742e-12*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, ACET): d(d[ACET]/dt) / d[TERP]
-          J_adj_block(47, 15) = 1.404e-16*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 15) = 1.404e-16*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, HCOOH): d(d[HCOOH]/dt) / d[TERP]
-          J_adj_block(47, 17) = 1.1124e-16*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 17) = 1.1124e-16*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, RCO_OH): d(d[RCO_OH]/dt) / d[TERP]
-          J_adj_block(47, 21) = 2.0412e-16*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 21) = 2.0412e-16*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, GLY): d(d[GLY]/dt) / d[TERP]
-          J_adj_block(47, 22) = 1.08e-18*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 22) = 1.08e-18*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, BACL): d(d[BACL]/dt) / d[TERP]
-          J_adj_block(47, 24) = 3.348e-17*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 24) = 3.348e-17*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, PROD2): d(d[PROD2]/dt) / d[TERP]
-          J_adj_block(47, 30) = 2.9808e-16*state(0)*Kokkos::exp(-821.0/Temp) + 2.78931e-11*state(71) + 5.0508e-12*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 30) = 2.9808e-16*state[0]*Kokkos::exp(-821.0/Temp) + 2.78931e-11*state[71] + 5.0508e-12*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, TERP): d(d[TERP]/dt) / d[TERP]
-          J_adj_block(47, 47) = -3.66e-12*state(4)*Kokkos::exp(175.0/Temp) - 1.08e-15*state(0)*Kokkos::exp(-821.0/Temp) - 3.27e-11*state(71) - 1.83e-11*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 47) = -3.66e-12*state[4]*Kokkos::exp(175.0/Temp) - 1.08e-15*state[0]*Kokkos::exp(-821.0/Temp) - 3.27e-11*state[71] - 1.83e-11*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, RNO3): d(d[RNO3]/dt) / d[TERP]
-          J_adj_block(47, 48) = 1.01016e-12*state(4)*Kokkos::exp(175.0/Temp);
+          J_adj_block(47, 48) = 1.01016e-12*state[4]*Kokkos::exp(175.0/Temp);
           // J^T(TERP, RCO_O2): d(d[RCO_O2]/dt) / d[TERP]
-          J_adj_block(47, 67) = 2.1708e-16*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 67) = 2.1708e-16*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, O3P): d(d[O3P]/dt) / d[TERP]
-          J_adj_block(47, 71) = -3.27e-11*state(71);
+          J_adj_block(47, 71) = -3.27e-11*state[71];
           // J^T(TERP, OH): d(d[OH]/dt) / d[TERP]
-          J_adj_block(47, 73) = 6.1236e-16*state(0)*Kokkos::exp(-821.0/Temp) - 1.83e-11*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 73) = 6.1236e-16*state[0]*Kokkos::exp(-821.0/Temp) - 1.83e-11*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, HO2): d(d[HO2]/dt) / d[TERP]
-          J_adj_block(47, 74) = 3.564e-17*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 74) = 3.564e-17*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(TERP, RO2_R): d(d[RO2_R]/dt) / d[TERP]
-          J_adj_block(47, 78) = 1.01016e-12*state(4)*Kokkos::exp(175.0/Temp) + 3.348e-17*state(0)*Kokkos::exp(-821.0/Temp) + 1.3725e-11*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 78) = 1.01016e-12*state[4]*Kokkos::exp(175.0/Temp) + 3.348e-17*state[0]*Kokkos::exp(-821.0/Temp) + 1.3725e-11*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, R2O2): d(d[R2O2]/dt) / d[TERP]
-          J_adj_block(47, 79) = 2.745e-12*state(4)*Kokkos::exp(175.0/Temp) + 7.8732e-16*state(0)*Kokkos::exp(-821.0/Temp) + 9.15e-12*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 79) = 2.745e-12*state[4]*Kokkos::exp(175.0/Temp) + 7.8732e-16*state[0]*Kokkos::exp(-821.0/Temp) + 9.15e-12*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, RO2_N): d(d[RO2_N]/dt) / d[TERP]
-          J_adj_block(47, 80) = 9.15e-13*state(4)*Kokkos::exp(175.0/Temp) + 1.944e-16*state(0)*Kokkos::exp(-821.0/Temp) + 4.575e-12*state(73)*Kokkos::exp(449.0/Temp);
+          J_adj_block(47, 80) = 9.15e-13*state[4]*Kokkos::exp(175.0/Temp) + 1.944e-16*state[0]*Kokkos::exp(-821.0/Temp) + 4.575e-12*state[73]*Kokkos::exp(449.0/Temp);
           // J^T(TERP, CCO_O2): d(d[CCO_O2]/dt) / d[TERP]
-          J_adj_block(47, 82) = 1.3284e-16*state(0)*Kokkos::exp(-821.0/Temp);
+          J_adj_block(47, 82) = 1.3284e-16*state[0]*Kokkos::exp(-821.0/Temp);
           // J^T(RNO3, NO2): d(d[NO2]/dt) / d[RNO3]
-          J_adj_block(48, 3) = 2.6364e-12*state(73) + 1.0*jvals[26];
+          J_adj_block(48, 3) = 2.6364e-12*state[73] + 1.0*jvals[26];
           // J^T(RNO3, HCHO): d(d[HCHO]/dt) / d[RNO3]
-          J_adj_block(48, 12) = 7.8e-14*state(73) + 0.134*jvals[26];
+          J_adj_block(48, 12) = 7.8e-14*state[73] + 0.134*jvals[26];
           // J^T(RNO3, CCHO): d(d[CCHO]/dt) / d[RNO3]
-          J_adj_block(48, 13) = 3.4242e-12*state(73) + 0.431*jvals[26];
+          J_adj_block(48, 13) = 3.4242e-12*state[73] + 0.431*jvals[26];
           // J^T(RNO3, RCHO): d(d[RCHO]/dt) / d[RNO3]
-          J_adj_block(48, 14) = 1.6614e-12*state(73) + 0.147*jvals[26];
+          J_adj_block(48, 14) = 1.6614e-12*state[73] + 0.147*jvals[26];
           // J^T(RNO3, ACET): d(d[ACET]/dt) / d[RNO3]
-          J_adj_block(48, 15) = 4.68e-14*state(73) + 0.02*jvals[26];
+          J_adj_block(48, 15) = 4.68e-14*state[73] + 0.02*jvals[26];
           // J^T(RNO3, MEK): d(d[MEK]/dt) / d[RNO3]
-          J_adj_block(48, 16) = 1.3806e-12*state(73) + 0.243*jvals[26];
+          J_adj_block(48, 16) = 1.3806e-12*state[73] + 0.243*jvals[26];
           // J^T(RNO3, PROD2): d(d[PROD2]/dt) / d[RNO3]
-          J_adj_block(48, 30) = 3.744e-13*state(73) + 0.435*jvals[26];
+          J_adj_block(48, 30) = 3.744e-13*state[73] + 0.435*jvals[26];
           // J^T(RNO3, RNO3): d(d[RNO3]/dt) / d[RNO3]
-          J_adj_block(48, 48) = -5.382e-12*state(73) - 1.0*jvals[26];
+          J_adj_block(48, 48) = -5.382e-12*state[73] - 1.0*jvals[26];
           // J^T(RNO3, OH): d(d[OH]/dt) / d[RNO3]
-          J_adj_block(48, 73) = -7.8e-12*state(73);
+          J_adj_block(48, 73) = -7.8e-12*state[73];
           // J^T(RNO3, HO2): d(d[HO2]/dt) / d[RNO3]
-          J_adj_block(48, 74) = 8.814e-13*state(73) + 0.341*jvals[26];
+          J_adj_block(48, 74) = 8.814e-13*state[73] + 0.341*jvals[26];
           // J^T(RNO3, RO2_R): d(d[RO2_R]/dt) / d[RNO3]
-          J_adj_block(48, 78) = 2.9328e-12*state(73) + 0.564*jvals[26];
+          J_adj_block(48, 78) = 2.9328e-12*state[73] + 0.564*jvals[26];
           // J^T(RNO3, R2O2): d(d[R2O2]/dt) / d[RNO3]
-          J_adj_block(48, 79) = 4.6488e-12*state(73) + 0.152*jvals[26];
+          J_adj_block(48, 79) = 4.6488e-12*state[73] + 0.152*jvals[26];
           // J^T(RNO3, RO2_N): d(d[RO2_N]/dt) / d[RNO3]
-          J_adj_block(48, 80) = 1.3494e-12*state(73) + 0.095*jvals[26];
+          J_adj_block(48, 80) = 1.3494e-12*state[73] + 0.095*jvals[26];
           // J^T(PHEN, NO3): d(d[NO3]/dt) / d[PHEN]
-          J_adj_block(50, 4) = -3.78e-12*state(4);
+          J_adj_block(50, 4) = -3.78e-12*state[4];
           // J^T(PHEN, HNO3): d(d[HNO3]/dt) / d[PHEN]
-          J_adj_block(50, 7) = 3.78e-12*state(4);
+          J_adj_block(50, 7) = 3.78e-12*state[4];
           // J^T(PHEN, GLY): d(d[GLY]/dt) / d[PHEN]
-          J_adj_block(50, 22) = 6.049e-12*state(73);
+          J_adj_block(50, 22) = 6.049e-12*state[73];
           // J^T(PHEN, PHEN): d(d[PHEN]/dt) / d[PHEN]
-          J_adj_block(50, 50) = -3.78e-12*state(4) - 2.63e-11*state(73);
+          J_adj_block(50, 50) = -3.78e-12*state[4] - 2.63e-11*state[73];
           // J^T(PHEN, OH): d(d[OH]/dt) / d[PHEN]
-          J_adj_block(50, 73) = -2.63e-11*state(73);
+          J_adj_block(50, 73) = -2.63e-11*state[73];
           // J^T(PHEN, RO2_R): d(d[RO2_R]/dt) / d[PHEN]
-          J_adj_block(50, 78) = 1.9988e-11*state(73);
+          J_adj_block(50, 78) = 1.9988e-11*state[73];
           // J^T(PHEN, BZ_O): d(d[BZ_O]/dt) / d[PHEN]
-          J_adj_block(50, 85) = 3.78e-12*state(4) + 6.312e-12*state(73);
+          J_adj_block(50, 85) = 3.78e-12*state[4] + 6.312e-12*state[73];
           // J^T(PAN, NO2): d(d[NO2]/dt) / d[PAN]
-          J_adj_block(51, 3) = 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0);
+          J_adj_block(51, 3) = 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0);
           // J^T(PAN, PAN): d(d[PAN]/dt) / d[PAN]
-          J_adj_block(51, 51) = -0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0);
+          J_adj_block(51, 51) = -0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0);
           // J^T(PAN, CCO_O2): d(d[CCO_O2]/dt) / d[PAN]
-          J_adj_block(51, 82) = 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0);
+          J_adj_block(51, 82) = 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0);
           // J^T(PAN2, NO2): d(d[NO2]/dt) / d[PAN2]
           J_adj_block(52, 3) = 2000000000000000.0*Kokkos::exp(-12800.0/Temp);
           // J^T(PAN2, PAN2): d(d[PAN2]/dt) / d[PAN2]
@@ -1334,323 +2532,323 @@ namespace mkpp::generated::saprcnov {
           // J^T(CO2, CO2): d(d[CO2]/dt) / d[CO2]
           J_adj_block(65, 65) = -7e-07;
           // J^T(RCO_O2, NO): d(d[NO]/dt) / d[RCO_O2]
-          J_adj_block(67, 2) = -1.25e-11*state(2)*Kokkos::exp(240.0/Temp);
+          J_adj_block(67, 2) = -1.25e-11*state[2]*Kokkos::exp(240.0/Temp);
           // J^T(RCO_O2, NO2): d(d[NO2]/dt) / d[RCO_O2]
-          J_adj_block(67, 3) = 1.25e-11*state(2)*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state(3)*Kokkos::pow(Temp, -0.9);
+          J_adj_block(67, 3) = 1.25e-11*state[2]*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state[3]*Kokkos::pow(Temp, -0.9);
           // J^T(RCO_O2, CCHO): d(d[CCHO]/dt) / d[RCO_O2]
-          J_adj_block(67, 13) = 1.25e-11*state(2)*Kokkos::exp(240.0/Temp);
+          J_adj_block(67, 13) = 1.25e-11*state[2]*Kokkos::exp(240.0/Temp);
           // J^T(RCO_O2, PAN2): d(d[PAN2]/dt) / d[RCO_O2]
-          J_adj_block(67, 52) = 2.03512165410849e-09*state(3)*Kokkos::pow(Temp, -0.9);
+          J_adj_block(67, 52) = 2.03512165410849e-09*state[3]*Kokkos::pow(Temp, -0.9);
           // J^T(RCO_O2, RCO_O2): d(d[RCO_O2]/dt) / d[RCO_O2]
-          J_adj_block(67, 67) = -1.25e-11*state(2)*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state(3)*Kokkos::pow(Temp, -0.9);
+          J_adj_block(67, 67) = -1.25e-11*state[2]*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state[3]*Kokkos::pow(Temp, -0.9);
           // J^T(RCO_O2, RO2_R): d(d[RO2_R]/dt) / d[RCO_O2]
-          J_adj_block(67, 78) = 1.25e-11*state(2)*Kokkos::exp(240.0/Temp);
+          J_adj_block(67, 78) = 1.25e-11*state[2]*Kokkos::exp(240.0/Temp);
           // J^T(O3P, O3): d(d[O3]/dt) / d[O3P]
-          J_adj_block(71, 0) = 4.9010355073085e-27*state(88)*state(90)*Kokkos::pow(Temp, -2.8) - 8e-12*state(0)*Kokkos::exp(-2060.0/Temp);
+          J_adj_block(71, 0) = 4.9010355073085e-27*state[88]*state[90]*Kokkos::pow(Temp, -2.8) - 8e-12*state[0]*Kokkos::exp(-2060.0/Temp);
           // J^T(O3P, NO): d(d[NO]/dt) / d[O3P]
-          J_adj_block(71, 2) = -9.19166118840122e-28*state(88)*state(2)*Kokkos::pow(Temp, -1.6) + 6.5e-12*state(3)*Kokkos::exp(120.0/Temp);
+          J_adj_block(71, 2) = -9.19166118840122e-28*state[88]*state[2]*Kokkos::pow(Temp, -1.6) + 6.5e-12*state[3]*Kokkos::exp(120.0/Temp);
           // J^T(O3P, NO2): d(d[NO2]/dt) / d[O3P]
-          J_adj_block(71, 3) = -9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) + 9.19166118840122e-28*state(88)*state(2)*Kokkos::pow(Temp, -1.6) - 6.5e-12*state(3)*Kokkos::exp(120.0/Temp);
+          J_adj_block(71, 3) = -9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) + 9.19166118840122e-28*state[88]*state[2]*Kokkos::pow(Temp, -1.6) - 6.5e-12*state[3]*Kokkos::exp(120.0/Temp);
           // J^T(O3P, NO3): d(d[NO3]/dt) / d[O3P]
-          J_adj_block(71, 4) = 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0);
+          J_adj_block(71, 4) = 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0);
           // J^T(O3P, CO): d(d[CO]/dt) / d[O3P]
-          J_adj_block(71, 11) = 5.1064e-12*state(34)*Kokkos::exp(-792.0/Temp) + 2.502e-13*state(46);
+          J_adj_block(71, 11) = 5.1064e-12*state[34]*Kokkos::exp(-792.0/Temp) + 2.502e-13*state[46];
           // J^T(O3P, HCHO): d(d[HCHO]/dt) / d[O3P]
-          J_adj_block(71, 12) = 1.9864e-12*state(34)*Kokkos::exp(-792.0/Temp) + 8.64e-12*state(35);
+          J_adj_block(71, 12) = 1.9864e-12*state[34]*Kokkos::exp(-792.0/Temp) + 8.64e-12*state[35];
           // J^T(O3P, CCHO): d(d[CCHO]/dt) / d[O3P]
-          J_adj_block(71, 13) = 2.6e-12*state(34)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(71, 13) = 2.6e-12*state[34]*Kokkos::exp(-792.0/Temp);
           // J^T(O3P, RCHO): d(d[RCHO]/dt) / d[O3P]
-          J_adj_block(71, 14) = 9.9e-11*state(39) + 6.34e-12*state(28) + 1.944e-12*state(29) + 4.833e-12*state(45)*Kokkos::exp(-234.0/Temp) + 1.43865e-12*state(46) + 4.8069e-12*state(47);
+          J_adj_block(71, 14) = 9.9e-11*state[39] + 6.34e-12*state[28] + 1.944e-12*state[29] + 4.833e-12*state[45]*Kokkos::exp(-234.0/Temp) + 1.43865e-12*state[46] + 4.8069e-12*state[47];
           // J^T(O3P, MEK): d(d[MEK]/dt) / d[O3P]
-          J_adj_block(71, 16) = 1.21e-10*state(39) + 2.376e-12*state(29) + 4.69338e-12*state(45)*Kokkos::exp(-234.0/Temp) + 1.374015e-11*state(46);
+          J_adj_block(71, 16) = 1.21e-10*state[39] + 2.376e-12*state[29] + 4.69338e-12*state[45]*Kokkos::exp(-234.0/Temp) + 1.374015e-11*state[46];
           // J^T(O3P, GLY): d(d[GLY]/dt) / d[O3P]
-          J_adj_block(71, 22) = 9.36e-14*state(34)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(71, 22) = 9.36e-14*state[34]*Kokkos::exp(-792.0/Temp);
           // J^T(O3P, METHACRO): d(d[METHACRO]/dt) / d[O3P]
-          J_adj_block(71, 28) = -6.34e-12*state(28) + 2.502e-13*state(46);
+          J_adj_block(71, 28) = -6.34e-12*state[28] + 2.502e-13*state[46];
           // J^T(O3P, MVK): d(d[MVK]/dt) / d[O3P]
-          J_adj_block(71, 29) = -4.32e-12*state(29);
+          J_adj_block(71, 29) = -4.32e-12*state[29];
           // J^T(O3P, PROD2): d(d[PROD2]/dt) / d[O3P]
-          J_adj_block(71, 30) = 2.7e-11*state(35) + 1.21362e-12*state(45)*Kokkos::exp(-234.0/Temp) + 5.40015e-12*state(46) + 2.78931e-11*state(47);
+          J_adj_block(71, 30) = 2.7e-11*state[35] + 1.21362e-12*state[45]*Kokkos::exp(-234.0/Temp) + 5.40015e-12*state[46] + 2.78931e-11*state[47];
           // J^T(O3P, ETHENE): d(d[ETHENE]/dt) / d[O3P]
-          J_adj_block(71, 34) = -1.04e-11*state(34)*Kokkos::exp(-792.0/Temp);
+          J_adj_block(71, 34) = -1.04e-11*state[34]*Kokkos::exp(-792.0/Temp);
           // J^T(O3P, ISOPRENE): d(d[ISOPRENE]/dt) / d[O3P]
-          J_adj_block(71, 35) = -3.6e-11*state(35);
+          J_adj_block(71, 35) = -3.6e-11*state[35];
           // J^T(O3P, C3H6): d(d[C3H6]/dt) / d[O3P]
-          J_adj_block(71, 39) = -2.2e-10*state(39);
+          J_adj_block(71, 39) = -2.2e-10*state[39];
           // J^T(O3P, OLE1): d(d[OLE1]/dt) / d[O3P]
-          J_adj_block(71, 45) = -1.074e-11*state(45)*Kokkos::exp(-234.0/Temp);
+          J_adj_block(71, 45) = -1.074e-11*state[45]*Kokkos::exp(-234.0/Temp);
           // J^T(O3P, OLE2): d(d[OLE2]/dt) / d[O3P]
-          J_adj_block(71, 46) = -2.085e-11*state(46);
+          J_adj_block(71, 46) = -2.085e-11*state[46];
           // J^T(O3P, TERP): d(d[TERP]/dt) / d[O3P]
-          J_adj_block(71, 47) = -3.27e-11*state(47);
+          J_adj_block(71, 47) = -3.27e-11*state[47];
           // J^T(O3P, XC): d(d[XC]/dt) / d[O3P]
-          J_adj_block(71, 70) = 1.21e-10*state(39);
+          J_adj_block(71, 70) = 1.21e-10*state[39];
           // J^T(O3P, O3P): d(d[O3P]/dt) / d[O3P]
-          J_adj_block(71, 71) = -9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 9.19166118840122e-28*state(88)*state(2)*Kokkos::pow(Temp, -1.6) - 4.9010355073085e-27*state(88)*state(90)*Kokkos::pow(Temp, -2.8) - 2.2e-10*state(39) - 1.04e-11*state(34)*Kokkos::exp(-792.0/Temp) - 3.6e-11*state(35) - 6.34e-12*state(28) - 4.32e-12*state(29) - 6.5e-12*state(3)*Kokkos::exp(120.0/Temp) - 8e-12*state(0)*Kokkos::exp(-2060.0/Temp) - 1.074e-11*state(45)*Kokkos::exp(-234.0/Temp) - 2.085e-11*state(46) - 3.27e-11*state(47);
+          J_adj_block(71, 71) = -9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 9.19166118840122e-28*state[88]*state[2]*Kokkos::pow(Temp, -1.6) - 4.9010355073085e-27*state[88]*state[90]*Kokkos::pow(Temp, -2.8) - 2.2e-10*state[39] - 1.04e-11*state[34]*Kokkos::exp(-792.0/Temp) - 3.6e-11*state[35] - 6.34e-12*state[28] - 4.32e-12*state[29] - 6.5e-12*state[3]*Kokkos::exp(120.0/Temp) - 8e-12*state[0]*Kokkos::exp(-2060.0/Temp) - 1.074e-11*state[45]*Kokkos::exp(-234.0/Temp) - 2.085e-11*state[46] - 3.27e-11*state[47];
           // J^T(O3P, HO2): d(d[HO2]/dt) / d[O3P]
-          J_adj_block(71, 74) = 5.2e-12*state(34)*Kokkos::exp(-792.0/Temp) + 2.7105e-13*state(46);
+          J_adj_block(71, 74) = 5.2e-12*state[34]*Kokkos::exp(-792.0/Temp) + 2.7105e-13*state[46];
           // J^T(O3P, C_O2): d(d[C_O2]/dt) / d[O3P]
-          J_adj_block(71, 75) = 3.12e-12*state(34)*Kokkos::exp(-792.0/Temp) + 9e-12*state(35);
+          J_adj_block(71, 75) = 3.12e-12*state[34]*Kokkos::exp(-792.0/Temp) + 9e-12*state[35];
           // J^T(O3P, RO2_R): d(d[RO2_R]/dt) / d[O3P]
-          J_adj_block(71, 78) = 2.08e-12*state(34)*Kokkos::exp(-792.0/Temp) + 2.502e-13*state(46);
+          J_adj_block(71, 78) = 2.08e-12*state[34]*Kokkos::exp(-792.0/Temp) + 2.502e-13*state[46];
           // J^T(O3P, R2O2): d(d[R2O2]/dt) / d[O3P]
-          J_adj_block(71, 79) = 8.64e-12*state(35);
+          J_adj_block(71, 79) = 8.64e-12*state[35];
           // J^T(O3P, RO2_N): d(d[RO2_N]/dt) / d[O3P]
-          J_adj_block(71, 80) = 3.6e-13*state(35) + 2.085e-14*state(46);
+          J_adj_block(71, 80) = 3.6e-13*state[35] + 2.085e-14*state[46];
           // J^T(O3P, MA_RCO3): d(d[MA_RCO3]/dt) / d[O3P]
-          J_adj_block(71, 86) = 8.64e-12*state(35);
+          J_adj_block(71, 86) = 8.64e-12*state[35];
           // J^T(O3P, O2): d(d[O2]/dt) / d[O3P]
-          J_adj_block(71, 90) = -4.9010355073085e-27*state(88)*state(90)*Kokkos::pow(Temp, -2.8) + 1.6e-11*state(0)*Kokkos::exp(-2060.0/Temp);
+          J_adj_block(71, 90) = -4.9010355073085e-27*state[88]*state[90]*Kokkos::pow(Temp, -2.8) + 1.6e-11*state[0]*Kokkos::exp(-2060.0/Temp);
           // J^T(O1D, O3P): d(d[O3P]/dt) / d[O1D]
-          J_adj_block(72, 71) = 2.09e-11*state(88)*Kokkos::exp(95.0/Temp);
+          J_adj_block(72, 71) = 2.09e-11*state[88]*Kokkos::exp(95.0/Temp);
           // J^T(O1D, O1D): d(d[O1D]/dt) / d[O1D]
-          J_adj_block(72, 72) = -2.09e-11*state(88)*Kokkos::exp(95.0/Temp) - 2.2e-10*state(91);
+          J_adj_block(72, 72) = -2.09e-11*state[88]*Kokkos::exp(95.0/Temp) - 2.2e-10*state[91];
           // J^T(O1D, OH): d(d[OH]/dt) / d[O1D]
-          J_adj_block(72, 73) = 4.4e-10*state(91);
+          J_adj_block(72, 73) = 4.4e-10*state[91];
           // J^T(O1D, H2O): d(d[H2O]/dt) / d[O1D]
-          J_adj_block(72, 91) = -2.2e-10*state(91);
+          J_adj_block(72, 91) = -2.2e-10*state[91];
           // J^T(OH, O3): d(d[O3]/dt) / d[OH]
-          J_adj_block(73, 0) = -1.9e-12*state(0)*Kokkos::exp(-1000.0/Temp);
+          J_adj_block(73, 0) = -1.9e-12*state[0]*Kokkos::exp(-1000.0/Temp);
           // J^T(OH, H2O2): d(d[H2O2]/dt) / d[OH]
-          J_adj_block(73, 1) = -2.9e-12*state(1)*Kokkos::exp(-160.0/Temp);
+          J_adj_block(73, 1) = -2.9e-12*state[1]*Kokkos::exp(-160.0/Temp);
           // J^T(OH, NO): d(d[NO]/dt) / d[OH]
-          J_adj_block(73, 2) = -7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0);
+          J_adj_block(73, 2) = -7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0);
           // J^T(OH, NO2): d(d[NO2]/dt) / d[OH]
-          J_adj_block(73, 3) = -2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) + 1.5e-12*state(8)*Kokkos::exp(360.0/Temp) + 2.7e-12*state(6)*Kokkos::exp(260.0/Temp) + 2e-11*state(4) + 2.6364e-12*state(48);
+          J_adj_block(73, 3) = -2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) + 1.5e-12*state[8]*Kokkos::exp(360.0/Temp) + 2.7e-12*state[6]*Kokkos::exp(260.0/Temp) + 2e-11*state[4] + 2.6364e-12*state[48];
           // J^T(OH, NO3): d(d[NO3]/dt) / d[OH]
-          J_adj_block(73, 4) = 1.0*state(7)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 2e-11*state(4);
+          J_adj_block(73, 4) = 1.0*state[7]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 2e-11*state[4];
           // J^T(OH, HONO): d(d[HONO]/dt) / d[OH]
-          J_adj_block(73, 6) = 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 2.7e-12*state(6)*Kokkos::exp(260.0/Temp);
+          J_adj_block(73, 6) = 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 2.7e-12*state[6]*Kokkos::exp(260.0/Temp);
           // J^T(OH, HNO3): d(d[HNO3]/dt) / d[OH]
-          J_adj_block(73, 7) = 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 1.0*state(7)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp));
+          J_adj_block(73, 7) = 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 1.0*state[7]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp));
           // J^T(OH, HNO4): d(d[HNO4]/dt) / d[OH]
-          J_adj_block(73, 8) = -1.5e-12*state(8)*Kokkos::exp(360.0/Temp);
+          J_adj_block(73, 8) = -1.5e-12*state[8]*Kokkos::exp(360.0/Temp);
           // J^T(OH, SO2): d(d[SO2]/dt) / d[OH]
-          J_adj_block(73, 9) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0);
+          J_adj_block(73, 9) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0);
           // J^T(OH, H2SO4): d(d[H2SO4]/dt) / d[OH]
-          J_adj_block(73, 10) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0);
+          J_adj_block(73, 10) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0);
           // J^T(OH, CO): d(d[CO]/dt) / d[OH]
-          J_adj_block(73, 11) = 1.1892e-14*state(41)*Kokkos::exp(-91.0/Temp) + 3.87891e-12*state(38)*Kokkos::exp(-671.0/Temp) - 1.0*state(11)*(3.19e-33*state(88) + 1.3e-13) + 5e-11*state(31) + 1.386e-11*state(22) + 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) + 2.07984e-11*state(27) + 7.7376e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.5e-11*state(23) + 6.8e-13*state(14);
+          J_adj_block(73, 11) = 1.1892e-14*state[41]*Kokkos::exp(-91.0/Temp) + 3.87891e-12*state[38]*Kokkos::exp(-671.0/Temp) - 1.0*state[11]*(3.19e-33*state[88] + 1.3e-13) + 5e-11*state[31] + 1.386e-11*state[22] + 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) + 2.07984e-11*state[27] + 7.7376e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.5e-11*state[23] + 6.8e-13*state[14];
           // J^T(OH, HCHO): d(d[HCHO]/dt) / d[OH]
-          J_adj_block(73, 12) = 1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 2.6494e-13*state(40)*Kokkos::exp(-434.0/Temp) + 1.42704e-13*state(41)*Kokkos::exp(-91.0/Temp) + 2.8912e-13*state(42)*Kokkos::exp(-52.0/Temp) + 9.4752e-13*state(38)*Kokkos::exp(-671.0/Temp) + 2.1648e-10*state(39) + 1.015e-12*state(76)*Kokkos::exp(190.0/Temp) + 3.1556e-12*state(34)*Kokkos::exp(438.0/Temp) - 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) + 1.56e-11*state(35)*Kokkos::exp(408.0/Temp) + 3.4045e-12*state(27) + 1.66111111111111e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 1.5624e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.242e-12*state(29)*Kokkos::exp(453.0/Temp) + 5.19354e-12*state(45)*Kokkos::exp(451.0/Temp) + 4.25292e-12*state(46)*Kokkos::exp(384.0/Temp) + 3.195e-12*state(30) + 7.8e-14*state(48) + 5.0508e-12*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 12) = 1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 2.6494e-13*state[40]*Kokkos::exp(-434.0/Temp) + 1.42704e-13*state[41]*Kokkos::exp(-91.0/Temp) + 2.8912e-13*state[42]*Kokkos::exp(-52.0/Temp) + 9.4752e-13*state[38]*Kokkos::exp(-671.0/Temp) + 2.1648e-10*state[39] + 1.015e-12*state[76]*Kokkos::exp(190.0/Temp) + 3.1556e-12*state[34]*Kokkos::exp(438.0/Temp) - 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) + 1.56e-11*state[35]*Kokkos::exp(408.0/Temp) + 3.4045e-12*state[27] + 1.66111111111111e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 1.5624e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.242e-12*state[29]*Kokkos::exp(453.0/Temp) + 5.19354e-12*state[45]*Kokkos::exp(451.0/Temp) + 4.25292e-12*state[46]*Kokkos::exp(384.0/Temp) + 3.195e-12*state[30] + 7.8e-14*state[48] + 5.0508e-12*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, CCHO): d(d[CCHO]/dt) / d[OH]
-          J_adj_block(73, 13) = 4.53455e-12*state(40)*Kokkos::exp(-434.0/Temp) + 2.70543e-12*state(41)*Kokkos::exp(-91.0/Temp) + 1.10088e-12*state(42)*Kokkos::exp(-52.0/Temp) + 1.37e-12*state(36)*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state(39) - 5.6e-12*state(13)*Kokkos::exp(310.0/Temp) + 3.822e-13*state(34)*Kokkos::exp(438.0/Temp) + 7.9851e-12*state(27) + 6.96222222222222e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.08593e-12*state(45)*Kokkos::exp(451.0/Temp) + 1.275876e-11*state(46)*Kokkos::exp(384.0/Temp) + 1.26e-12*state(30) + 6.8e-13*state(14) + 3.4242e-12*state(48);
+          J_adj_block(73, 13) = 4.53455e-12*state[40]*Kokkos::exp(-434.0/Temp) + 2.70543e-12*state[41]*Kokkos::exp(-91.0/Temp) + 1.10088e-12*state[42]*Kokkos::exp(-52.0/Temp) + 1.37e-12*state[36]*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state[39] - 5.6e-12*state[13]*Kokkos::exp(310.0/Temp) + 3.822e-13*state[34]*Kokkos::exp(438.0/Temp) + 7.9851e-12*state[27] + 6.96222222222222e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.08593e-12*state[45]*Kokkos::exp(451.0/Temp) + 1.275876e-11*state[46]*Kokkos::exp(384.0/Temp) + 1.26e-12*state[30] + 6.8e-13*state[14] + 3.4242e-12*state[48];
           // J^T(OH, RCHO): d(d[RCHO]/dt) / d[OH]
-          J_adj_block(73, 14) = 1.24318e-12*state(40)*Kokkos::exp(-434.0/Temp) + 1.450824e-12*state(41)*Kokkos::exp(-91.0/Temp) + 2.26848e-12*state(42)*Kokkos::exp(-52.0/Temp) + 5e-11*state(31) + 5e-11*state(32) + 5e-11*state(33) + 8.047e-13*state(27) + 5.34444444444444e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state(29)*Kokkos::exp(453.0/Temp) + 3.526215e-12*state(45)*Kokkos::exp(451.0/Temp) + 8.90673e-12*state(46)*Kokkos::exp(384.0/Temp) + 8.37e-12*state(30) - 2e-11*state(14) + 1.6614e-12*state(48) + 1.1e-11*state(77) + 8.6742e-12*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 14) = 1.24318e-12*state[40]*Kokkos::exp(-434.0/Temp) + 1.450824e-12*state[41]*Kokkos::exp(-91.0/Temp) + 2.26848e-12*state[42]*Kokkos::exp(-52.0/Temp) + 5e-11*state[31] + 5e-11*state[32] + 5e-11*state[33] + 8.047e-13*state[27] + 5.34444444444444e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state[29]*Kokkos::exp(453.0/Temp) + 3.526215e-12*state[45]*Kokkos::exp(451.0/Temp) + 8.90673e-12*state[46]*Kokkos::exp(384.0/Temp) + 8.37e-12*state[30] - 2e-11*state[14] + 1.6614e-12*state[48] + 1.1e-11*state[77] + 8.6742e-12*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, ACET): d(d[ACET]/dt) / d[OH]
-          J_adj_block(73, 15) = -1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 2.4456e-13*state(40)*Kokkos::exp(-434.0/Temp) + 2.687592e-12*state(41)*Kokkos::exp(-91.0/Temp) + 8.0064e-13*state(42)*Kokkos::exp(-52.0/Temp) + 3.5475e-14*state(45)*Kokkos::exp(451.0/Temp) + 2.21361e-12*state(46)*Kokkos::exp(384.0/Temp) + 4.68e-14*state(48);
+          J_adj_block(73, 15) = -1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 2.4456e-13*state[40]*Kokkos::exp(-434.0/Temp) + 2.687592e-12*state[41]*Kokkos::exp(-91.0/Temp) + 8.0064e-13*state[42]*Kokkos::exp(-52.0/Temp) + 3.5475e-14*state[45]*Kokkos::exp(451.0/Temp) + 2.21361e-12*state[46]*Kokkos::exp(384.0/Temp) + 4.68e-14*state[48];
           // J^T(OH, MEK): d(d[MEK]/dt) / d[OH]
-          J_adj_block(73, 16) = 3.38308e-12*state(40)*Kokkos::exp(-434.0/Temp) + 6.5406e-13*state(41)*Kokkos::exp(-91.0/Temp) + 9.8968e-13*state(42)*Kokkos::exp(-52.0/Temp) + 9.285e-12*state(27) - 1.44444444444444e-17*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.7376e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.25496e-12*state(46)*Kokkos::exp(384.0/Temp) + 1.725e-12*state(30) + 1.3806e-12*state(48);
+          J_adj_block(73, 16) = 3.38308e-12*state[40]*Kokkos::exp(-434.0/Temp) + 6.5406e-13*state[41]*Kokkos::exp(-91.0/Temp) + 9.8968e-13*state[42]*Kokkos::exp(-52.0/Temp) + 9.285e-12*state[27] - 1.44444444444444e-17*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.7376e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.25496e-12*state[46]*Kokkos::exp(384.0/Temp) + 1.725e-12*state[30] + 1.3806e-12*state[48];
           // J^T(OH, HCOOH): d(d[HCOOH]/dt) / d[OH]
-          J_adj_block(73, 17) = 2.93139e-12*state(38)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(73, 17) = 2.93139e-12*state[38]*Kokkos::exp(-671.0/Temp);
           // J^T(OH, MEOH): d(d[MEOH]/dt) / d[OH]
-          J_adj_block(73, 18) = -3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
+          J_adj_block(73, 18) = -3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp);
           // J^T(OH, GLY): d(d[GLY]/dt) / d[OH]
-          J_adj_block(73, 22) = 2.1358e-13*state(43)*Kokkos::exp(355.0/Temp) + 2.5608e-12*state(44) + 5.99109e-12*state(38)*Kokkos::exp(-671.0/Temp) - 1.1e-11*state(22) + 9.285e-12*state(27) + 6.049e-12*state(50);
+          J_adj_block(73, 22) = 2.1358e-13*state[43]*Kokkos::exp(355.0/Temp) + 2.5608e-12*state[44] + 5.99109e-12*state[38]*Kokkos::exp(-671.0/Temp) - 1.1e-11*state[22] + 9.285e-12*state[27] + 6.049e-12*state[50];
           // J^T(OH, MGLY): d(d[MGLY]/dt) / d[OH]
-          J_adj_block(73, 23) = 2.1539e-13*state(43)*Kokkos::exp(355.0/Temp) + 7.5768e-12*state(44) + 9.66e-12*state(25) + 1.07706e-11*state(27) + 1.5624e-12*state(28)*Kokkos::exp(176.0/Temp) - 1.5e-11*state(23) + 1.242e-12*state(29)*Kokkos::exp(453.0/Temp);
+          J_adj_block(73, 23) = 2.1539e-13*state[43]*Kokkos::exp(355.0/Temp) + 7.5768e-12*state[44] + 9.66e-12*state[25] + 1.07706e-11*state[27] + 1.5624e-12*state[28]*Kokkos::exp(176.0/Temp) - 1.5e-11*state[23] + 1.242e-12*state[29]*Kokkos::exp(453.0/Temp);
           // J^T(OH, BACL): d(d[BACL]/dt) / d[OH]
-          J_adj_block(73, 24) = 2.2968e-12*state(44);
+          J_adj_block(73, 24) = 2.2968e-12*state[44];
           // J^T(OH, CRES): d(d[CRES]/dt) / d[OH]
-          J_adj_block(73, 25) = 3.7467e-13*state(43)*Kokkos::exp(355.0/Temp) + 4.9368e-12*state(44) - 4.2e-11*state(25);
+          J_adj_block(73, 25) = 3.7467e-13*state[43]*Kokkos::exp(355.0/Temp) + 4.9368e-12*state[44] - 4.2e-11*state[25];
           // J^T(OH, BALD): d(d[BALD]/dt) / d[OH]
-          J_adj_block(73, 26) = 1.0679e-13*state(43)*Kokkos::exp(355.0/Temp) + 1.32e-12*state(44) - 1.29e-11*state(26) + 1.06323e-12*state(46)*Kokkos::exp(384.0/Temp);
+          J_adj_block(73, 26) = 1.0679e-13*state[43]*Kokkos::exp(355.0/Temp) + 1.32e-12*state[44] - 1.29e-11*state[26] + 1.06323e-12*state[46]*Kokkos::exp(384.0/Temp);
           // J^T(OH, ISOPROD): d(d[ISOPROD]/dt) / d[OH]
-          J_adj_block(73, 27) = 8.925e-12*state(35)*Kokkos::exp(408.0/Temp) - 6.19e-11*state(27) + 4.3575e-13*state(46)*Kokkos::exp(384.0/Temp);
+          J_adj_block(73, 27) = 8.925e-12*state[35]*Kokkos::exp(408.0/Temp) - 6.19e-11*state[27] + 4.3575e-13*state[46]*Kokkos::exp(384.0/Temp);
           // J^T(OH, METHACRO): d(d[METHACRO]/dt) / d[OH]
-          J_adj_block(73, 28) = 5.75e-12*state(35)*Kokkos::exp(408.0/Temp) - 1.86e-11*state(28)*Kokkos::exp(176.0/Temp) + 4.3575e-13*state(46)*Kokkos::exp(384.0/Temp);
+          J_adj_block(73, 28) = 5.75e-12*state[35]*Kokkos::exp(408.0/Temp) - 1.86e-11*state[28]*Kokkos::exp(176.0/Temp) + 4.3575e-13*state[46]*Kokkos::exp(384.0/Temp);
           // J^T(OH, MVK): d(d[MVK]/dt) / d[OH]
-          J_adj_block(73, 29) = 8e-12*state(35)*Kokkos::exp(408.0/Temp) - 4.14e-12*state(29)*Kokkos::exp(453.0/Temp);
+          J_adj_block(73, 29) = 8e-12*state[35]*Kokkos::exp(408.0/Temp) - 4.14e-12*state[29]*Kokkos::exp(453.0/Temp);
           // J^T(OH, PROD2): d(d[PROD2]/dt) / d[OH]
-          J_adj_block(73, 30) = 7.4325e-13*state(41)*Kokkos::exp(-91.0/Temp) + 4.63704e-12*state(42)*Kokkos::exp(-52.0/Temp) + 9.955e-14*state(43)*Kokkos::exp(355.0/Temp) + 2.05508e-11*state(27) + 8.44305e-13*state(45)*Kokkos::exp(451.0/Temp) - 1.0065e-11*state(30) + 3.744e-13*state(48) + 5.0508e-12*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 30) = 7.4325e-13*state[41]*Kokkos::exp(-91.0/Temp) + 4.63704e-12*state[42]*Kokkos::exp(-52.0/Temp) + 9.955e-14*state[43]*Kokkos::exp(355.0/Temp) + 2.05508e-11*state[27] + 8.44305e-13*state[45]*Kokkos::exp(451.0/Temp) - 1.0065e-11*state[30] + 3.744e-13*state[48] + 5.0508e-12*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, DCB1): d(d[DCB1]/dt) / d[OH]
-          J_adj_block(73, 31) = 8.8871e-13*state(43)*Kokkos::exp(355.0/Temp) + 1.48104e-11*state(44) - 5e-11*state(31);
+          J_adj_block(73, 31) = 8.8871e-13*state[43]*Kokkos::exp(355.0/Temp) + 1.48104e-11*state[44] - 5e-11*state[31];
           // J^T(OH, DCB2): d(d[DCB2]/dt) / d[OH]
-          J_adj_block(73, 32) = 1.9548e-13*state(43)*Kokkos::exp(355.0/Temp) + 2.6136e-12*state(44) - 5e-11*state(32);
+          J_adj_block(73, 32) = 1.9548e-13*state[43]*Kokkos::exp(355.0/Temp) + 2.6136e-12*state[44] - 5e-11*state[32];
           // J^T(OH, DCB3): d(d[DCB3]/dt) / d[OH]
-          J_adj_block(73, 33) = 9.231e-14*state(43)*Kokkos::exp(355.0/Temp) + 2.4552e-12*state(44) - 5e-11*state(33);
+          J_adj_block(73, 33) = 9.231e-14*state[43]*Kokkos::exp(355.0/Temp) + 2.4552e-12*state[44] - 5e-11*state[33];
           // J^T(OH, ETHENE): d(d[ETHENE]/dt) / d[OH]
-          J_adj_block(73, 34) = -1.96e-12*state(34)*Kokkos::exp(438.0/Temp);
+          J_adj_block(73, 34) = -1.96e-12*state[34]*Kokkos::exp(438.0/Temp);
           // J^T(OH, ISOPRENE): d(d[ISOPRENE]/dt) / d[OH]
-          J_adj_block(73, 35) = -2.5e-11*state(35)*Kokkos::exp(408.0/Temp);
+          J_adj_block(73, 35) = -2.5e-11*state[35]*Kokkos::exp(408.0/Temp);
           // J^T(OH, C2H6): d(d[C2H6]/dt) / d[OH]
-          J_adj_block(73, 36) = -1.37e-12*state(36)*Kokkos::exp(-498.0/Temp);
+          J_adj_block(73, 36) = -1.37e-12*state[36]*Kokkos::exp(-498.0/Temp);
           // J^T(OH, C2H2): d(d[C2H2]/dt) / d[OH]
-          J_adj_block(73, 38) = -9.87e-12*state(38)*Kokkos::exp(-671.0/Temp);
+          J_adj_block(73, 38) = -9.87e-12*state[38]*Kokkos::exp(-671.0/Temp);
           // J^T(OH, C3H6): d(d[C3H6]/dt) / d[OH]
-          J_adj_block(73, 39) = -2.2e-10*state(39);
+          J_adj_block(73, 39) = -2.2e-10*state[39];
           // J^T(OH, ALK3): d(d[ALK3]/dt) / d[OH]
-          J_adj_block(73, 40) = -1.019e-11*state(40)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(73, 40) = -1.019e-11*state[40]*Kokkos::exp(-434.0/Temp);
           // J^T(OH, ALK4): d(d[ALK4]/dt) / d[OH]
-          J_adj_block(73, 41) = -5.946e-12*state(41)*Kokkos::exp(-91.0/Temp);
+          J_adj_block(73, 41) = -5.946e-12*state[41]*Kokkos::exp(-91.0/Temp);
           // J^T(OH, ALK5): d(d[ALK5]/dt) / d[OH]
-          J_adj_block(73, 42) = -1.112e-11*state(42)*Kokkos::exp(-52.0/Temp);
+          J_adj_block(73, 42) = -1.112e-11*state[42]*Kokkos::exp(-52.0/Temp);
           // J^T(OH, ARO1): d(d[ARO1]/dt) / d[OH]
-          J_adj_block(73, 43) = -1.81e-12*state(43)*Kokkos::exp(355.0/Temp);
+          J_adj_block(73, 43) = -1.81e-12*state[43]*Kokkos::exp(355.0/Temp);
           // J^T(OH, ARO2): d(d[ARO2]/dt) / d[OH]
-          J_adj_block(73, 44) = -2.64e-11*state(44);
+          J_adj_block(73, 44) = -2.64e-11*state[44];
           // J^T(OH, OLE1): d(d[OLE1]/dt) / d[OH]
-          J_adj_block(73, 45) = -7.095e-12*state(45)*Kokkos::exp(451.0/Temp);
+          J_adj_block(73, 45) = -7.095e-12*state[45]*Kokkos::exp(451.0/Temp);
           // J^T(OH, OLE2): d(d[OLE2]/dt) / d[OH]
-          J_adj_block(73, 46) = -1.743e-11*state(46)*Kokkos::exp(384.0/Temp);
+          J_adj_block(73, 46) = -1.743e-11*state[46]*Kokkos::exp(384.0/Temp);
           // J^T(OH, TERP): d(d[TERP]/dt) / d[OH]
-          J_adj_block(73, 47) = -1.83e-11*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 47) = -1.83e-11*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, RNO3): d(d[RNO3]/dt) / d[OH]
-          J_adj_block(73, 48) = -5.382e-12*state(48);
+          J_adj_block(73, 48) = -5.382e-12*state[48];
           // J^T(OH, PHEN): d(d[PHEN]/dt) / d[OH]
-          J_adj_block(73, 50) = 3.077e-14*state(43)*Kokkos::exp(355.0/Temp) - 2.63e-11*state(50);
+          J_adj_block(73, 50) = 3.077e-14*state[43]*Kokkos::exp(355.0/Temp) - 2.63e-11*state[50];
           // J^T(OH, RCO_O2): d(d[RCO_O2]/dt) / d[OH]
-          J_adj_block(73, 67) = 4.07e-12*state(22) + 1.38666666666667e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.35e-13*state(30) + 1.93e-11*state(14);
+          J_adj_block(73, 67) = 4.07e-12*state[22] + 1.38666666666667e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.35e-13*state[30] + 1.93e-11*state[14];
           // J^T(OH, XC): d(d[XC]/dt) / d[OH]
-          J_adj_block(73, 70) = 1.056e-11*state(39);
+          J_adj_block(73, 70) = 1.056e-11*state[39];
           // J^T(OH, OH): d(d[OH]/dt) / d[OH]
-          J_adj_block(73, 73) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) - 1.019e-11*state(40)*Kokkos::exp(-434.0/Temp) - 5.946e-12*state(41)*Kokkos::exp(-91.0/Temp) - 1.112e-11*state(42)*Kokkos::exp(-52.0/Temp) - 1.81e-12*state(43)*Kokkos::exp(355.0/Temp) - 2.64e-11*state(44) - 1.29e-11*state(26) - 3.91839e-12*state(38)*Kokkos::exp(-671.0/Temp) - 1.37e-12*state(36)*Kokkos::exp(-498.0/Temp) - 2.2e-10*state(39) - 5.6e-12*state(13)*Kokkos::exp(310.0/Temp) - 2.15e-12*state(93)*Kokkos::exp(-1735.0/Temp) - 1.0*state(11)*(3.19e-33*state(88) + 1.3e-13) - 1.885e-12*state(76)*Kokkos::exp(190.0/Temp) - 4.2e-11*state(25) - 5e-11*state(31) - 5e-11*state(32) - 5e-11*state(33) - 1.96e-12*state(34)*Kokkos::exp(438.0/Temp) - 1.1e-11*state(22) - 7.7e-12*state(92)*Kokkos::exp(-2100.0/Temp) - 2.9e-12*state(1)*Kokkos::exp(-160.0/Temp) - 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) - 1.0*state(7)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.5e-12*state(8)*Kokkos::exp(360.0/Temp) - 4.8e-11*state(74)*Kokkos::exp(250.0/Temp) - 2.7e-12*state(6)*Kokkos::exp(260.0/Temp) - 2.5e-11*state(35)*Kokkos::exp(408.0/Temp) - 6.19e-11*state(27) - 1.44444444444444e-17*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp) - 1.86e-11*state(28)*Kokkos::exp(176.0/Temp) - 1.5e-11*state(23) - 4.14e-12*state(29)*Kokkos::exp(453.0/Temp) - 2e-11*state(4) - 1.9e-12*state(0)*Kokkos::exp(-1000.0/Temp) - 7.095e-12*state(45)*Kokkos::exp(451.0/Temp) - 1.743e-11*state(46)*Kokkos::exp(384.0/Temp) - 2.63e-11*state(50) - 1.5e-11*state(30) - 2e-11*state(14) - 7.8e-12*state(48) - 3.74e-12*state(77) - 1.83e-11*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 73) = -4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) - 1.019e-11*state[40]*Kokkos::exp(-434.0/Temp) - 5.946e-12*state[41]*Kokkos::exp(-91.0/Temp) - 1.112e-11*state[42]*Kokkos::exp(-52.0/Temp) - 1.81e-12*state[43]*Kokkos::exp(355.0/Temp) - 2.64e-11*state[44] - 1.29e-11*state[26] - 3.91839e-12*state[38]*Kokkos::exp(-671.0/Temp) - 1.37e-12*state[36]*Kokkos::exp(-498.0/Temp) - 2.2e-10*state[39] - 5.6e-12*state[13]*Kokkos::exp(310.0/Temp) - 2.15e-12*state[93]*Kokkos::exp(-1735.0/Temp) - 1.0*state[11]*(3.19e-33*state[88] + 1.3e-13) - 1.885e-12*state[76]*Kokkos::exp(190.0/Temp) - 4.2e-11*state[25] - 5e-11*state[31] - 5e-11*state[32] - 5e-11*state[33] - 1.96e-12*state[34]*Kokkos::exp(438.0/Temp) - 1.1e-11*state[22] - 7.7e-12*state[92]*Kokkos::exp(-2100.0/Temp) - 2.9e-12*state[1]*Kokkos::exp(-160.0/Temp) - 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) - 1.0*state[7]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.5e-12*state[8]*Kokkos::exp(360.0/Temp) - 4.8e-11*state[74]*Kokkos::exp(250.0/Temp) - 2.7e-12*state[6]*Kokkos::exp(260.0/Temp) - 2.5e-11*state[35]*Kokkos::exp(408.0/Temp) - 6.19e-11*state[27] - 1.44444444444444e-17*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp) - 1.86e-11*state[28]*Kokkos::exp(176.0/Temp) - 1.5e-11*state[23] - 4.14e-12*state[29]*Kokkos::exp(453.0/Temp) - 2e-11*state[4] - 1.9e-12*state[0]*Kokkos::exp(-1000.0/Temp) - 7.095e-12*state[45]*Kokkos::exp(451.0/Temp) - 1.743e-11*state[46]*Kokkos::exp(384.0/Temp) - 2.63e-11*state[50] - 1.5e-11*state[30] - 2e-11*state[14] - 7.8e-12*state[48] - 3.74e-12*state[77] - 1.83e-11*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, HO2): d(d[HO2]/dt) / d[OH]
-          J_adj_block(73, 74) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 4.0544e-13*state(43)*Kokkos::exp(355.0/Temp) + 4.9368e-12*state(44) + 2.93139e-12*state(38)*Kokkos::exp(-671.0/Temp) + 1.0*state(11)*(3.19e-33*state(88) + 1.3e-13) + 6.93e-12*state(22) + 7.7e-12*state(92)*Kokkos::exp(-2100.0/Temp) + 2.9e-12*state(1)*Kokkos::exp(-160.0/Temp) + 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) - 4.8e-11*state(74)*Kokkos::exp(250.0/Temp) + 3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 2e-11*state(4) + 1.9e-12*state(0)*Kokkos::exp(-1000.0/Temp) + 5.685e-12*state(30) + 8.814e-13*state(48);
+          J_adj_block(73, 74) = 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 4.0544e-13*state[43]*Kokkos::exp(355.0/Temp) + 4.9368e-12*state[44] + 2.93139e-12*state[38]*Kokkos::exp(-671.0/Temp) + 1.0*state[11]*(3.19e-33*state[88] + 1.3e-13) + 6.93e-12*state[22] + 7.7e-12*state[92]*Kokkos::exp(-2100.0/Temp) + 2.9e-12*state[1]*Kokkos::exp(-160.0/Temp) + 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) - 4.8e-11*state[74]*Kokkos::exp(250.0/Temp) + 3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 2e-11*state[4] + 1.9e-12*state[0]*Kokkos::exp(-1000.0/Temp) + 5.685e-12*state[30] + 8.814e-13*state[48];
           // J^T(OH, C_O2): d(d[C_O2]/dt) / d[OH]
-          J_adj_block(73, 75) = 6.5406e-14*state(41)*Kokkos::exp(-91.0/Temp) + 2.15e-12*state(93)*Kokkos::exp(-1735.0/Temp) + 1.885e-12*state(76)*Kokkos::exp(190.0/Temp);
+          J_adj_block(73, 75) = 6.5406e-14*state[41]*Kokkos::exp(-91.0/Temp) + 2.15e-12*state[93]*Kokkos::exp(-1735.0/Temp) + 1.885e-12*state[76]*Kokkos::exp(190.0/Temp);
           // J^T(OH, COOH): d(d[COOH]/dt) / d[OH]
-          J_adj_block(73, 76) = -2.9e-12*state(76)*Kokkos::exp(190.0/Temp);
+          J_adj_block(73, 76) = -2.9e-12*state[76]*Kokkos::exp(190.0/Temp);
           // J^T(OH, ROOH): d(d[ROOH]/dt) / d[OH]
-          J_adj_block(73, 77) = -1.1e-11*state(77);
+          J_adj_block(73, 77) = -1.1e-11*state[77];
           // J^T(OH, RO2_R): d(d[RO2_R]/dt) / d[OH]
-          J_adj_block(73, 78) = 7.08205e-12*state(40)*Kokkos::exp(-434.0/Temp) + 4.96491e-12*state(41)*Kokkos::exp(-91.0/Temp) + 7.26136e-12*state(42)*Kokkos::exp(-52.0/Temp) + 1.38465e-12*state(43)*Kokkos::exp(355.0/Temp) + 2.12256e-11*state(44) + 9.87e-13*state(38)*Kokkos::exp(-671.0/Temp) + 1.37e-12*state(36)*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state(39) + 3.192e-11*state(25) + 5e-11*state(31) + 1.96e-12*state(34)*Kokkos::exp(438.0/Temp) + 2.2675e-11*state(35)*Kokkos::exp(408.0/Temp) + 4.1473e-11*state(27) + 5.34444444444444e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 9.3e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.242e-12*state(29)*Kokkos::exp(453.0/Temp) + 6.45645e-12*state(45)*Kokkos::exp(451.0/Temp) + 1.600074e-11*state(46)*Kokkos::exp(384.0/Temp) + 1.9988e-11*state(50) + 7.095e-12*state(30) + 6.8e-13*state(14) + 2.9328e-12*state(48) + 3.74e-12*state(77) + 1.3725e-11*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 78) = 7.08205e-12*state[40]*Kokkos::exp(-434.0/Temp) + 4.96491e-12*state[41]*Kokkos::exp(-91.0/Temp) + 7.26136e-12*state[42]*Kokkos::exp(-52.0/Temp) + 1.38465e-12*state[43]*Kokkos::exp(355.0/Temp) + 2.12256e-11*state[44] + 9.87e-13*state[38]*Kokkos::exp(-671.0/Temp) + 1.37e-12*state[36]*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state[39] + 3.192e-11*state[25] + 5e-11*state[31] + 1.96e-12*state[34]*Kokkos::exp(438.0/Temp) + 2.2675e-11*state[35]*Kokkos::exp(408.0/Temp) + 4.1473e-11*state[27] + 5.34444444444444e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 9.3e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.242e-12*state[29]*Kokkos::exp(453.0/Temp) + 6.45645e-12*state[45]*Kokkos::exp(451.0/Temp) + 1.600074e-11*state[46]*Kokkos::exp(384.0/Temp) + 1.9988e-11*state[50] + 7.095e-12*state[30] + 6.8e-13*state[14] + 2.9328e-12*state[48] + 3.74e-12*state[77] + 1.3725e-11*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, R2O2): d(d[R2O2]/dt) / d[OH]
-          J_adj_block(73, 79) = 1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 5.69621e-12*state(40)*Kokkos::exp(-434.0/Temp) + 5.565456e-12*state(41)*Kokkos::exp(-91.0/Temp) + 1.054176e-11*state(42)*Kokkos::exp(-52.0/Temp) + 5e-11*state(32) + 5e-11*state(33) + 1.975e-12*state(35)*Kokkos::exp(408.0/Temp) + 8.89777777777778e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state(29)*Kokkos::exp(453.0/Temp) + 1.454475e-12*state(45)*Kokkos::exp(451.0/Temp) + 1.743e-14*state(46)*Kokkos::exp(384.0/Temp) + 4.6488e-12*state(48) + 9.15e-12*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 79) = 1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 5.69621e-12*state[40]*Kokkos::exp(-434.0/Temp) + 5.565456e-12*state[41]*Kokkos::exp(-91.0/Temp) + 1.054176e-11*state[42]*Kokkos::exp(-52.0/Temp) + 5e-11*state[32] + 5e-11*state[33] + 1.975e-12*state[35]*Kokkos::exp(408.0/Temp) + 8.89777777777778e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state[29]*Kokkos::exp(453.0/Temp) + 1.454475e-12*state[45]*Kokkos::exp(451.0/Temp) + 1.743e-14*state[46]*Kokkos::exp(384.0/Temp) + 4.6488e-12*state[48] + 9.15e-12*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, RO2_N): d(d[RO2_N]/dt) / d[OH]
-          J_adj_block(73, 80) = 7.133e-13*state(40)*Kokkos::exp(-434.0/Temp) + 8.50278e-13*state(41)*Kokkos::exp(-91.0/Temp) + 3.85864e-12*state(42)*Kokkos::exp(-52.0/Temp) + 1.991e-14*state(43)*Kokkos::exp(355.0/Temp) + 2.376e-13*state(44) + 3.52e-12*state(39) + 2.325e-12*state(35)*Kokkos::exp(408.0/Temp) + 2.5379e-12*state(27) + 6.06666666666667e-19*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.035e-13*state(29)*Kokkos::exp(453.0/Temp) + 6.3855e-13*state(45)*Kokkos::exp(451.0/Temp) + 1.42926e-12*state(46)*Kokkos::exp(384.0/Temp) + 1.05e-12*state(30) + 2e-14*state(14) + 1.3494e-12*state(48) + 4.575e-12*state(47)*Kokkos::exp(449.0/Temp);
+          J_adj_block(73, 80) = 7.133e-13*state[40]*Kokkos::exp(-434.0/Temp) + 8.50278e-13*state[41]*Kokkos::exp(-91.0/Temp) + 3.85864e-12*state[42]*Kokkos::exp(-52.0/Temp) + 1.991e-14*state[43]*Kokkos::exp(355.0/Temp) + 2.376e-13*state[44] + 3.52e-12*state[39] + 2.325e-12*state[35]*Kokkos::exp(408.0/Temp) + 2.5379e-12*state[27] + 6.06666666666667e-19*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.035e-13*state[29]*Kokkos::exp(453.0/Temp) + 6.3855e-13*state[45]*Kokkos::exp(451.0/Temp) + 1.42926e-12*state[46]*Kokkos::exp(384.0/Temp) + 1.05e-12*state[30] + 2e-14*state[14] + 1.3494e-12*state[48] + 4.575e-12*state[47]*Kokkos::exp(449.0/Temp);
           // J^T(OH, CCO_O2): d(d[CCO_O2]/dt) / d[OH]
-          J_adj_block(73, 82) = 1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 6.5406e-14*state(41)*Kokkos::exp(-91.0/Temp) + 5.6e-12*state(13)*Kokkos::exp(310.0/Temp) + 5e-11*state(32) + 5e-11*state(33) + 7.10666666666667e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.5e-11*state(23) + 2.7945e-12*state(29)*Kokkos::exp(453.0/Temp) + 4.35e-13*state(30);
+          J_adj_block(73, 82) = 1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 6.5406e-14*state[41]*Kokkos::exp(-91.0/Temp) + 5.6e-12*state[13]*Kokkos::exp(310.0/Temp) + 5e-11*state[32] + 5e-11*state[33] + 7.10666666666667e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.5e-11*state[23] + 2.7945e-12*state[29]*Kokkos::exp(453.0/Temp) + 4.35e-13*state[30];
           // J^T(OH, BZCO_O2): d(d[BZCO_O2]/dt) / d[OH]
-          J_adj_block(73, 83) = 1.29e-11*state(26);
+          J_adj_block(73, 83) = 1.29e-11*state[26];
           // J^T(OH, BZ_O): d(d[BZ_O]/dt) / d[OH]
-          J_adj_block(73, 85) = 1.008e-11*state(25) + 6.312e-12*state(50);
+          J_adj_block(73, 85) = 1.008e-11*state[25] + 6.312e-12*state[50];
           // J^T(OH, MA_RCO3): d(d[MA_RCO3]/dt) / d[OH]
-          J_adj_block(73, 86) = 1.78891e-11*state(27) + 9.3e-12*state(28)*Kokkos::exp(176.0/Temp);
+          J_adj_block(73, 86) = 1.78891e-11*state[27] + 9.3e-12*state[28]*Kokkos::exp(176.0/Temp);
           // J^T(OH, TBU_O): d(d[TBU_O]/dt) / d[OH]
-          J_adj_block(73, 87) = 2.40484e-12*state(40)*Kokkos::exp(-434.0/Temp);
+          J_adj_block(73, 87) = 2.40484e-12*state[40]*Kokkos::exp(-434.0/Temp);
           // J^T(OH, O2): d(d[O2]/dt) / d[OH]
-          J_adj_block(73, 90) = 4.8e-11*state(74)*Kokkos::exp(250.0/Temp);
+          J_adj_block(73, 90) = 4.8e-11*state[74]*Kokkos::exp(250.0/Temp);
           // J^T(OH, H2O): d(d[H2O]/dt) / d[OH]
-          J_adj_block(73, 91) = 4.8e-11*state(74)*Kokkos::exp(250.0/Temp);
+          J_adj_block(73, 91) = 4.8e-11*state[74]*Kokkos::exp(250.0/Temp);
           // J^T(OH, H2): d(d[H2]/dt) / d[OH]
-          J_adj_block(73, 92) = -7.7e-12*state(92)*Kokkos::exp(-2100.0/Temp);
+          J_adj_block(73, 92) = -7.7e-12*state[92]*Kokkos::exp(-2100.0/Temp);
           // J^T(OH, CH4): d(d[CH4]/dt) / d[OH]
-          J_adj_block(73, 93) = -2.15e-12*state(93)*Kokkos::exp(-1735.0/Temp);
+          J_adj_block(73, 93) = -2.15e-12*state[93]*Kokkos::exp(-1735.0/Temp);
           // J^T(HO2, O3): d(d[O3]/dt) / d[HO2]
-          J_adj_block(74, 0) = 1.075e-13*state(82)*Kokkos::exp(1040.0/Temp) - 1.4e-14*state(0)*Kokkos::exp(-600.0/Temp);
+          J_adj_block(74, 0) = 1.075e-13*state[82]*Kokkos::exp(1040.0/Temp) - 1.4e-14*state[0]*Kokkos::exp(-600.0/Temp);
           // J^T(HO2, H2O2): d(d[H2O2]/dt) / d[HO2]
-          J_adj_block(74, 1) = 2.0*state(91)*state(74)*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state(91)*state(74)*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state(74)*(1.85e-33*state(88)*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp));
+          J_adj_block(74, 1) = 2.0*state[91]*state[74]*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state[91]*state[74]*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state[74]*(1.85e-33*state[88]*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp));
           // J^T(HO2, NO): d(d[NO]/dt) / d[HO2]
-          J_adj_block(74, 2) = -3.4e-12*state(2)*Kokkos::exp(270.0/Temp);
+          J_adj_block(74, 2) = -3.4e-12*state[2]*Kokkos::exp(270.0/Temp);
           // J^T(HO2, NO2): d(d[NO2]/dt) / d[HO2]
-          J_adj_block(74, 3) = -1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) + 3.4e-12*state(2)*Kokkos::exp(270.0/Temp) + 3.2e-12*state(4);
+          J_adj_block(74, 3) = -1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) + 3.4e-12*state[2]*Kokkos::exp(270.0/Temp) + 3.2e-12*state[4];
           // J^T(HO2, NO3): d(d[NO3]/dt) / d[HO2]
-          J_adj_block(74, 4) = -4e-12*state(4);
+          J_adj_block(74, 4) = -4e-12*state[4];
           // J^T(HO2, HNO3): d(d[HNO3]/dt) / d[HO2]
-          J_adj_block(74, 7) = 8e-13*state(4);
+          J_adj_block(74, 7) = 8e-13*state[4];
           // J^T(HO2, HNO4): d(d[HNO4]/dt) / d[HO2]
-          J_adj_block(74, 8) = 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0);
+          J_adj_block(74, 8) = 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0);
           // J^T(HO2, HCHO): d(d[HCHO]/dt) / d[HO2]
-          J_adj_block(74, 12) = -9.7e-15*state(12)*Kokkos::exp(625.0/Temp);
+          J_adj_block(74, 12) = -9.7e-15*state[12]*Kokkos::exp(625.0/Temp);
           // J^T(HO2, CCO_OH): d(d[CCO_OH]/dt) / d[HO2]
-          J_adj_block(74, 20) = 1.075e-13*state(82)*Kokkos::exp(1040.0/Temp);
+          J_adj_block(74, 20) = 1.075e-13*state[82]*Kokkos::exp(1040.0/Temp);
           // J^T(HO2, CCO_OOH): d(d[CCO_OOH]/dt) / d[HO2]
-          J_adj_block(74, 66) = 3.225e-13*state(82)*Kokkos::exp(1040.0/Temp);
+          J_adj_block(74, 66) = 3.225e-13*state[82]*Kokkos::exp(1040.0/Temp);
           // J^T(HO2, OH): d(d[OH]/dt) / d[HO2]
-          J_adj_block(74, 73) = 3.4e-12*state(2)*Kokkos::exp(270.0/Temp) + 3.2e-12*state(4) + 1.4e-14*state(0)*Kokkos::exp(-600.0/Temp) - 4.8e-11*state(73)*Kokkos::exp(250.0/Temp);
+          J_adj_block(74, 73) = 3.4e-12*state[2]*Kokkos::exp(270.0/Temp) + 3.2e-12*state[4] + 1.4e-14*state[0]*Kokkos::exp(-600.0/Temp) - 4.8e-11*state[73]*Kokkos::exp(250.0/Temp);
           // J^T(HO2, HO2): d(d[HO2]/dt) / d[HO2]
-          J_adj_block(74, 74) = -1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 4.3e-13*state(82)*Kokkos::exp(1040.0/Temp) - 3.8e-13*state(75)*Kokkos::exp(780.0/Temp) - 4.0*state(91)*state(74)*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 4.0*state(91)*state(74)*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 9.7e-15*state(12)*Kokkos::exp(625.0/Temp) - 4.0*state(74)*(1.85e-33*state(88)*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp)) - 3.4e-12*state(2)*Kokkos::exp(270.0/Temp) - 4e-12*state(4) - 1.4e-14*state(0)*Kokkos::exp(-600.0/Temp) - 4.8e-11*state(73)*Kokkos::exp(250.0/Temp) - 1.9e-13*state(78)*Kokkos::exp(1300.0/Temp) - 7e-07;
+          J_adj_block(74, 74) = -1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 4.3e-13*state[82]*Kokkos::exp(1040.0/Temp) - 3.8e-13*state[75]*Kokkos::exp(780.0/Temp) - 4.0*state[91]*state[74]*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 4.0*state[91]*state[74]*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 9.7e-15*state[12]*Kokkos::exp(625.0/Temp) - 4.0*state[74]*(1.85e-33*state[88]*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp)) - 3.4e-12*state[2]*Kokkos::exp(270.0/Temp) - 4e-12*state[4] - 1.4e-14*state[0]*Kokkos::exp(-600.0/Temp) - 4.8e-11*state[73]*Kokkos::exp(250.0/Temp) - 1.9e-13*state[78]*Kokkos::exp(1300.0/Temp) - 7e-07;
           // J^T(HO2, C_O2): d(d[C_O2]/dt) / d[HO2]
-          J_adj_block(74, 75) = -3.8e-13*state(75)*Kokkos::exp(780.0/Temp);
+          J_adj_block(74, 75) = -3.8e-13*state[75]*Kokkos::exp(780.0/Temp);
           // J^T(HO2, COOH): d(d[COOH]/dt) / d[HO2]
-          J_adj_block(74, 76) = 3.8e-13*state(75)*Kokkos::exp(780.0/Temp);
+          J_adj_block(74, 76) = 3.8e-13*state[75]*Kokkos::exp(780.0/Temp);
           // J^T(HO2, ROOH): d(d[ROOH]/dt) / d[HO2]
-          J_adj_block(74, 77) = 1.9e-13*state(78)*Kokkos::exp(1300.0/Temp);
+          J_adj_block(74, 77) = 1.9e-13*state[78]*Kokkos::exp(1300.0/Temp);
           // J^T(HO2, RO2_R): d(d[RO2_R]/dt) / d[HO2]
-          J_adj_block(74, 78) = -1.9e-13*state(78)*Kokkos::exp(1300.0/Temp);
+          J_adj_block(74, 78) = -1.9e-13*state[78]*Kokkos::exp(1300.0/Temp);
           // J^T(HO2, HOCOO): d(d[HOCOO]/dt) / d[HO2]
-          J_adj_block(74, 81) = 9.7e-15*state(12)*Kokkos::exp(625.0/Temp);
+          J_adj_block(74, 81) = 9.7e-15*state[12]*Kokkos::exp(625.0/Temp);
           // J^T(HO2, CCO_O2): d(d[CCO_O2]/dt) / d[HO2]
-          J_adj_block(74, 82) = -4.3e-13*state(82)*Kokkos::exp(1040.0/Temp);
+          J_adj_block(74, 82) = -4.3e-13*state[82]*Kokkos::exp(1040.0/Temp);
           // J^T(HO2, O2): d(d[O2]/dt) / d[HO2]
-          J_adj_block(74, 90) = 4.8e-11*state(73)*Kokkos::exp(250.0/Temp);
+          J_adj_block(74, 90) = 4.8e-11*state[73]*Kokkos::exp(250.0/Temp);
           // J^T(HO2, H2O): d(d[H2O]/dt) / d[HO2]
-          J_adj_block(74, 91) = -2.0*state(91)*state(74)*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*state(91)*state(74)*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 4.8e-11*state(73)*Kokkos::exp(250.0/Temp);
+          J_adj_block(74, 91) = -2.0*state[91]*state[74]*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*state[91]*state[74]*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 4.8e-11*state[73]*Kokkos::exp(250.0/Temp);
           // J^T(C_O2, NO): d(d[NO]/dt) / d[C_O2]
-          J_adj_block(75, 2) = -2.8e-12*state(2)*Kokkos::exp(285.0/Temp);
+          J_adj_block(75, 2) = -2.8e-12*state[2]*Kokkos::exp(285.0/Temp);
           // J^T(C_O2, NO2): d(d[NO2]/dt) / d[C_O2]
-          J_adj_block(75, 3) = 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) + 1.3e-12*state(4);
+          J_adj_block(75, 3) = 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) + 1.3e-12*state[4];
           // J^T(C_O2, NO3): d(d[NO3]/dt) / d[C_O2]
-          J_adj_block(75, 4) = -1.3e-12*state(4);
+          J_adj_block(75, 4) = -1.3e-12*state[4];
           // J^T(C_O2, HCHO): d(d[HCHO]/dt) / d[C_O2]
-          J_adj_block(75, 12) = 1.8e-12*state(82)*Kokkos::exp(500.0/Temp) + 4.9e-14*state(75)*Kokkos::exp(710.0/Temp) + 2.36e-12*state(75)*Kokkos::exp(-509.0/Temp) + 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) + 1.3e-12*state(4) + 1.5e-13*state(78);
+          J_adj_block(75, 12) = 1.8e-12*state[82]*Kokkos::exp(500.0/Temp) + 4.9e-14*state[75]*Kokkos::exp(710.0/Temp) + 2.36e-12*state[75]*Kokkos::exp(-509.0/Temp) + 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) + 1.3e-12*state[4] + 1.5e-13*state[78];
           // J^T(C_O2, MEOH): d(d[MEOH]/dt) / d[C_O2]
-          J_adj_block(75, 18) = 4.9e-14*state(75)*Kokkos::exp(710.0/Temp) + 5e-14*state(78);
+          J_adj_block(75, 18) = 4.9e-14*state[75]*Kokkos::exp(710.0/Temp) + 5e-14*state[78];
           // J^T(C_O2, CCO_OH): d(d[CCO_OH]/dt) / d[C_O2]
-          J_adj_block(75, 20) = 1.8e-12*state(82)*Kokkos::exp(500.0/Temp);
+          J_adj_block(75, 20) = 1.8e-12*state[82]*Kokkos::exp(500.0/Temp);
           // J^T(C_O2, HO2): d(d[HO2]/dt) / d[C_O2]
-          J_adj_block(75, 74) = 2.36e-12*state(75)*Kokkos::exp(-509.0/Temp) - 3.8e-13*state(74)*Kokkos::exp(780.0/Temp) + 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) + 1.3e-12*state(4) + 2e-13*state(78);
+          J_adj_block(75, 74) = 2.36e-12*state[75]*Kokkos::exp(-509.0/Temp) - 3.8e-13*state[74]*Kokkos::exp(780.0/Temp) + 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) + 1.3e-12*state[4] + 2e-13*state[78];
           // J^T(C_O2, C_O2): d(d[C_O2]/dt) / d[C_O2]
-          J_adj_block(75, 75) = -1.8e-12*state(82)*Kokkos::exp(500.0/Temp) - 9.8e-14*state(75)*Kokkos::exp(710.0/Temp) - 2.36e-12*state(75)*Kokkos::exp(-509.0/Temp) - 3.8e-13*state(74)*Kokkos::exp(780.0/Temp) - 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) - 1.3e-12*state(4) - 2e-13*state(78);
+          J_adj_block(75, 75) = -1.8e-12*state[82]*Kokkos::exp(500.0/Temp) - 9.8e-14*state[75]*Kokkos::exp(710.0/Temp) - 2.36e-12*state[75]*Kokkos::exp(-509.0/Temp) - 3.8e-13*state[74]*Kokkos::exp(780.0/Temp) - 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) - 1.3e-12*state[4] - 2e-13*state[78];
           // J^T(C_O2, COOH): d(d[COOH]/dt) / d[C_O2]
-          J_adj_block(75, 76) = 3.8e-13*state(74)*Kokkos::exp(780.0/Temp);
+          J_adj_block(75, 76) = 3.8e-13*state[74]*Kokkos::exp(780.0/Temp);
           // J^T(C_O2, RO2_R): d(d[RO2_R]/dt) / d[C_O2]
-          J_adj_block(75, 78) = -2e-13*state(78);
+          J_adj_block(75, 78) = -2e-13*state[78];
           // J^T(C_O2, CCO_O2): d(d[CCO_O2]/dt) / d[C_O2]
-          J_adj_block(75, 82) = -1.8e-12*state(82)*Kokkos::exp(500.0/Temp);
+          J_adj_block(75, 82) = -1.8e-12*state[82]*Kokkos::exp(500.0/Temp);
           // J^T(COOH, HCHO): d(d[HCHO]/dt) / d[COOH]
-          J_adj_block(76, 12) = 1.015e-12*state(73)*Kokkos::exp(190.0/Temp) + 1.0*jvals[15];
+          J_adj_block(76, 12) = 1.015e-12*state[73]*Kokkos::exp(190.0/Temp) + 1.0*jvals[15];
           // J^T(COOH, OH): d(d[OH]/dt) / d[COOH]
-          J_adj_block(76, 73) = -1.885e-12*state(73)*Kokkos::exp(190.0/Temp) + 1.0*jvals[15];
+          J_adj_block(76, 73) = -1.885e-12*state[73]*Kokkos::exp(190.0/Temp) + 1.0*jvals[15];
           // J^T(COOH, HO2): d(d[HO2]/dt) / d[COOH]
           J_adj_block(76, 74) = 1.0*jvals[15];
           // J^T(COOH, C_O2): d(d[C_O2]/dt) / d[COOH]
-          J_adj_block(76, 75) = 1.885e-12*state(73)*Kokkos::exp(190.0/Temp);
+          J_adj_block(76, 75) = 1.885e-12*state[73]*Kokkos::exp(190.0/Temp);
           // J^T(COOH, COOH): d(d[COOH]/dt) / d[COOH]
-          J_adj_block(76, 76) = -2.9e-12*state(73)*Kokkos::exp(190.0/Temp) - 1.0*jvals[15];
+          J_adj_block(76, 76) = -2.9e-12*state[73]*Kokkos::exp(190.0/Temp) - 1.0*jvals[15];
           // J^T(ROOH, RCHO): d(d[RCHO]/dt) / d[ROOH]
-          J_adj_block(77, 14) = 1.1e-11*state(73) + 1.0*jvals[16];
+          J_adj_block(77, 14) = 1.1e-11*state[73] + 1.0*jvals[16];
           // J^T(ROOH, OH): d(d[OH]/dt) / d[ROOH]
-          J_adj_block(77, 73) = -3.74e-12*state(73) + 1.0*jvals[16];
+          J_adj_block(77, 73) = -3.74e-12*state[73] + 1.0*jvals[16];
           // J^T(ROOH, HO2): d(d[HO2]/dt) / d[ROOH]
           J_adj_block(77, 74) = 1.0*jvals[16];
           // J^T(ROOH, ROOH): d(d[ROOH]/dt) / d[ROOH]
-          J_adj_block(77, 77) = -1.1e-11*state(73) - 1.0*jvals[16];
+          J_adj_block(77, 77) = -1.1e-11*state[73] - 1.0*jvals[16];
           // J^T(ROOH, RO2_R): d(d[RO2_R]/dt) / d[ROOH]
-          J_adj_block(77, 78) = 3.74e-12*state(73);
+          J_adj_block(77, 78) = 3.74e-12*state[73];
           // J^T(RO2_R, NO): d(d[NO]/dt) / d[RO2_R]
-          J_adj_block(78, 2) = -2.7e-12*state(2)*Kokkos::exp(360.0/Temp);
+          J_adj_block(78, 2) = -2.7e-12*state[2]*Kokkos::exp(360.0/Temp);
           // J^T(RO2_R, NO2): d(d[NO2]/dt) / d[RO2_R]
-          J_adj_block(78, 3) = 2.7e-12*state(2)*Kokkos::exp(360.0/Temp) + 2.3e-12*state(4);
+          J_adj_block(78, 3) = 2.7e-12*state[2]*Kokkos::exp(360.0/Temp) + 2.3e-12*state[4];
           // J^T(RO2_R, NO3): d(d[NO3]/dt) / d[RO2_R]
-          J_adj_block(78, 4) = -2.3e-12*state(4);
+          J_adj_block(78, 4) = -2.3e-12*state[4];
           // J^T(RO2_R, HCHO): d(d[HCHO]/dt) / d[RO2_R]
-          J_adj_block(78, 12) = 1.5e-13*state(75);
+          J_adj_block(78, 12) = 1.5e-13*state[75];
           // J^T(RO2_R, MEOH): d(d[MEOH]/dt) / d[RO2_R]
-          J_adj_block(78, 18) = 5e-14*state(75);
+          J_adj_block(78, 18) = 5e-14*state[75];
           // J^T(RO2_R, CCO_OH): d(d[CCO_OH]/dt) / d[RO2_R]
-          J_adj_block(78, 20) = 7.5e-12*state(82);
+          J_adj_block(78, 20) = 7.5e-12*state[82];
           // J^T(RO2_R, HO2): d(d[HO2]/dt) / d[RO2_R]
-          J_adj_block(78, 74) = 2e-13*state(75) - 1.9e-13*state(74)*Kokkos::exp(1300.0/Temp) + 2.7e-12*state(2)*Kokkos::exp(360.0/Temp) + 2.3e-12*state(4) + 7e-14*state(78);
+          J_adj_block(78, 74) = 2e-13*state[75] - 1.9e-13*state[74]*Kokkos::exp(1300.0/Temp) + 2.7e-12*state[2]*Kokkos::exp(360.0/Temp) + 2.3e-12*state[4] + 7e-14*state[78];
           // J^T(RO2_R, C_O2): d(d[C_O2]/dt) / d[RO2_R]
-          J_adj_block(78, 75) = -2e-13*state(75);
+          J_adj_block(78, 75) = -2e-13*state[75];
           // J^T(RO2_R, ROOH): d(d[ROOH]/dt) / d[RO2_R]
-          J_adj_block(78, 77) = 1.9e-13*state(74)*Kokkos::exp(1300.0/Temp);
+          J_adj_block(78, 77) = 1.9e-13*state[74]*Kokkos::exp(1300.0/Temp);
           // J^T(RO2_R, RO2_R): d(d[RO2_R]/dt) / d[RO2_R]
-          J_adj_block(78, 78) = -7.5e-12*state(82) - 2e-13*state(75) - 1.9e-13*state(74)*Kokkos::exp(1300.0/Temp) - 2.7e-12*state(2)*Kokkos::exp(360.0/Temp) - 2.3e-12*state(4) - 1.4e-13*state(78);
+          J_adj_block(78, 78) = -7.5e-12*state[82] - 2e-13*state[75] - 1.9e-13*state[74]*Kokkos::exp(1300.0/Temp) - 2.7e-12*state[2]*Kokkos::exp(360.0/Temp) - 2.3e-12*state[4] - 1.4e-13*state[78];
           // J^T(RO2_R, CCO_O2): d(d[CCO_O2]/dt) / d[RO2_R]
-          J_adj_block(78, 82) = -7.5e-12*state(82);
+          J_adj_block(78, 82) = -7.5e-12*state[82];
           // J^T(R2O2, R2O2): d(d[R2O2]/dt) / d[R2O2]
-          J_adj_block(79, 79) = -7.5e-12*state(82);
+          J_adj_block(79, 79) = -7.5e-12*state[82];
           // J^T(RO2_N, CCO_OH): d(d[CCO_OH]/dt) / d[RO2_N]
-          J_adj_block(80, 20) = 7.5e-12*state(82);
+          J_adj_block(80, 20) = 7.5e-12*state[82];
           // J^T(RO2_N, PROD2): d(d[PROD2]/dt) / d[RO2_N]
-          J_adj_block(80, 30) = 7.5e-12*state(82);
+          J_adj_block(80, 30) = 7.5e-12*state[82];
           // J^T(RO2_N, RO2_N): d(d[RO2_N]/dt) / d[RO2_N]
-          J_adj_block(80, 80) = -7.5e-12*state(82);
+          J_adj_block(80, 80) = -7.5e-12*state[82];
           // J^T(RO2_N, CCO_O2): d(d[CCO_O2]/dt) / d[RO2_N]
-          J_adj_block(80, 82) = -7.5e-12*state(82);
+          J_adj_block(80, 82) = -7.5e-12*state[82];
           // J^T(HOCOO, HCHO): d(d[HCHO]/dt) / d[HOCOO]
           J_adj_block(81, 12) = 2400000000000.0*Kokkos::exp(-7000.0/Temp);
           // J^T(HOCOO, HO2): d(d[HO2]/dt) / d[HOCOO]
@@ -1658,658 +2856,757 @@ namespace mkpp::generated::saprcnov {
           // J^T(HOCOO, HOCOO): d(d[HOCOO]/dt) / d[HOCOO]
           J_adj_block(81, 81) = -2400000000000.0*Kokkos::exp(-7000.0/Temp);
           // J^T(CCO_O2, O3): d(d[O3]/dt) / d[CCO_O2]
-          J_adj_block(82, 0) = 1.075e-13*state(74)*Kokkos::exp(1040.0/Temp);
+          J_adj_block(82, 0) = 1.075e-13*state[74]*Kokkos::exp(1040.0/Temp);
           // J^T(CCO_O2, NO): d(d[NO]/dt) / d[CCO_O2]
-          J_adj_block(82, 2) = -7.8e-12*state(2)*Kokkos::exp(300.0/Temp);
+          J_adj_block(82, 2) = -7.8e-12*state[2]*Kokkos::exp(300.0/Temp);
           // J^T(CCO_O2, NO2): d(d[NO2]/dt) / d[CCO_O2]
-          J_adj_block(82, 3) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) + 7.8e-12*state(2)*Kokkos::exp(300.0/Temp) + 4e-12*state(4);
+          J_adj_block(82, 3) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) + 7.8e-12*state[2]*Kokkos::exp(300.0/Temp) + 4e-12*state[4];
           // J^T(CCO_O2, NO3): d(d[NO3]/dt) / d[CCO_O2]
-          J_adj_block(82, 4) = -4e-12*state(4);
+          J_adj_block(82, 4) = -4e-12*state[4];
           // J^T(CCO_O2, HCHO): d(d[HCHO]/dt) / d[CCO_O2]
-          J_adj_block(82, 12) = 1.8e-12*state(75)*Kokkos::exp(500.0/Temp);
+          J_adj_block(82, 12) = 1.8e-12*state[75]*Kokkos::exp(500.0/Temp);
           // J^T(CCO_O2, CCO_OH): d(d[CCO_OH]/dt) / d[CCO_O2]
-          J_adj_block(82, 20) = 1.8e-12*state(75)*Kokkos::exp(500.0/Temp) + 1.075e-13*state(74)*Kokkos::exp(1040.0/Temp) + 7.5e-12*state(80) + 7.5e-12*state(78);
+          J_adj_block(82, 20) = 1.8e-12*state[75]*Kokkos::exp(500.0/Temp) + 1.075e-13*state[74]*Kokkos::exp(1040.0/Temp) + 7.5e-12*state[80] + 7.5e-12*state[78];
           // J^T(CCO_O2, PROD2): d(d[PROD2]/dt) / d[CCO_O2]
-          J_adj_block(82, 30) = 7.5e-12*state(80);
+          J_adj_block(82, 30) = 7.5e-12*state[80];
           // J^T(CCO_O2, PAN): d(d[PAN]/dt) / d[CCO_O2]
-          J_adj_block(82, 51) = 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0);
+          J_adj_block(82, 51) = 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0);
           // J^T(CCO_O2, CCO_OOH): d(d[CCO_OOH]/dt) / d[CCO_O2]
-          J_adj_block(82, 66) = 3.225e-13*state(74)*Kokkos::exp(1040.0/Temp);
+          J_adj_block(82, 66) = 3.225e-13*state[74]*Kokkos::exp(1040.0/Temp);
           // J^T(CCO_O2, HO2): d(d[HO2]/dt) / d[CCO_O2]
-          J_adj_block(82, 74) = -4.3e-13*state(74)*Kokkos::exp(1040.0/Temp);
+          J_adj_block(82, 74) = -4.3e-13*state[74]*Kokkos::exp(1040.0/Temp);
           // J^T(CCO_O2, C_O2): d(d[C_O2]/dt) / d[CCO_O2]
-          J_adj_block(82, 75) = 1.16e-11*state(82)*Kokkos::exp(500.0/Temp) - 1.8e-12*state(75)*Kokkos::exp(500.0/Temp) + 7.8e-12*state(2)*Kokkos::exp(300.0/Temp) + 4e-12*state(4);
+          J_adj_block(82, 75) = 1.16e-11*state[82]*Kokkos::exp(500.0/Temp) - 1.8e-12*state[75]*Kokkos::exp(500.0/Temp) + 7.8e-12*state[2]*Kokkos::exp(300.0/Temp) + 4e-12*state[4];
           // J^T(CCO_O2, RO2_R): d(d[RO2_R]/dt) / d[CCO_O2]
-          J_adj_block(82, 78) = -7.5e-12*state(78);
+          J_adj_block(82, 78) = -7.5e-12*state[78];
           // J^T(CCO_O2, R2O2): d(d[R2O2]/dt) / d[CCO_O2]
-          J_adj_block(82, 79) = -7.5e-12*state(79);
+          J_adj_block(82, 79) = -7.5e-12*state[79];
           // J^T(CCO_O2, RO2_N): d(d[RO2_N]/dt) / d[CCO_O2]
-          J_adj_block(82, 80) = -7.5e-12*state(80);
+          J_adj_block(82, 80) = -7.5e-12*state[80];
           // J^T(CCO_O2, CCO_O2): d(d[CCO_O2]/dt) / d[CCO_O2]
-          J_adj_block(82, 82) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 1.16e-11*state(82)*Kokkos::exp(500.0/Temp) - 1.8e-12*state(75)*Kokkos::exp(500.0/Temp) - 4.3e-13*state(74)*Kokkos::exp(1040.0/Temp) - 7.8e-12*state(2)*Kokkos::exp(300.0/Temp) - 4e-12*state(4) - 7.5e-12*state(80) - 7.5e-12*state(78);
+          J_adj_block(82, 82) = -2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 1.16e-11*state[82]*Kokkos::exp(500.0/Temp) - 1.8e-12*state[75]*Kokkos::exp(500.0/Temp) - 4.3e-13*state[74]*Kokkos::exp(1040.0/Temp) - 7.8e-12*state[2]*Kokkos::exp(300.0/Temp) - 4e-12*state[4] - 7.5e-12*state[80] - 7.5e-12*state[78];
           // J^T(BZCO_O2, NO2): d(d[NO2]/dt) / d[BZCO_O2]
-          J_adj_block(83, 3) = -1.37e-11*state(3);
+          J_adj_block(83, 3) = -1.37e-11*state[3];
           // J^T(BZCO_O2, PBZN): d(d[PBZN]/dt) / d[BZCO_O2]
-          J_adj_block(83, 53) = 1.37e-11*state(3);
+          J_adj_block(83, 53) = 1.37e-11*state[3];
           // J^T(BZCO_O2, BZCO_O2): d(d[BZCO_O2]/dt) / d[BZCO_O2]
-          J_adj_block(83, 83) = -1.37e-11*state(3);
+          J_adj_block(83, 83) = -1.37e-11*state[3];
           // J^T(BZ_O, NO2): d(d[NO2]/dt) / d[BZ_O]
-          J_adj_block(85, 3) = -2.3e-11*state(3)*Kokkos::exp(150.0/Temp);
+          J_adj_block(85, 3) = -2.3e-11*state[3]*Kokkos::exp(150.0/Temp);
           // J^T(BZ_O, NPHE): d(d[NPHE]/dt) / d[BZ_O]
-          J_adj_block(85, 49) = 2.3e-11*state(3)*Kokkos::exp(150.0/Temp);
+          J_adj_block(85, 49) = 2.3e-11*state[3]*Kokkos::exp(150.0/Temp);
           // J^T(BZ_O, PHEN): d(d[PHEN]/dt) / d[BZ_O]
           J_adj_block(85, 50) = 0.001;
           // J^T(BZ_O, BZ_O): d(d[BZ_O]/dt) / d[BZ_O]
-          J_adj_block(85, 85) = -2.3e-11*state(3)*Kokkos::exp(150.0/Temp) - 0.001;
+          J_adj_block(85, 85) = -2.3e-11*state[3]*Kokkos::exp(150.0/Temp) - 0.001;
           // J^T(TBU_O, NO2): d(d[NO2]/dt) / d[TBU_O]
-          J_adj_block(87, 3) = -2.4e-11*state(3);
+          J_adj_block(87, 3) = -2.4e-11*state[3];
           // J^T(TBU_O, ACET): d(d[ACET]/dt) / d[TBU_O]
           J_adj_block(87, 15) = 750000000000000.0*Kokkos::exp(-8152.0/Temp);
           // J^T(TBU_O, RNO3): d(d[RNO3]/dt) / d[TBU_O]
-          J_adj_block(87, 48) = 2.4e-11*state(3);
+          J_adj_block(87, 48) = 2.4e-11*state[3];
           // J^T(TBU_O, C_O2): d(d[C_O2]/dt) / d[TBU_O]
           J_adj_block(87, 75) = 750000000000000.0*Kokkos::exp(-8152.0/Temp);
           // J^T(TBU_O, TBU_O): d(d[TBU_O]/dt) / d[TBU_O]
-          J_adj_block(87, 87) = -2.4e-11*state(3) - 750000000000000.0*Kokkos::exp(-8152.0/Temp);
+          J_adj_block(87, 87) = -2.4e-11*state[3] - 750000000000000.0*Kokkos::exp(-8152.0/Temp);
           // J^T(AIR, O3): d(d[O3]/dt) / d[AIR]
-          J_adj_block(88, 0) = 4.9010355073085e-27*state(90)*state(71)*Kokkos::pow(Temp, -2.8);
+          J_adj_block(88, 0) = 4.9010355073085e-27*state[90]*state[71]*Kokkos::pow(Temp, -2.8);
           // J^T(AIR, H2O2): d(d[H2O2]/dt) / d[AIR]
-          J_adj_block(88, 1) = 2.59e-38*state(91)*(state(74) * state(74))*Kokkos::exp(3180.0/Temp) + 1.85e-33*(state(74) * state(74))*Kokkos::exp(980.0/Temp);
+          J_adj_block(88, 1) = 2.59e-38*state[91]*(state[74] * state[74])*Kokkos::exp(3180.0/Temp) + 1.85e-33*(state[74] * state[74])*Kokkos::exp(980.0/Temp);
           // J^T(AIR, NO): d(d[NO]/dt) / d[AIR]
-          J_adj_block(88, 2) = 1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*state(73)*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state(2)*state(71)*Kokkos::pow(Temp, -1.6);
+          J_adj_block(88, 2) = 1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*state[73]*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state[2]*state[71]*Kokkos::pow(Temp, -1.6);
           // J^T(AIR, NO2): d(d[NO2]/dt) / d[AIR]
-          J_adj_block(88, 3) = -6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(51)*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*state(3)*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp))/((2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(4)*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp))/((1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(5)*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(8)*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(73)*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*state(3)*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(71)*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 9.19166118840122e-28*state(2)*state(71)*Kokkos::pow(Temp, -1.6);
+          J_adj_block(88, 3) = -6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[51]*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*state[3]*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp))/((2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[4]*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp))/((1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[5]*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[8]*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[73]*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*state[3]*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[71]*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 9.19166118840122e-28*state[2]*state[71]*Kokkos::pow(Temp, -1.6);
           // J^T(AIR, NO3): d(d[NO3]/dt) / d[AIR]
-          J_adj_block(88, 4) = 3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(4)*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp))/((1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(5)*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(71)*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0, 2) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) + 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.0*state(7)*state(73)*(-8.80487804878049e-51*state(88)*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0));
+          J_adj_block(88, 4) = 3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[4]*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp))/((1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[5]*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[71]*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0, 2) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) + 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.0*state[7]*state[73]*(-8.80487804878049e-51*state[88]*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0));
           // J^T(AIR, N2O5): d(d[N2O5]/dt) / d[AIR]
-          J_adj_block(88, 5) = -3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(4)*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0, 2) + 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) + 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp))/((1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(5)*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) - 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 5) = -3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[4]*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0, 2) + 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) + 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp))/((1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[5]*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) - 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, HONO): d(d[HONO]/dt) / d[AIR]
-          J_adj_block(88, 6) = -1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*state(73)*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0, 2) + 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) + 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 6) = -1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*state[73]*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0, 2) + 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) + 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, HNO3): d(d[HNO3]/dt) / d[AIR]
-          J_adj_block(88, 7) = -3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(73)*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0, 2) + 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) + 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 1.0*state(7)*state(73)*(-8.80487804878049e-51*state(88)*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0));
+          J_adj_block(88, 7) = -3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[73]*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0, 2) + 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) + 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 1.0*state[7]*state[73]*(-8.80487804878049e-51*state[88]*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0));
           // J^T(AIR, HNO4): d(d[HNO4]/dt) / d[AIR]
-          J_adj_block(88, 8) = 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(8)*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0, 2) - 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) - 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*state(3)*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0, 2) + 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) + 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 8) = 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[8]*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0, 2) - 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) - 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*state[3]*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0, 2) + 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) + 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, SO2): d(d[SO2]/dt) / d[AIR]
-          J_adj_block(88, 9) = 8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 9) = 8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, H2SO4): d(d[H2SO4]/dt) / d[AIR]
-          J_adj_block(88, 10) = -8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 10) = -8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, CO): d(d[CO]/dt) / d[AIR]
-          J_adj_block(88, 11) = -3.19e-33*state(11)*state(73);
+          J_adj_block(88, 11) = -3.19e-33*state[11]*state[73];
           // J^T(AIR, PAN): d(d[PAN]/dt) / d[AIR]
-          J_adj_block(88, 51) = 6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(51)*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0, 2) - 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0) - 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*state(3)*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0, 2) + 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) + 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp))/((2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 51) = 6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[51]*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0, 2) - 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0) - 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*state[3]*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0, 2) + 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) + 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp))/((2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, O3P): d(d[O3P]/dt) / d[AIR]
-          J_adj_block(88, 71) = 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(71)*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state(2)*state(71)*Kokkos::pow(Temp, -1.6) + 2.09e-11*state(72)*Kokkos::exp(95.0/Temp) - 4.9010355073085e-27*state(90)*state(71)*Kokkos::pow(Temp, -2.8);
+          J_adj_block(88, 71) = 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[71]*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state[2]*state[71]*Kokkos::pow(Temp, -1.6) + 2.09e-11*state[72]*Kokkos::exp(95.0/Temp) - 4.9010355073085e-27*state[90]*state[71]*Kokkos::pow(Temp, -2.8);
           // J^T(AIR, O1D): d(d[O1D]/dt) / d[AIR]
-          J_adj_block(88, 72) = -2.09e-11*state(72)*Kokkos::exp(95.0/Temp);
+          J_adj_block(88, 72) = -2.09e-11*state[72]*Kokkos::exp(95.0/Temp);
           // J^T(AIR, OH): d(d[OH]/dt) / d[AIR]
-          J_adj_block(88, 73) = 8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(73)*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*state(73)*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.19e-33*state(11)*state(73) - 1.0*state(7)*state(73)*(-8.80487804878049e-51*state(88)*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0));
+          J_adj_block(88, 73) = 8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[73]*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*state[73]*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.19e-33*state[11]*state[73] - 1.0*state[7]*state[73]*(-8.80487804878049e-51*state[88]*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0));
           // J^T(AIR, HO2): d(d[HO2]/dt) / d[AIR]
-          J_adj_block(88, 74) = -8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(8)*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*state(3)*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.19e-33*state(11)*state(73) - 5.18e-38*state(91)*(state(74) * state(74))*Kokkos::exp(3180.0/Temp) - 3.7e-33*(state(74) * state(74))*Kokkos::exp(980.0/Temp);
+          J_adj_block(88, 74) = -8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[8]*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*state[3]*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.19e-33*state[11]*state[73] - 5.18e-38*state[91]*(state[74] * state[74])*Kokkos::exp(3180.0/Temp) - 3.7e-33*(state[74] * state[74])*Kokkos::exp(980.0/Temp);
           // J^T(AIR, CCO_O2): d(d[CCO_O2]/dt) / d[AIR]
-          J_adj_block(88, 82) = -6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(51)*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*state(3)*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp))/((2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
+          J_adj_block(88, 82) = -6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[51]*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*state[3]*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp))/((2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)));
           // J^T(AIR, O2): d(d[O2]/dt) / d[AIR]
-          J_adj_block(88, 90) = -4.9010355073085e-27*state(90)*state(71)*Kokkos::pow(Temp, -2.8);
+          J_adj_block(88, 90) = -4.9010355073085e-27*state[90]*state[71]*Kokkos::pow(Temp, -2.8);
           // J^T(AIR, H2O): d(d[H2O]/dt) / d[AIR]
-          J_adj_block(88, 91) = -2.59e-38*state(91)*(state(74) * state(74))*Kokkos::exp(3180.0/Temp);
+          J_adj_block(88, 91) = -2.59e-38*state[91]*(state[74] * state[74])*Kokkos::exp(3180.0/Temp);
           // J^T(O2, O3): d(d[O3]/dt) / d[O2]
-          J_adj_block(90, 0) = 4.9010355073085e-27*state(88)*state(71)*Kokkos::pow(Temp, -2.8);
+          J_adj_block(90, 0) = 4.9010355073085e-27*state[88]*state[71]*Kokkos::pow(Temp, -2.8);
           // J^T(O2, NO): d(d[NO]/dt) / d[O2]
-          J_adj_block(90, 2) = -6.6e-39*(state(2) * state(2))*Kokkos::exp(530.0/Temp);
+          J_adj_block(90, 2) = -6.6e-39*(state[2] * state[2])*Kokkos::exp(530.0/Temp);
           // J^T(O2, NO2): d(d[NO2]/dt) / d[O2]
-          J_adj_block(90, 3) = 6.6e-39*(state(2) * state(2))*Kokkos::exp(530.0/Temp);
+          J_adj_block(90, 3) = 6.6e-39*(state[2] * state[2])*Kokkos::exp(530.0/Temp);
           // J^T(O2, O3P): d(d[O3P]/dt) / d[O2]
-          J_adj_block(90, 71) = -4.9010355073085e-27*state(88)*state(71)*Kokkos::pow(Temp, -2.8);
+          J_adj_block(90, 71) = -4.9010355073085e-27*state[88]*state[71]*Kokkos::pow(Temp, -2.8);
           // J^T(O2, O2): d(d[O2]/dt) / d[O2]
-          J_adj_block(90, 90) = -4.9010355073085e-27*state(88)*state(71)*Kokkos::pow(Temp, -2.8) - 3.3e-39*(state(2) * state(2))*Kokkos::exp(530.0/Temp);
+          J_adj_block(90, 90) = -4.9010355073085e-27*state[88]*state[71]*Kokkos::pow(Temp, -2.8) - 3.3e-39*(state[2] * state[2])*Kokkos::exp(530.0/Temp);
           // J^T(H2O, H2O2): d(d[H2O2]/dt) / d[H2O]
-          J_adj_block(91, 1) = 1.0*(state(74) * state(74))*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 1.0*(state(74) * state(74))*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp));
+          J_adj_block(91, 1) = 1.0*(state[74] * state[74])*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 1.0*(state[74] * state[74])*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp));
           // J^T(H2O, N2O5): d(d[N2O5]/dt) / d[H2O]
-          J_adj_block(91, 5) = -2.6e-22*state(5);
+          J_adj_block(91, 5) = -2.6e-22*state[5];
           // J^T(H2O, HNO3): d(d[HNO3]/dt) / d[H2O]
-          J_adj_block(91, 7) = 5.2e-22*state(5);
+          J_adj_block(91, 7) = 5.2e-22*state[5];
           // J^T(H2O, O1D): d(d[O1D]/dt) / d[H2O]
-          J_adj_block(91, 72) = -2.2e-10*state(72);
+          J_adj_block(91, 72) = -2.2e-10*state[72];
           // J^T(H2O, OH): d(d[OH]/dt) / d[H2O]
-          J_adj_block(91, 73) = 4.4e-10*state(72);
+          J_adj_block(91, 73) = 4.4e-10*state[72];
           // J^T(H2O, HO2): d(d[HO2]/dt) / d[H2O]
-          J_adj_block(91, 74) = -2.0*(state(74) * state(74))*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*(state(74) * state(74))*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp));
+          J_adj_block(91, 74) = -2.0*(state[74] * state[74])*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*(state[74] * state[74])*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp));
           // J^T(H2O, H2O): d(d[H2O]/dt) / d[H2O]
-          J_adj_block(91, 91) = -1.0*(state(74) * state(74))*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 1.0*(state(74) * state(74))*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.6e-22*state(5) - 2.2e-10*state(72);
+          J_adj_block(91, 91) = -1.0*(state[74] * state[74])*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 1.0*(state[74] * state[74])*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.6e-22*state[5] - 2.2e-10*state[72];
           // J^T(H2, OH): d(d[OH]/dt) / d[H2]
-          J_adj_block(92, 73) = -7.7e-12*state(73)*Kokkos::exp(-2100.0/Temp);
+          J_adj_block(92, 73) = -7.7e-12*state[73]*Kokkos::exp(-2100.0/Temp);
           // J^T(H2, HO2): d(d[HO2]/dt) / d[H2]
-          J_adj_block(92, 74) = 7.7e-12*state(73)*Kokkos::exp(-2100.0/Temp);
+          J_adj_block(92, 74) = 7.7e-12*state[73]*Kokkos::exp(-2100.0/Temp);
           // J^T(H2, H2): d(d[H2]/dt) / d[H2]
-          J_adj_block(92, 92) = -7.7e-12*state(73)*Kokkos::exp(-2100.0/Temp);
+          J_adj_block(92, 92) = -7.7e-12*state[73]*Kokkos::exp(-2100.0/Temp);
           // J^T(CH4, OH): d(d[OH]/dt) / d[CH4]
-          J_adj_block(93, 73) = -2.15e-12*state(73)*Kokkos::exp(-1735.0/Temp);
+          J_adj_block(93, 73) = -2.15e-12*state[73]*Kokkos::exp(-1735.0/Temp);
           // J^T(CH4, C_O2): d(d[C_O2]/dt) / d[CH4]
-          J_adj_block(93, 75) = 2.15e-12*state(73)*Kokkos::exp(-1735.0/Temp);
+          J_adj_block(93, 75) = 2.15e-12*state[73]*Kokkos::exp(-1735.0/Temp);
           // J^T(CH4, CH4): d(d[CH4]/dt) / d[CH4]
-          J_adj_block(93, 93) = -2.15e-12*state(73)*Kokkos::exp(-1735.0/Temp);
+          J_adj_block(93, 93) = -2.15e-12*state[73]*Kokkos::exp(-1735.0/Temp);
       }
 #endif
 
 #ifdef MKPP_ENABLE_ADJOINT
       template <class StateView, class DeltaView, class RateView>
-      KOKKOS_INLINE_FUNCTION void compute_tlm(const StateView& state, const DeltaView& delta_C, RateView& dF_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
+      KOKKOS_INLINE_FUNCTION void compute_tlm(const StateView& state_view_, const DeltaView& delta_C, RateView& dF_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = 298.15, const double rh = 0.5, const double air_density = 2.46e+19) const {
           const double* jvals = jvals_view.data();
           const double Temp = temp;
           const double RH = rh;
           const double AirDensity = air_density;
           (void)RH;  // Reserved for future deliquescence modeling
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index.
+          double state[96];
+          state[0] = state_view_(0);
+          state[1] = state_view_(1);
+          state[2] = state_view_(2);
+          state[3] = state_view_(3);
+          state[4] = state_view_(4);
+          state[5] = state_view_(5);
+          state[6] = state_view_(6);
+          state[7] = state_view_(7);
+          state[8] = state_view_(8);
+          state[9] = state_view_(9);
+          state[10] = state_view_(10);
+          state[11] = state_view_(11);
+          state[12] = state_view_(12);
+          state[13] = state_view_(13);
+          state[14] = state_view_(14);
+          state[15] = state_view_(15);
+          state[16] = state_view_(16);
+          state[17] = state_view_(17);
+          state[18] = state_view_(18);
+          state[19] = state_view_(19);
+          state[20] = state_view_(20);
+          state[21] = state_view_(21);
+          state[22] = state_view_(22);
+          state[23] = state_view_(23);
+          state[24] = state_view_(24);
+          state[25] = state_view_(25);
+          state[26] = state_view_(26);
+          state[27] = state_view_(27);
+          state[28] = state_view_(28);
+          state[29] = state_view_(29);
+          state[30] = state_view_(30);
+          state[31] = state_view_(31);
+          state[32] = state_view_(32);
+          state[33] = state_view_(33);
+          state[34] = state_view_(34);
+          state[35] = state_view_(35);
+          state[36] = state_view_(36);
+          state[37] = state_view_(37);
+          state[38] = state_view_(38);
+          state[39] = state_view_(39);
+          state[40] = state_view_(40);
+          state[41] = state_view_(41);
+          state[42] = state_view_(42);
+          state[43] = state_view_(43);
+          state[44] = state_view_(44);
+          state[45] = state_view_(45);
+          state[46] = state_view_(46);
+          state[47] = state_view_(47);
+          state[48] = state_view_(48);
+          state[49] = state_view_(49);
+          state[50] = state_view_(50);
+          state[51] = state_view_(51);
+          state[52] = state_view_(52);
+          state[53] = state_view_(53);
+          state[54] = state_view_(54);
+          state[55] = state_view_(55);
+          state[56] = state_view_(56);
+          state[57] = state_view_(57);
+          state[58] = state_view_(58);
+          state[59] = state_view_(59);
+          state[60] = state_view_(60);
+          state[61] = state_view_(61);
+          state[62] = state_view_(62);
+          state[63] = state_view_(63);
+          state[64] = state_view_(64);
+          state[65] = state_view_(65);
+          state[66] = state_view_(66);
+          state[67] = state_view_(67);
+          state[68] = state_view_(68);
+          state[69] = state_view_(69);
+          state[70] = state_view_(70);
+          state[71] = state_view_(71);
+          state[72] = state_view_(72);
+          state[73] = state_view_(73);
+          state[74] = state_view_(74);
+          state[75] = state_view_(75);
+          state[76] = state_view_(76);
+          state[77] = state_view_(77);
+          state[78] = state_view_(78);
+          state[79] = state_view_(79);
+          state[80] = state_view_(80);
+          state[81] = state_view_(81);
+          state[82] = state_view_(82);
+          state[83] = state_view_(83);
+          state[84] = state_view_(84);
+          state[85] = state_view_(85);
+          state[86] = state_view_(86);
+          state[87] = state_view_(87);
+          state[88] = state_view_(88);
+          state[89] = state_view_(89);
+          state[90] = state_view_(90);
+          state[91] = state_view_(91);
+          state[92] = state_view_(92);
+          state[93] = state_view_(93);
+          state[94] = state_view_(94);
+          state[95] = state_view_(95);
           dF_block(0) = 0.0;
-          dF_block(0) += (-2.2e-10*state(38) - 2.2e-10*state(39) - 2e-18*state(31) - 9.14e-15*state(34)*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state(74)*Kokkos::exp(-600.0/Temp) - 7.86e-15*state(35)*Kokkos::exp(-1912.0/Temp) - 4.18e-18*state(27) - 1.36e-15*state(28)*Kokkos::exp(-2114.0/Temp) - 7.51e-16*state(29)*Kokkos::exp(-1520.0/Temp) - 1.8e-12*state(2)*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state(3)*Kokkos::exp(-2470.0/Temp) - 8e-12*state(71)*Kokkos::exp(-2060.0/Temp) - 1.9e-12*state(73)*Kokkos::exp(-1000.0/Temp) - 2.617e-15*state(45)*Kokkos::exp(-1640.0/Temp) - 5.022e-16*state(46)*Kokkos::exp(-461.0/Temp) - 1.08e-15*state(47)*Kokkos::exp(-821.0/Temp) - 1.0*jvals[2] - 1.0*jvals[3]) * delta_C(0);
-          dF_block(0) += (-1.8e-12*state(0)*Kokkos::exp(-1370.0/Temp)) * delta_C(2);
-          dF_block(0) += (-1.4e-13*state(0)*Kokkos::exp(-2470.0/Temp)) * delta_C(3);
-          dF_block(0) += (-4.18e-18*state(0)) * delta_C(27);
-          dF_block(0) += (-1.36e-15*state(0)*Kokkos::exp(-2114.0/Temp)) * delta_C(28);
-          dF_block(0) += (-7.51e-16*state(0)*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
-          dF_block(0) += (-2e-18*state(0)) * delta_C(31);
-          dF_block(0) += (-9.14e-15*state(0)*Kokkos::exp(-2580.0/Temp)) * delta_C(34);
-          dF_block(0) += (-7.86e-15*state(0)*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
-          dF_block(0) += (-2.2e-10*state(0)) * delta_C(38);
-          dF_block(0) += (-2.2e-10*state(0)) * delta_C(39);
-          dF_block(0) += (-2.617e-15*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(0) += (-5.022e-16*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(0) += (-1.08e-15*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(0) += (4.9010355073085e-27*state(88)*state(90)*Kokkos::pow(Temp, -2.8) - 8e-12*state(0)*Kokkos::exp(-2060.0/Temp)) * delta_C(71);
-          dF_block(0) += (-1.9e-12*state(0)*Kokkos::exp(-1000.0/Temp)) * delta_C(73);
-          dF_block(0) += (1.075e-13*state(82)*Kokkos::exp(1040.0/Temp) - 1.4e-14*state(0)*Kokkos::exp(-600.0/Temp)) * delta_C(74);
-          dF_block(0) += (1.075e-13*state(74)*Kokkos::exp(1040.0/Temp)) * delta_C(82);
-          dF_block(0) += (4.9010355073085e-27*state(90)*state(71)*Kokkos::pow(Temp, -2.8)) * delta_C(88);
-          dF_block(0) += (4.9010355073085e-27*state(88)*state(71)*Kokkos::pow(Temp, -2.8)) * delta_C(90);
+          dF_block(0) += (-2.2e-10*state[38] - 2.2e-10*state[39] - 2e-18*state[31] - 9.14e-15*state[34]*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state[74]*Kokkos::exp(-600.0/Temp) - 7.86e-15*state[35]*Kokkos::exp(-1912.0/Temp) - 4.18e-18*state[27] - 1.36e-15*state[28]*Kokkos::exp(-2114.0/Temp) - 7.51e-16*state[29]*Kokkos::exp(-1520.0/Temp) - 1.8e-12*state[2]*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state[3]*Kokkos::exp(-2470.0/Temp) - 8e-12*state[71]*Kokkos::exp(-2060.0/Temp) - 1.9e-12*state[73]*Kokkos::exp(-1000.0/Temp) - 2.617e-15*state[45]*Kokkos::exp(-1640.0/Temp) - 5.022e-16*state[46]*Kokkos::exp(-461.0/Temp) - 1.08e-15*state[47]*Kokkos::exp(-821.0/Temp) - 1.0*jvals[2] - 1.0*jvals[3]) * delta_C(0);
+          dF_block(0) += (-1.8e-12*state[0]*Kokkos::exp(-1370.0/Temp)) * delta_C(2);
+          dF_block(0) += (-1.4e-13*state[0]*Kokkos::exp(-2470.0/Temp)) * delta_C(3);
+          dF_block(0) += (-4.18e-18*state[0]) * delta_C(27);
+          dF_block(0) += (-1.36e-15*state[0]*Kokkos::exp(-2114.0/Temp)) * delta_C(28);
+          dF_block(0) += (-7.51e-16*state[0]*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
+          dF_block(0) += (-2e-18*state[0]) * delta_C(31);
+          dF_block(0) += (-9.14e-15*state[0]*Kokkos::exp(-2580.0/Temp)) * delta_C(34);
+          dF_block(0) += (-7.86e-15*state[0]*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
+          dF_block(0) += (-2.2e-10*state[0]) * delta_C(38);
+          dF_block(0) += (-2.2e-10*state[0]) * delta_C(39);
+          dF_block(0) += (-2.617e-15*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(0) += (-5.022e-16*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(0) += (-1.08e-15*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(0) += (4.9010355073085e-27*state[88]*state[90]*Kokkos::pow(Temp, -2.8) - 8e-12*state[0]*Kokkos::exp(-2060.0/Temp)) * delta_C(71);
+          dF_block(0) += (-1.9e-12*state[0]*Kokkos::exp(-1000.0/Temp)) * delta_C(73);
+          dF_block(0) += (1.075e-13*state[82]*Kokkos::exp(1040.0/Temp) - 1.4e-14*state[0]*Kokkos::exp(-600.0/Temp)) * delta_C(74);
+          dF_block(0) += (1.075e-13*state[74]*Kokkos::exp(1040.0/Temp)) * delta_C(82);
+          dF_block(0) += (4.9010355073085e-27*state[90]*state[71]*Kokkos::pow(Temp, -2.8)) * delta_C(88);
+          dF_block(0) += (4.9010355073085e-27*state[88]*state[71]*Kokkos::pow(Temp, -2.8)) * delta_C(90);
           dF_block(1) = 0.0;
-          dF_block(1) += (-2.9e-12*state(73)*Kokkos::exp(-160.0/Temp) - 1.0*jvals[8] - 2.2e-10) * delta_C(1);
-          dF_block(1) += (-2.9e-12*state(1)*Kokkos::exp(-160.0/Temp)) * delta_C(73);
-          dF_block(1) += (2.0*state(91)*state(74)*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state(91)*state(74)*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state(74)*(1.85e-33*state(88)*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp))) * delta_C(74);
-          dF_block(1) += (2.59e-38*state(91)*(state(74) * state(74))*Kokkos::exp(3180.0/Temp) + 1.85e-33*(state(74) * state(74))*Kokkos::exp(980.0/Temp)) * delta_C(88);
-          dF_block(1) += (1.0*(state(74) * state(74))*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 1.0*(state(74) * state(74))*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp))) * delta_C(91);
+          dF_block(1) += (-2.9e-12*state[73]*Kokkos::exp(-160.0/Temp) - 1.0*jvals[8] - 2.2e-10) * delta_C(1);
+          dF_block(1) += (-2.9e-12*state[1]*Kokkos::exp(-160.0/Temp)) * delta_C(73);
+          dF_block(1) += (2.0*state[91]*state[74]*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state[91]*state[74]*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 2.0*state[74]*(1.85e-33*state[88]*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp))) * delta_C(74);
+          dF_block(1) += (2.59e-38*state[91]*(state[74] * state[74])*Kokkos::exp(3180.0/Temp) + 1.85e-33*(state[74] * state[74])*Kokkos::exp(980.0/Temp)) * delta_C(88);
+          dF_block(1) += (1.0*(state[74] * state[74])*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 1.0*(state[74] * state[74])*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp))) * delta_C(91);
           dF_block(2) = 0.0;
-          dF_block(2) += (-1.8e-12*state(2)*Kokkos::exp(-1370.0/Temp)) * delta_C(0);
-          dF_block(2) += (-7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 9.19166118840122e-28*state(88)*state(71)*Kokkos::pow(Temp, -1.6) - 7.8e-12*state(82)*Kokkos::exp(300.0/Temp) - 2.8e-12*state(75)*Kokkos::exp(285.0/Temp) - 3.4e-12*state(74)*Kokkos::exp(270.0/Temp) - 1.32e-38*state(2)*state(90)*Kokkos::exp(530.0/Temp) - 1.8e-11*state(4)*Kokkos::exp(110.0/Temp) - 1.8e-12*state(0)*Kokkos::exp(-1370.0/Temp) - 1.25e-11*state(67)*Kokkos::exp(240.0/Temp) - 2.7e-12*state(78)*Kokkos::exp(360.0/Temp)) * delta_C(2);
-          dF_block(2) += (4.5e-14*state(4)*Kokkos::exp(-1260.0/Temp) + 6.5e-12*state(71)*Kokkos::exp(120.0/Temp)) * delta_C(3);
-          dF_block(2) += (-1.8e-11*state(2)*Kokkos::exp(110.0/Temp) + 4.5e-14*state(3)*Kokkos::exp(-1260.0/Temp) + 1.0*jvals[0]) * delta_C(4);
+          dF_block(2) += (-1.8e-12*state[2]*Kokkos::exp(-1370.0/Temp)) * delta_C(0);
+          dF_block(2) += (-7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 9.19166118840122e-28*state[88]*state[71]*Kokkos::pow(Temp, -1.6) - 7.8e-12*state[82]*Kokkos::exp(300.0/Temp) - 2.8e-12*state[75]*Kokkos::exp(285.0/Temp) - 3.4e-12*state[74]*Kokkos::exp(270.0/Temp) - 1.32e-38*state[2]*state[90]*Kokkos::exp(530.0/Temp) - 1.8e-11*state[4]*Kokkos::exp(110.0/Temp) - 1.8e-12*state[0]*Kokkos::exp(-1370.0/Temp) - 1.25e-11*state[67]*Kokkos::exp(240.0/Temp) - 2.7e-12*state[78]*Kokkos::exp(360.0/Temp)) * delta_C(2);
+          dF_block(2) += (4.5e-14*state[4]*Kokkos::exp(-1260.0/Temp) + 6.5e-12*state[71]*Kokkos::exp(120.0/Temp)) * delta_C(3);
+          dF_block(2) += (-1.8e-11*state[2]*Kokkos::exp(110.0/Temp) + 4.5e-14*state[3]*Kokkos::exp(-1260.0/Temp) + 1.0*jvals[0]) * delta_C(4);
           dF_block(2) += (1.0*jvals[4]) * delta_C(6);
-          dF_block(2) += (-1.25e-11*state(2)*Kokkos::exp(240.0/Temp)) * delta_C(67);
-          dF_block(2) += (-9.19166118840122e-28*state(88)*state(2)*Kokkos::pow(Temp, -1.6) + 6.5e-12*state(3)*Kokkos::exp(120.0/Temp)) * delta_C(71);
-          dF_block(2) += (-7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)) * delta_C(73);
-          dF_block(2) += (-3.4e-12*state(2)*Kokkos::exp(270.0/Temp)) * delta_C(74);
-          dF_block(2) += (-2.8e-12*state(2)*Kokkos::exp(285.0/Temp)) * delta_C(75);
-          dF_block(2) += (-2.7e-12*state(2)*Kokkos::exp(360.0/Temp)) * delta_C(78);
-          dF_block(2) += (-7.8e-12*state(2)*Kokkos::exp(300.0/Temp)) * delta_C(82);
-          dF_block(2) += (1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*state(73)*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state(2)*state(71)*Kokkos::pow(Temp, -1.6)) * delta_C(88);
-          dF_block(2) += (-6.6e-39*(state(2) * state(2))*Kokkos::exp(530.0/Temp)) * delta_C(90);
+          dF_block(2) += (-1.25e-11*state[2]*Kokkos::exp(240.0/Temp)) * delta_C(67);
+          dF_block(2) += (-9.19166118840122e-28*state[88]*state[2]*Kokkos::pow(Temp, -1.6) + 6.5e-12*state[3]*Kokkos::exp(120.0/Temp)) * delta_C(71);
+          dF_block(2) += (-7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)) * delta_C(73);
+          dF_block(2) += (-3.4e-12*state[2]*Kokkos::exp(270.0/Temp)) * delta_C(74);
+          dF_block(2) += (-2.8e-12*state[2]*Kokkos::exp(285.0/Temp)) * delta_C(75);
+          dF_block(2) += (-2.7e-12*state[2]*Kokkos::exp(360.0/Temp)) * delta_C(78);
+          dF_block(2) += (-7.8e-12*state[2]*Kokkos::exp(300.0/Temp)) * delta_C(82);
+          dF_block(2) += (1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*state[73]*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state[2]*state[71]*Kokkos::pow(Temp, -1.6)) * delta_C(88);
+          dF_block(2) += (-6.6e-39*(state[2] * state[2])*Kokkos::exp(530.0/Temp)) * delta_C(90);
           dF_block(3) = 0.0;
-          dF_block(3) += (1.8e-12*state(2)*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state(3)*Kokkos::exp(-2470.0/Temp)) * delta_C(0);
-          dF_block(3) += (9.19166118840122e-28*state(88)*state(71)*Kokkos::pow(Temp, -1.6) + 7.8e-12*state(82)*Kokkos::exp(300.0/Temp) + 2.8e-12*state(75)*Kokkos::exp(285.0/Temp) + 3.4e-12*state(74)*Kokkos::exp(270.0/Temp) + 1.32e-38*state(2)*state(90)*Kokkos::exp(530.0/Temp) + 3.6e-11*state(4)*Kokkos::exp(110.0/Temp) + 1.8e-12*state(0)*Kokkos::exp(-1370.0/Temp) + 1.25e-11*state(67)*Kokkos::exp(240.0/Temp) + 2.7e-12*state(78)*Kokkos::exp(360.0/Temp)) * delta_C(2);
-          dF_block(3) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 1.37e-11*state(83) - 2.3e-11*state(85)*Kokkos::exp(150.0/Temp) - 1.4e-13*state(0)*Kokkos::exp(-2470.0/Temp) - 6.5e-12*state(71)*Kokkos::exp(120.0/Temp) - 2.03512165410849e-09*state(67)*Kokkos::pow(Temp, -0.9) - 2.4e-11*state(87)) * delta_C(3);
-          dF_block(3) += (-2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) + 4e-12*state(82) + 1.3e-12*state(75) + 3.2e-12*state(74) + 5.6661e-13*state(35)*Kokkos::exp(-448.0/Temp) + 3.6e-11*state(2)*Kokkos::exp(110.0/Temp) + 3.4e-12*state(4)*Kokkos::exp(-2450.0/Temp) + 2e-11*state(73) + 2.840615e-13*state(46) + 2.3e-12*state(78) + 1.73484e-12*state(47)*Kokkos::exp(175.0/Temp) + 1.0*jvals[1]) * delta_C(4);
-          dF_block(3) += (2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)) * delta_C(5);
-          dF_block(3) += (2.7e-12*state(73)*Kokkos::exp(260.0/Temp) + 1.0*jvals[5]) * delta_C(6);
+          dF_block(3) += (1.8e-12*state[2]*Kokkos::exp(-1370.0/Temp) - 1.4e-13*state[3]*Kokkos::exp(-2470.0/Temp)) * delta_C(0);
+          dF_block(3) += (9.19166118840122e-28*state[88]*state[71]*Kokkos::pow(Temp, -1.6) + 7.8e-12*state[82]*Kokkos::exp(300.0/Temp) + 2.8e-12*state[75]*Kokkos::exp(285.0/Temp) + 3.4e-12*state[74]*Kokkos::exp(270.0/Temp) + 1.32e-38*state[2]*state[90]*Kokkos::exp(530.0/Temp) + 3.6e-11*state[4]*Kokkos::exp(110.0/Temp) + 1.8e-12*state[0]*Kokkos::exp(-1370.0/Temp) + 1.25e-11*state[67]*Kokkos::exp(240.0/Temp) + 2.7e-12*state[78]*Kokkos::exp(360.0/Temp)) * delta_C(2);
+          dF_block(3) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 1.37e-11*state[83] - 2.3e-11*state[85]*Kokkos::exp(150.0/Temp) - 1.4e-13*state[0]*Kokkos::exp(-2470.0/Temp) - 6.5e-12*state[71]*Kokkos::exp(120.0/Temp) - 2.03512165410849e-09*state[67]*Kokkos::pow(Temp, -0.9) - 2.4e-11*state[87]) * delta_C(3);
+          dF_block(3) += (-2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) + 4e-12*state[82] + 1.3e-12*state[75] + 3.2e-12*state[74] + 5.6661e-13*state[35]*Kokkos::exp(-448.0/Temp) + 3.6e-11*state[2]*Kokkos::exp(110.0/Temp) + 3.4e-12*state[4]*Kokkos::exp(-2450.0/Temp) + 2e-11*state[73] + 2.840615e-13*state[46] + 2.3e-12*state[78] + 1.73484e-12*state[47]*Kokkos::exp(175.0/Temp) + 1.0*jvals[1]) * delta_C(4);
+          dF_block(3) += (2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)) * delta_C(5);
+          dF_block(3) += (2.7e-12*state[73]*Kokkos::exp(260.0/Temp) + 1.0*jvals[5]) * delta_C(6);
           dF_block(3) += (1.0*jvals[6]) * delta_C(7);
-          dF_block(3) += (4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 1.5e-12*state(73)*Kokkos::exp(360.0/Temp) + 0.61*jvals[7]) * delta_C(8);
-          dF_block(3) += (5.6661e-13*state(4)*Kokkos::exp(-448.0/Temp)) * delta_C(35);
-          dF_block(3) += (2.840615e-13*state(4)) * delta_C(46);
-          dF_block(3) += (1.73484e-12*state(4)*Kokkos::exp(175.0/Temp)) * delta_C(47);
-          dF_block(3) += (2.6364e-12*state(73) + 1.0*jvals[26]) * delta_C(48);
-          dF_block(3) += (0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)) * delta_C(51);
+          dF_block(3) += (4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 1.5e-12*state[73]*Kokkos::exp(360.0/Temp) + 0.61*jvals[7]) * delta_C(8);
+          dF_block(3) += (5.6661e-13*state[4]*Kokkos::exp(-448.0/Temp)) * delta_C(35);
+          dF_block(3) += (2.840615e-13*state[4]) * delta_C(46);
+          dF_block(3) += (1.73484e-12*state[4]*Kokkos::exp(175.0/Temp)) * delta_C(47);
+          dF_block(3) += (2.6364e-12*state[73] + 1.0*jvals[26]) * delta_C(48);
+          dF_block(3) += (0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)) * delta_C(51);
           dF_block(3) += (2000000000000000.0*Kokkos::exp(-12800.0/Temp)) * delta_C(52);
           dF_block(3) += (7.9e+16*Kokkos::exp(-14000.0/Temp)) * delta_C(53);
           dF_block(3) += (1.6e+16*Kokkos::exp(-13486.0/Temp)) * delta_C(54);
-          dF_block(3) += (1.25e-11*state(2)*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state(3)*Kokkos::pow(Temp, -0.9)) * delta_C(67);
-          dF_block(3) += (-9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) + 9.19166118840122e-28*state(88)*state(2)*Kokkos::pow(Temp, -1.6) - 6.5e-12*state(3)*Kokkos::exp(120.0/Temp)) * delta_C(71);
-          dF_block(3) += (-2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) + 1.5e-12*state(8)*Kokkos::exp(360.0/Temp) + 2.7e-12*state(6)*Kokkos::exp(260.0/Temp) + 2e-11*state(4) + 2.6364e-12*state(48)) * delta_C(73);
-          dF_block(3) += (-1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) + 3.4e-12*state(2)*Kokkos::exp(270.0/Temp) + 3.2e-12*state(4)) * delta_C(74);
-          dF_block(3) += (2.8e-12*state(2)*Kokkos::exp(285.0/Temp) + 1.3e-12*state(4)) * delta_C(75);
-          dF_block(3) += (2.7e-12*state(2)*Kokkos::exp(360.0/Temp) + 2.3e-12*state(4)) * delta_C(78);
-          dF_block(3) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) + 7.8e-12*state(2)*Kokkos::exp(300.0/Temp) + 4e-12*state(4)) * delta_C(82);
-          dF_block(3) += (-1.37e-11*state(3)) * delta_C(83);
-          dF_block(3) += (-2.3e-11*state(3)*Kokkos::exp(150.0/Temp)) * delta_C(85);
-          dF_block(3) += (-2.4e-11*state(3)) * delta_C(87);
-          dF_block(3) += (-6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(51)*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*state(3)*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp))/((2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(4)*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp))/((1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(5)*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(8)*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(73)*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*state(3)*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(71)*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 9.19166118840122e-28*state(2)*state(71)*Kokkos::pow(Temp, -1.6)) * delta_C(88);
-          dF_block(3) += (6.6e-39*(state(2) * state(2))*Kokkos::exp(530.0/Temp)) * delta_C(90);
+          dF_block(3) += (1.25e-11*state[2]*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state[3]*Kokkos::pow(Temp, -0.9)) * delta_C(67);
+          dF_block(3) += (-9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) + 9.19166118840122e-28*state[88]*state[2]*Kokkos::pow(Temp, -1.6) - 6.5e-12*state[3]*Kokkos::exp(120.0/Temp)) * delta_C(71);
+          dF_block(3) += (-2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) + 1.5e-12*state[8]*Kokkos::exp(360.0/Temp) + 2.7e-12*state[6]*Kokkos::exp(260.0/Temp) + 2e-11*state[4] + 2.6364e-12*state[48]) * delta_C(73);
+          dF_block(3) += (-1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) + 3.4e-12*state[2]*Kokkos::exp(270.0/Temp) + 3.2e-12*state[4]) * delta_C(74);
+          dF_block(3) += (2.8e-12*state[2]*Kokkos::exp(285.0/Temp) + 1.3e-12*state[4]) * delta_C(75);
+          dF_block(3) += (2.7e-12*state[2]*Kokkos::exp(360.0/Temp) + 2.3e-12*state[4]) * delta_C(78);
+          dF_block(3) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) + 7.8e-12*state[2]*Kokkos::exp(300.0/Temp) + 4e-12*state[4]) * delta_C(82);
+          dF_block(3) += (-1.37e-11*state[3]) * delta_C(83);
+          dF_block(3) += (-2.3e-11*state[3]*Kokkos::exp(150.0/Temp)) * delta_C(85);
+          dF_block(3) += (-2.4e-11*state[3]) * delta_C(87);
+          dF_block(3) += (-6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[51]*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*state[3]*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp))/((2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[4]*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp))/((1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[5]*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[8]*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[73]*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*state[3]*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[71]*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 9.19166118840122e-28*state[2]*state[71]*Kokkos::pow(Temp, -1.6)) * delta_C(88);
+          dF_block(3) += (6.6e-39*(state[2] * state[2])*Kokkos::exp(530.0/Temp)) * delta_C(90);
           dF_block(4) = 0.0;
-          dF_block(4) += (1.4e-13*state(3)*Kokkos::exp(-2470.0/Temp)) * delta_C(0);
-          dF_block(4) += (-1.8e-11*state(4)*Kokkos::exp(110.0/Temp)) * delta_C(2);
-          dF_block(4) += (-2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 4.5e-14*state(4)*Kokkos::exp(-1260.0/Temp) + 1.4e-13*state(0)*Kokkos::exp(-2470.0/Temp)) * delta_C(3);
-          dF_block(4) += (-2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp) - 2.2e-10*state(39) - 1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) - 4e-12*state(82) - 1.37e-11*state(25) - 1.3e-12*state(75) - 4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 2.8e-12*state(22)*Kokkos::exp(-2376.0/Temp) - 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) - 4e-12*state(74) - 3.03e-12*state(35)*Kokkos::exp(-448.0/Temp) - 1e-13*state(27) - 1.5e-12*state(28)*Kokkos::exp(-1726.0/Temp) - 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp) - 1.8e-11*state(2)*Kokkos::exp(110.0/Temp) - 4.5e-14*state(3)*Kokkos::exp(-1260.0/Temp) - 3.4e-12*state(4)*Kokkos::exp(-2450.0/Temp) - 2e-11*state(73) - 4.453e-14*state(45)*Kokkos::exp(-376.0/Temp) - 7.265e-13*state(46) - 3.78e-12*state(50) - 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp) - 2.3e-12*state(78) - 3.66e-12*state(47)*Kokkos::exp(175.0/Temp) - 1.0*jvals[0] - 1.0*jvals[1]) * delta_C(4);
-          dF_block(4) += (2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)) * delta_C(5);
-          dF_block(4) += (1.0*state(73)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp))) * delta_C(7);
+          dF_block(4) += (1.4e-13*state[3]*Kokkos::exp(-2470.0/Temp)) * delta_C(0);
+          dF_block(4) += (-1.8e-11*state[4]*Kokkos::exp(110.0/Temp)) * delta_C(2);
+          dF_block(4) += (-2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 4.5e-14*state[4]*Kokkos::exp(-1260.0/Temp) + 1.4e-13*state[0]*Kokkos::exp(-2470.0/Temp)) * delta_C(3);
+          dF_block(4) += (-2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp) - 2.2e-10*state[39] - 1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) - 4e-12*state[82] - 1.37e-11*state[25] - 1.3e-12*state[75] - 4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 2.8e-12*state[22]*Kokkos::exp(-2376.0/Temp) - 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) - 4e-12*state[74] - 3.03e-12*state[35]*Kokkos::exp(-448.0/Temp) - 1e-13*state[27] - 1.5e-12*state[28]*Kokkos::exp(-1726.0/Temp) - 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp) - 1.8e-11*state[2]*Kokkos::exp(110.0/Temp) - 4.5e-14*state[3]*Kokkos::exp(-1260.0/Temp) - 3.4e-12*state[4]*Kokkos::exp(-2450.0/Temp) - 2e-11*state[73] - 4.453e-14*state[45]*Kokkos::exp(-376.0/Temp) - 7.265e-13*state[46] - 3.78e-12*state[50] - 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp) - 2.3e-12*state[78] - 3.66e-12*state[47]*Kokkos::exp(175.0/Temp) - 1.0*jvals[0] - 1.0*jvals[1]) * delta_C(4);
+          dF_block(4) += (2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)) * delta_C(5);
+          dF_block(4) += (1.0*state[73]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp))) * delta_C(7);
           dF_block(4) += (0.39*jvals[7]) * delta_C(8);
-          dF_block(4) += (-2e-12*state(4)*Kokkos::exp(-2431.0/Temp)) * delta_C(12);
-          dF_block(4) += (-1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp)) * delta_C(13);
-          dF_block(4) += (-1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp)) * delta_C(14);
-          dF_block(4) += (-2.8e-12*state(4)*Kokkos::exp(-2376.0/Temp)) * delta_C(22);
-          dF_block(4) += (-1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp)) * delta_C(23);
-          dF_block(4) += (-1.37e-11*state(4)) * delta_C(25);
-          dF_block(4) += (-1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp)) * delta_C(26);
-          dF_block(4) += (-1e-13*state(4)) * delta_C(27);
-          dF_block(4) += (-1.5e-12*state(4)*Kokkos::exp(-1726.0/Temp)) * delta_C(28);
-          dF_block(4) += (-4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp)) * delta_C(34);
-          dF_block(4) += (-3.03e-12*state(4)*Kokkos::exp(-448.0/Temp)) * delta_C(35);
-          dF_block(4) += (-2.2e-10*state(4)) * delta_C(39);
-          dF_block(4) += (-4.453e-14*state(4)*Kokkos::exp(-376.0/Temp)) * delta_C(45);
-          dF_block(4) += (-7.265e-13*state(4)) * delta_C(46);
-          dF_block(4) += (-3.66e-12*state(4)*Kokkos::exp(175.0/Temp)) * delta_C(47);
-          dF_block(4) += (-3.78e-12*state(4)) * delta_C(50);
-          dF_block(4) += (9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)) * delta_C(71);
-          dF_block(4) += (1.0*state(7)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 2e-11*state(4)) * delta_C(73);
-          dF_block(4) += (-4e-12*state(4)) * delta_C(74);
-          dF_block(4) += (-1.3e-12*state(4)) * delta_C(75);
-          dF_block(4) += (-2.3e-12*state(4)) * delta_C(78);
-          dF_block(4) += (-4e-12*state(4)) * delta_C(82);
-          dF_block(4) += (3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(4)*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp))/((1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(5)*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(71)*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0, 2) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) + 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.0*state(7)*state(73)*(-8.80487804878049e-51*state(88)*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0))) * delta_C(88);
+          dF_block(4) += (-2e-12*state[4]*Kokkos::exp(-2431.0/Temp)) * delta_C(12);
+          dF_block(4) += (-1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp)) * delta_C(13);
+          dF_block(4) += (-1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp)) * delta_C(14);
+          dF_block(4) += (-2.8e-12*state[4]*Kokkos::exp(-2376.0/Temp)) * delta_C(22);
+          dF_block(4) += (-1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp)) * delta_C(23);
+          dF_block(4) += (-1.37e-11*state[4]) * delta_C(25);
+          dF_block(4) += (-1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp)) * delta_C(26);
+          dF_block(4) += (-1e-13*state[4]) * delta_C(27);
+          dF_block(4) += (-1.5e-12*state[4]*Kokkos::exp(-1726.0/Temp)) * delta_C(28);
+          dF_block(4) += (-4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp)) * delta_C(34);
+          dF_block(4) += (-3.03e-12*state[4]*Kokkos::exp(-448.0/Temp)) * delta_C(35);
+          dF_block(4) += (-2.2e-10*state[4]) * delta_C(39);
+          dF_block(4) += (-4.453e-14*state[4]*Kokkos::exp(-376.0/Temp)) * delta_C(45);
+          dF_block(4) += (-7.265e-13*state[4]) * delta_C(46);
+          dF_block(4) += (-3.66e-12*state[4]*Kokkos::exp(175.0/Temp)) * delta_C(47);
+          dF_block(4) += (-3.78e-12*state[4]) * delta_C(50);
+          dF_block(4) += (9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)) * delta_C(71);
+          dF_block(4) += (1.0*state[7]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 2e-11*state[4]) * delta_C(73);
+          dF_block(4) += (-4e-12*state[4]) * delta_C(74);
+          dF_block(4) += (-1.3e-12*state[4]) * delta_C(75);
+          dF_block(4) += (-2.3e-12*state[4]) * delta_C(78);
+          dF_block(4) += (-4e-12*state[4]) * delta_C(82);
+          dF_block(4) += (3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[4]*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0, 2) - 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) - 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp))/((1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[5]*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) + 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) + 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[71]*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0, 2) + 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) + 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.0*state[7]*state[73]*(-8.80487804878049e-51*state[88]*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0))) * delta_C(88);
           dF_block(5) = 0.0;
-          dF_block(5) += (2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)) * delta_C(3);
-          dF_block(5) += (2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)) * delta_C(4);
-          dF_block(5) += (-2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 2.6e-22*state(91)) * delta_C(5);
-          dF_block(5) += (-3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(4)*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0, 2) + 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)/(1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0) + 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(4)*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp))/((1.4e-18*state(88)*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state(88)*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(5)*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) - 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(5)*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state(88)*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
-          dF_block(5) += (-2.6e-22*state(5)) * delta_C(91);
+          dF_block(5) += (2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)) * delta_C(3);
+          dF_block(5) += (2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)) * delta_C(4);
+          dF_block(5) += (-2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 2.6e-22*state[91]) * delta_C(5);
+          dF_block(5) += (-3.92e-48*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[4]*Kokkos::exp(7.2/Temp)/Kokkos::pow(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0, 2) + 2.8e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)/(1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0) + 4.47164309881952e-30*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[4]*Kokkos::exp(3.5/Temp)*Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp))/((1.4e-18*state[88]*Kokkos::exp(3.7/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.4e-18*state[88]*Kokkos::exp(3.7/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 2.66481679740968e-39*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[5]*Kokkos::pow(Temp, 7.1)*Kokkos::exp(10920.0/Temp)/Kokkos::pow(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0, 2) - 2.13833433033195e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)/(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0) - 3.41495283971347e-12*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[5]*Kokkos::pow(Temp, 3.5)*Kokkos::exp(11000.0/Temp)*Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp))/(Kokkos::pow(Kokkos::pow(Kokkos::log(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(1.24621148321367e-27*state[88]*Kokkos::pow(Temp, 3.6)*Kokkos::exp(-80.0/Temp) + 1.0)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(5) += (-2.6e-22*state[5]) * delta_C(91);
           dF_block(6) = 0.0;
-          dF_block(6) += (7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)) * delta_C(2);
-          dF_block(6) += (-2.7e-12*state(73)*Kokkos::exp(260.0/Temp) - 1.0*jvals[4] - 1.0*jvals[5]) * delta_C(6);
-          dF_block(6) += (7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 2.7e-12*state(6)*Kokkos::exp(260.0/Temp)) * delta_C(73);
-          dF_block(6) += (-1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*state(73)*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0, 2) + 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) + 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(6) += (7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)) * delta_C(2);
+          dF_block(6) += (-2.7e-12*state[73]*Kokkos::exp(260.0/Temp) - 1.0*jvals[4] - 1.0*jvals[5]) * delta_C(6);
+          dF_block(6) += (7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 2.7e-12*state[6]*Kokkos::exp(260.0/Temp)) * delta_C(73);
+          dF_block(6) += (-1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*state[73]*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0, 2) + 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) + 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
           dF_block(7) = 0.0;
-          dF_block(7) += (2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)) * delta_C(3);
-          dF_block(7) += (1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp) + 1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) + 1.37e-11*state(25) + 2.8e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) + 8e-13*state(74) + 1.5e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp) + 3.78e-12*state(50) + 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp)) * delta_C(4);
-          dF_block(7) += (5.2e-22*state(91)) * delta_C(5);
-          dF_block(7) += (-1.0*state(73)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.0*jvals[6] - 2.2e-10) * delta_C(7);
-          dF_block(7) += (2e-12*state(4)*Kokkos::exp(-2431.0/Temp)) * delta_C(12);
-          dF_block(7) += (1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp)) * delta_C(13);
-          dF_block(7) += (1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp)) * delta_C(14);
-          dF_block(7) += (2.8e-12*state(4)*Kokkos::exp(-2376.0/Temp)) * delta_C(22);
-          dF_block(7) += (1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp)) * delta_C(23);
-          dF_block(7) += (1.37e-11*state(4)) * delta_C(25);
-          dF_block(7) += (1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp)) * delta_C(26);
-          dF_block(7) += (1.5e-14*state(4)) * delta_C(27);
-          dF_block(7) += (7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp)) * delta_C(28);
-          dF_block(7) += (3.78e-12*state(4)) * delta_C(50);
-          dF_block(7) += (2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 1.0*state(7)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp))) * delta_C(73);
-          dF_block(7) += (8e-13*state(4)) * delta_C(74);
-          dF_block(7) += (-3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(73)*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0, 2) + 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) + 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 1.0*state(7)*state(73)*(-8.80487804878049e-51*state(88)*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0))) * delta_C(88);
-          dF_block(7) += (5.2e-22*state(5)) * delta_C(91);
+          dF_block(7) += (2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)) * delta_C(3);
+          dF_block(7) += (1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp) + 1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) + 1.37e-11*state[25] + 2.8e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) + 8e-13*state[74] + 1.5e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp) + 3.78e-12*state[50] + 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp)) * delta_C(4);
+          dF_block(7) += (5.2e-22*state[91]) * delta_C(5);
+          dF_block(7) += (-1.0*state[73]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.0*jvals[6] - 2.2e-10) * delta_C(7);
+          dF_block(7) += (2e-12*state[4]*Kokkos::exp(-2431.0/Temp)) * delta_C(12);
+          dF_block(7) += (1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp)) * delta_C(13);
+          dF_block(7) += (1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp)) * delta_C(14);
+          dF_block(7) += (2.8e-12*state[4]*Kokkos::exp(-2376.0/Temp)) * delta_C(22);
+          dF_block(7) += (1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp)) * delta_C(23);
+          dF_block(7) += (1.37e-11*state[4]) * delta_C(25);
+          dF_block(7) += (1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp)) * delta_C(26);
+          dF_block(7) += (1.5e-14*state[4]) * delta_C(27);
+          dF_block(7) += (7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp)) * delta_C(28);
+          dF_block(7) += (3.78e-12*state[4]) * delta_C(50);
+          dF_block(7) += (2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 1.0*state[7]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp))) * delta_C(73);
+          dF_block(7) += (8e-13*state[4]) * delta_C(74);
+          dF_block(7) += (-3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[73]*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0, 2) + 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) + 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 1.0*state[7]*state[73]*(-8.80487804878049e-51*state[88]*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0))) * delta_C(88);
+          dF_block(7) += (5.2e-22*state[5]) * delta_C(91);
           dF_block(8) = 0.0;
-          dF_block(8) += (1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)) * delta_C(3);
-          dF_block(8) += (-4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) - 1.5e-12*state(73)*Kokkos::exp(360.0/Temp) - 1.0*jvals[7]) * delta_C(8);
-          dF_block(8) += (-1.5e-12*state(8)*Kokkos::exp(360.0/Temp)) * delta_C(73);
-          dF_block(8) += (1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)) * delta_C(74);
-          dF_block(8) += (2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(8)*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0, 2) - 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) - 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*state(3)*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0, 2) + 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) + 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(8) += (1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)) * delta_C(3);
+          dF_block(8) += (-4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) - 1.5e-12*state[73]*Kokkos::exp(360.0/Temp) - 1.0*jvals[7]) * delta_C(8);
+          dF_block(8) += (-1.5e-12*state[8]*Kokkos::exp(360.0/Temp)) * delta_C(73);
+          dF_block(8) += (1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)) * delta_C(74);
+          dF_block(8) += (2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[8]*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0, 2) - 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) - 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*state[3]*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0, 2) + 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) + 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
           dF_block(9) = 0.0;
-          dF_block(9) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 4.4e-10) * delta_C(9);
-          dF_block(9) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(73);
-          dF_block(9) += (8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(9) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 4.4e-10) * delta_C(9);
+          dF_block(9) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(73);
+          dF_block(9) += (8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
           dF_block(10) = 0.0;
-          dF_block(10) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 2.2e-10) * delta_C(9);
+          dF_block(10) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 2.2e-10) * delta_C(9);
           dF_block(10) += (-2.2e-10) * delta_C(10);
-          dF_block(10) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(73);
-          dF_block(10) += (-8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(10) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(73);
+          dF_block(10) += (-8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
           dF_block(11) = 0.0;
-          dF_block(11) += (3.3e-10*state(38) + 1.122e-10*state(39) + 3e-18*state(31) + 4.57e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 2.1615e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 2.08164e-18*state(27) + 6.12e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 3.56725e-16*state(29)*Kokkos::exp(-1520.0/Temp) + 9.02865e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.33083e-16*state(46)*Kokkos::exp(-461.0/Temp) + 1.6956e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(11) += (3.528e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) + 5.72e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp)) * delta_C(4);
-          dF_block(11) += (-1.0*state(73)*(3.19e-33*state(88) + 1.3e-13)) * delta_C(11);
-          dF_block(11) += (2e-12*state(4)*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state(73)*Kokkos::exp(20.0/Temp) + 1.0*jvals[10] + 1.0*jvals[9]) * delta_C(12);
+          dF_block(11) += (3.3e-10*state[38] + 1.122e-10*state[39] + 3e-18*state[31] + 4.57e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 2.1615e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 2.08164e-18*state[27] + 6.12e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 3.56725e-16*state[29]*Kokkos::exp(-1520.0/Temp) + 9.02865e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.33083e-16*state[46]*Kokkos::exp(-461.0/Temp) + 1.6956e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(11) += (3.528e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) + 5.72e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp) + 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp)) * delta_C(4);
+          dF_block(11) += (-1.0*state[73]*(3.19e-33*state[88] + 1.3e-13)) * delta_C(11);
+          dF_block(11) += (2e-12*state[4]*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state[73]*Kokkos::exp(20.0/Temp) + 1.0*jvals[10] + 1.0*jvals[9]) * delta_C(12);
           dF_block(11) += (1.0*jvals[11]) * delta_C(13);
-          dF_block(11) += (6.8e-13*state(73) + 1.0*jvals[12]) * delta_C(14);
-          dF_block(11) += (3.528e-12*state(4)*Kokkos::exp(-2376.0/Temp) + 1.386e-11*state(73) + 2.0*jvals[17] + 1.0*jvals[18]) * delta_C(22);
-          dF_block(11) += (1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state(73) + 1.0*jvals[19]) * delta_C(23);
-          dF_block(11) += (5.72e-14*state(4) + 2.08164e-18*state(0) + 2.07984e-11*state(73) + 1.233*jvals[24]) * delta_C(27);
-          dF_block(11) += (7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp) + 6.12e-16*state(0)*Kokkos::exp(-2114.0/Temp) + 7.7376e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.67*jvals[22]) * delta_C(28);
-          dF_block(11) += (3.56725e-16*state(0)*Kokkos::exp(-1520.0/Temp) + 0.7*jvals[23]) * delta_C(29);
-          dF_block(11) += (3e-18*state(0) + 5e-11*state(73)) * delta_C(31);
+          dF_block(11) += (6.8e-13*state[73] + 1.0*jvals[12]) * delta_C(14);
+          dF_block(11) += (3.528e-12*state[4]*Kokkos::exp(-2376.0/Temp) + 1.386e-11*state[73] + 2.0*jvals[17] + 1.0*jvals[18]) * delta_C(22);
+          dF_block(11) += (1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state[73] + 1.0*jvals[19]) * delta_C(23);
+          dF_block(11) += (5.72e-14*state[4] + 2.08164e-18*state[0] + 2.07984e-11*state[73] + 1.233*jvals[24]) * delta_C(27);
+          dF_block(11) += (7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp) + 6.12e-16*state[0]*Kokkos::exp(-2114.0/Temp) + 7.7376e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.67*jvals[22]) * delta_C(28);
+          dF_block(11) += (3.56725e-16*state[0]*Kokkos::exp(-1520.0/Temp) + 0.7*jvals[23]) * delta_C(29);
+          dF_block(11) += (3e-18*state[0] + 5e-11*state[73]) * delta_C(31);
           dF_block(11) += (1.0*jvals[27]) * delta_C(32);
           dF_block(11) += (1.0*jvals[28]) * delta_C(33);
-          dF_block(11) += (4.57e-15*state(0)*Kokkos::exp(-2580.0/Temp) + 5.1064e-12*state(71)*Kokkos::exp(-792.0/Temp)) * delta_C(34);
-          dF_block(11) += (2.1615e-15*state(0)*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
-          dF_block(11) += (3.3e-10*state(0) + 3.87891e-12*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(11) += (1.122e-10*state(0)) * delta_C(39);
-          dF_block(11) += (1.1892e-14*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(11) += (9.02865e-16*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(11) += (1.33083e-16*state(0)*Kokkos::exp(-461.0/Temp) + 2.502e-13*state(71)) * delta_C(46);
-          dF_block(11) += (1.6956e-16*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(11) += (5.1064e-12*state(34)*Kokkos::exp(-792.0/Temp) + 2.502e-13*state(46)) * delta_C(71);
-          dF_block(11) += (1.1892e-14*state(41)*Kokkos::exp(-91.0/Temp) + 3.87891e-12*state(38)*Kokkos::exp(-671.0/Temp) - 1.0*state(11)*(3.19e-33*state(88) + 1.3e-13) + 5e-11*state(31) + 1.386e-11*state(22) + 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) + 2.07984e-11*state(27) + 7.7376e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.5e-11*state(23) + 6.8e-13*state(14)) * delta_C(73);
-          dF_block(11) += (-3.19e-33*state(11)*state(73)) * delta_C(88);
+          dF_block(11) += (4.57e-15*state[0]*Kokkos::exp(-2580.0/Temp) + 5.1064e-12*state[71]*Kokkos::exp(-792.0/Temp)) * delta_C(34);
+          dF_block(11) += (2.1615e-15*state[0]*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
+          dF_block(11) += (3.3e-10*state[0] + 3.87891e-12*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(11) += (1.122e-10*state[0]) * delta_C(39);
+          dF_block(11) += (1.1892e-14*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(11) += (9.02865e-16*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(11) += (1.33083e-16*state[0]*Kokkos::exp(-461.0/Temp) + 2.502e-13*state[71]) * delta_C(46);
+          dF_block(11) += (1.6956e-16*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(11) += (5.1064e-12*state[34]*Kokkos::exp(-792.0/Temp) + 2.502e-13*state[46]) * delta_C(71);
+          dF_block(11) += (1.1892e-14*state[41]*Kokkos::exp(-91.0/Temp) + 3.87891e-12*state[38]*Kokkos::exp(-671.0/Temp) - 1.0*state[11]*(3.19e-33*state[88] + 1.3e-13) + 5e-11*state[31] + 1.386e-11*state[22] + 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) + 2.07984e-11*state[27] + 7.7376e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.5e-11*state[23] + 6.8e-13*state[14]) * delta_C(73);
+          dF_block(11) += (-3.19e-33*state[11]*state[73]) * delta_C(88);
           dF_block(12) = 0.0;
-          dF_block(12) += (1.1e-10*state(39) + 9.14e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 4.65312e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 5.225e-19*state(27) + 2.72e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 7.51e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 1.3085e-15*state(45)*Kokkos::exp(-1640.0/Temp) + 1.350918e-16*state(46)*Kokkos::exp(-461.0/Temp) + 2.538e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(12) += (2.8e-12*state(75)*Kokkos::exp(285.0/Temp)) * delta_C(2);
-          dF_block(12) += (1.3e-12*state(75) - 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) + 2.27e-14*state(27) + 5.73935e-14*state(46)) * delta_C(4);
-          dF_block(12) += (-9.7e-15*state(74)*Kokkos::exp(625.0/Temp) - 2e-12*state(4)*Kokkos::exp(-2431.0/Temp) - 8.6e-12*state(73)*Kokkos::exp(20.0/Temp) - 1.0*jvals[10] - 1.0*jvals[9]) * delta_C(12);
-          dF_block(12) += (1.1e-12*state(73)*Kokkos::exp(-520.0/Temp)) * delta_C(15);
-          dF_block(12) += (1.66111111111111e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
-          dF_block(12) += (3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
+          dF_block(12) += (1.1e-10*state[39] + 9.14e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 4.65312e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 5.225e-19*state[27] + 2.72e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 7.51e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 1.3085e-15*state[45]*Kokkos::exp(-1640.0/Temp) + 1.350918e-16*state[46]*Kokkos::exp(-461.0/Temp) + 2.538e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(12) += (2.8e-12*state[75]*Kokkos::exp(285.0/Temp)) * delta_C(2);
+          dF_block(12) += (1.3e-12*state[75] - 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) + 2.27e-14*state[27] + 5.73935e-14*state[46]) * delta_C(4);
+          dF_block(12) += (-9.7e-15*state[74]*Kokkos::exp(625.0/Temp) - 2e-12*state[4]*Kokkos::exp(-2431.0/Temp) - 8.6e-12*state[73]*Kokkos::exp(20.0/Temp) - 1.0*jvals[10] - 1.0*jvals[9]) * delta_C(12);
+          dF_block(12) += (1.1e-12*state[73]*Kokkos::exp(-520.0/Temp)) * delta_C(15);
+          dF_block(12) += (1.66111111111111e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
+          dF_block(12) += (3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
           dF_block(12) += (1.0*jvals[18]) * delta_C(22);
-          dF_block(12) += (2.27e-14*state(4) + 5.225e-19*state(0) + 3.4045e-12*state(73) + 0.3*jvals[24]) * delta_C(27);
-          dF_block(12) += (2.72e-16*state(0)*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.67*jvals[22]) * delta_C(28);
-          dF_block(12) += (7.51e-17*state(0)*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
-          dF_block(12) += (3.195e-12*state(73) + 0.506*jvals[25]) * delta_C(30);
-          dF_block(12) += (9.14e-15*state(0)*Kokkos::exp(-2580.0/Temp) + 1.9864e-12*state(71)*Kokkos::exp(-792.0/Temp) + 3.1556e-12*state(73)*Kokkos::exp(438.0/Temp)) * delta_C(34);
-          dF_block(12) += (4.65312e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state(71) + 1.56e-11*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(12) += (9.4752e-13*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(12) += (1.1e-10*state(0) + 2.1648e-10*state(73)) * delta_C(39);
-          dF_block(12) += (2.6494e-13*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(12) += (1.42704e-13*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(12) += (2.8912e-13*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(12) += (1.3085e-15*state(0)*Kokkos::exp(-1640.0/Temp) + 5.19354e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(12) += (5.73935e-14*state(4) + 1.350918e-16*state(0)*Kokkos::exp(-461.0/Temp) + 4.25292e-12*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(12) += (2.538e-16*state(0)*Kokkos::exp(-821.0/Temp) + 5.0508e-12*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(12) += (7.8e-14*state(73) + 0.134*jvals[26]) * delta_C(48);
-          dF_block(12) += (1.9864e-12*state(34)*Kokkos::exp(-792.0/Temp) + 8.64e-12*state(35)) * delta_C(71);
-          dF_block(12) += (1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 2.6494e-13*state(40)*Kokkos::exp(-434.0/Temp) + 1.42704e-13*state(41)*Kokkos::exp(-91.0/Temp) + 2.8912e-13*state(42)*Kokkos::exp(-52.0/Temp) + 9.4752e-13*state(38)*Kokkos::exp(-671.0/Temp) + 2.1648e-10*state(39) + 1.015e-12*state(76)*Kokkos::exp(190.0/Temp) + 3.1556e-12*state(34)*Kokkos::exp(438.0/Temp) - 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) + 1.56e-11*state(35)*Kokkos::exp(408.0/Temp) + 3.4045e-12*state(27) + 1.66111111111111e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 1.5624e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.242e-12*state(29)*Kokkos::exp(453.0/Temp) + 5.19354e-12*state(45)*Kokkos::exp(451.0/Temp) + 4.25292e-12*state(46)*Kokkos::exp(384.0/Temp) + 3.195e-12*state(30) + 7.8e-14*state(48) + 5.0508e-12*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(12) += (-9.7e-15*state(12)*Kokkos::exp(625.0/Temp)) * delta_C(74);
-          dF_block(12) += (1.8e-12*state(82)*Kokkos::exp(500.0/Temp) + 4.9e-14*state(75)*Kokkos::exp(710.0/Temp) + 2.36e-12*state(75)*Kokkos::exp(-509.0/Temp) + 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) + 1.3e-12*state(4) + 1.5e-13*state(78)) * delta_C(75);
-          dF_block(12) += (1.015e-12*state(73)*Kokkos::exp(190.0/Temp) + 1.0*jvals[15]) * delta_C(76);
-          dF_block(12) += (1.5e-13*state(75)) * delta_C(78);
+          dF_block(12) += (2.27e-14*state[4] + 5.225e-19*state[0] + 3.4045e-12*state[73] + 0.3*jvals[24]) * delta_C(27);
+          dF_block(12) += (2.72e-16*state[0]*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.67*jvals[22]) * delta_C(28);
+          dF_block(12) += (7.51e-17*state[0]*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(12) += (3.195e-12*state[73] + 0.506*jvals[25]) * delta_C(30);
+          dF_block(12) += (9.14e-15*state[0]*Kokkos::exp(-2580.0/Temp) + 1.9864e-12*state[71]*Kokkos::exp(-792.0/Temp) + 3.1556e-12*state[73]*Kokkos::exp(438.0/Temp)) * delta_C(34);
+          dF_block(12) += (4.65312e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state[71] + 1.56e-11*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(12) += (9.4752e-13*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(12) += (1.1e-10*state[0] + 2.1648e-10*state[73]) * delta_C(39);
+          dF_block(12) += (2.6494e-13*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(12) += (1.42704e-13*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(12) += (2.8912e-13*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(12) += (1.3085e-15*state[0]*Kokkos::exp(-1640.0/Temp) + 5.19354e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(12) += (5.73935e-14*state[4] + 1.350918e-16*state[0]*Kokkos::exp(-461.0/Temp) + 4.25292e-12*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(12) += (2.538e-16*state[0]*Kokkos::exp(-821.0/Temp) + 5.0508e-12*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(12) += (7.8e-14*state[73] + 0.134*jvals[26]) * delta_C(48);
+          dF_block(12) += (1.9864e-12*state[34]*Kokkos::exp(-792.0/Temp) + 8.64e-12*state[35]) * delta_C(71);
+          dF_block(12) += (1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 2.6494e-13*state[40]*Kokkos::exp(-434.0/Temp) + 1.42704e-13*state[41]*Kokkos::exp(-91.0/Temp) + 2.8912e-13*state[42]*Kokkos::exp(-52.0/Temp) + 9.4752e-13*state[38]*Kokkos::exp(-671.0/Temp) + 2.1648e-10*state[39] + 1.015e-12*state[76]*Kokkos::exp(190.0/Temp) + 3.1556e-12*state[34]*Kokkos::exp(438.0/Temp) - 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) + 1.56e-11*state[35]*Kokkos::exp(408.0/Temp) + 3.4045e-12*state[27] + 1.66111111111111e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 1.5624e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.242e-12*state[29]*Kokkos::exp(453.0/Temp) + 5.19354e-12*state[45]*Kokkos::exp(451.0/Temp) + 4.25292e-12*state[46]*Kokkos::exp(384.0/Temp) + 3.195e-12*state[30] + 7.8e-14*state[48] + 5.0508e-12*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(12) += (-9.7e-15*state[12]*Kokkos::exp(625.0/Temp)) * delta_C(74);
+          dF_block(12) += (1.8e-12*state[82]*Kokkos::exp(500.0/Temp) + 4.9e-14*state[75]*Kokkos::exp(710.0/Temp) + 2.36e-12*state[75]*Kokkos::exp(-509.0/Temp) + 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) + 1.3e-12*state[4] + 1.5e-13*state[78]) * delta_C(75);
+          dF_block(12) += (1.015e-12*state[73]*Kokkos::exp(190.0/Temp) + 1.0*jvals[15]) * delta_C(76);
+          dF_block(12) += (1.5e-13*state[75]) * delta_C(78);
           dF_block(12) += (2400000000000.0*Kokkos::exp(-7000.0/Temp)) * delta_C(81);
-          dF_block(12) += (1.8e-12*state(75)*Kokkos::exp(500.0/Temp)) * delta_C(82);
+          dF_block(12) += (1.8e-12*state[75]*Kokkos::exp(500.0/Temp)) * delta_C(82);
           dF_block(13) = 0.0;
-          dF_block(13) += (1.1e-10*state(39) + 1.9646e-19*state(27) + 4.03018e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 2.290032e-16*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(13) += (1.25e-11*state(67)*Kokkos::exp(240.0/Temp)) * delta_C(2);
-          dF_block(13) += (-1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) + 4.0077e-16*state(45)*Kokkos::exp(-376.0/Temp) + 3.683355e-13*state(46)) * delta_C(4);
-          dF_block(13) += (-1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp) - 5.6e-12*state(73)*Kokkos::exp(310.0/Temp) - 1.0*jvals[11]) * delta_C(13);
-          dF_block(13) += (6.8e-13*state(73) + 1.0*jvals[12]) * delta_C(14);
-          dF_block(13) += (6.96222222222222e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14]) * delta_C(16);
-          dF_block(13) += (1.9646e-19*state(0) + 7.9851e-12*state(73) + 0.467*jvals[24]) * delta_C(27);
-          dF_block(13) += (1.26e-12*state(73) + 0.246*jvals[25]) * delta_C(30);
-          dF_block(13) += (2.6e-12*state(71)*Kokkos::exp(-792.0/Temp) + 3.822e-13*state(73)*Kokkos::exp(438.0/Temp)) * delta_C(34);
-          dF_block(13) += (1.37e-12*state(73)*Kokkos::exp(-498.0/Temp)) * delta_C(36);
-          dF_block(13) += (1.1e-10*state(0) + 2.1648e-10*state(73)) * delta_C(39);
-          dF_block(13) += (4.53455e-12*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(13) += (2.70543e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(13) += (1.10088e-12*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(13) += (4.0077e-16*state(4)*Kokkos::exp(-376.0/Temp) + 4.03018e-16*state(0)*Kokkos::exp(-1640.0/Temp) + 2.08593e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(13) += (3.683355e-13*state(4) + 2.290032e-16*state(0)*Kokkos::exp(-461.0/Temp) + 1.275876e-11*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(13) += (3.4242e-12*state(73) + 0.431*jvals[26]) * delta_C(48);
-          dF_block(13) += (1.25e-11*state(2)*Kokkos::exp(240.0/Temp)) * delta_C(67);
-          dF_block(13) += (2.6e-12*state(34)*Kokkos::exp(-792.0/Temp)) * delta_C(71);
-          dF_block(13) += (4.53455e-12*state(40)*Kokkos::exp(-434.0/Temp) + 2.70543e-12*state(41)*Kokkos::exp(-91.0/Temp) + 1.10088e-12*state(42)*Kokkos::exp(-52.0/Temp) + 1.37e-12*state(36)*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state(39) - 5.6e-12*state(13)*Kokkos::exp(310.0/Temp) + 3.822e-13*state(34)*Kokkos::exp(438.0/Temp) + 7.9851e-12*state(27) + 6.96222222222222e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.08593e-12*state(45)*Kokkos::exp(451.0/Temp) + 1.275876e-11*state(46)*Kokkos::exp(384.0/Temp) + 1.26e-12*state(30) + 6.8e-13*state(14) + 3.4242e-12*state(48)) * delta_C(73);
+          dF_block(13) += (1.1e-10*state[39] + 1.9646e-19*state[27] + 4.03018e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 2.290032e-16*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(13) += (1.25e-11*state[67]*Kokkos::exp(240.0/Temp)) * delta_C(2);
+          dF_block(13) += (-1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) + 4.0077e-16*state[45]*Kokkos::exp(-376.0/Temp) + 3.683355e-13*state[46]) * delta_C(4);
+          dF_block(13) += (-1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp) - 5.6e-12*state[73]*Kokkos::exp(310.0/Temp) - 1.0*jvals[11]) * delta_C(13);
+          dF_block(13) += (6.8e-13*state[73] + 1.0*jvals[12]) * delta_C(14);
+          dF_block(13) += (6.96222222222222e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14]) * delta_C(16);
+          dF_block(13) += (1.9646e-19*state[0] + 7.9851e-12*state[73] + 0.467*jvals[24]) * delta_C(27);
+          dF_block(13) += (1.26e-12*state[73] + 0.246*jvals[25]) * delta_C(30);
+          dF_block(13) += (2.6e-12*state[71]*Kokkos::exp(-792.0/Temp) + 3.822e-13*state[73]*Kokkos::exp(438.0/Temp)) * delta_C(34);
+          dF_block(13) += (1.37e-12*state[73]*Kokkos::exp(-498.0/Temp)) * delta_C(36);
+          dF_block(13) += (1.1e-10*state[0] + 2.1648e-10*state[73]) * delta_C(39);
+          dF_block(13) += (4.53455e-12*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(13) += (2.70543e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(13) += (1.10088e-12*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(13) += (4.0077e-16*state[4]*Kokkos::exp(-376.0/Temp) + 4.03018e-16*state[0]*Kokkos::exp(-1640.0/Temp) + 2.08593e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(13) += (3.683355e-13*state[4] + 2.290032e-16*state[0]*Kokkos::exp(-461.0/Temp) + 1.275876e-11*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(13) += (3.4242e-12*state[73] + 0.431*jvals[26]) * delta_C(48);
+          dF_block(13) += (1.25e-11*state[2]*Kokkos::exp(240.0/Temp)) * delta_C(67);
+          dF_block(13) += (2.6e-12*state[34]*Kokkos::exp(-792.0/Temp)) * delta_C(71);
+          dF_block(13) += (4.53455e-12*state[40]*Kokkos::exp(-434.0/Temp) + 2.70543e-12*state[41]*Kokkos::exp(-91.0/Temp) + 1.10088e-12*state[42]*Kokkos::exp(-52.0/Temp) + 1.37e-12*state[36]*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state[39] - 5.6e-12*state[13]*Kokkos::exp(310.0/Temp) + 3.822e-13*state[34]*Kokkos::exp(438.0/Temp) + 7.9851e-12*state[27] + 6.96222222222222e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.08593e-12*state[45]*Kokkos::exp(451.0/Temp) + 1.275876e-11*state[46]*Kokkos::exp(384.0/Temp) + 1.26e-12*state[30] + 6.8e-13*state[14] + 3.4242e-12*state[48]) * delta_C(73);
           dF_block(14) = 0.0;
-          dF_block(14) += (9.49971e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.53171e-16*state(46)*Kokkos::exp(-461.0/Temp) + 2.214e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(14) += (4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.18e-14*state(27) + 1.64761e-15*state(45)*Kokkos::exp(-376.0/Temp) + 1.097015e-13*state(46) - 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp) + 1.73484e-12*state(47)*Kokkos::exp(175.0/Temp)) * delta_C(4);
-          dF_block(14) += (-1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp) - 2e-11*state(73) - 1.0*jvals[12]) * delta_C(14);
-          dF_block(14) += (5.34444444444444e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
-          dF_block(14) += (2.18e-14*state(4) + 8.047e-13*state(73)) * delta_C(27);
-          dF_block(14) += (6.34e-12*state(71)) * delta_C(28);
-          dF_block(14) += (1.944e-12*state(71) + 2.7945e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
-          dF_block(14) += (8.37e-12*state(73) + 0.71*jvals[25]) * delta_C(30);
-          dF_block(14) += (5e-11*state(73)) * delta_C(31);
-          dF_block(14) += (5e-11*state(73)) * delta_C(32);
-          dF_block(14) += (5e-11*state(73)) * delta_C(33);
-          dF_block(14) += (4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp)) * delta_C(34);
-          dF_block(14) += (9.9e-11*state(71)) * delta_C(39);
-          dF_block(14) += (1.24318e-12*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(14) += (1.450824e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(14) += (2.26848e-12*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(14) += (1.64761e-15*state(4)*Kokkos::exp(-376.0/Temp) + 9.49971e-16*state(0)*Kokkos::exp(-1640.0/Temp) + 4.833e-12*state(71)*Kokkos::exp(-234.0/Temp) + 3.526215e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(14) += (1.097015e-13*state(4) + 1.53171e-16*state(0)*Kokkos::exp(-461.0/Temp) + 1.43865e-12*state(71) + 8.90673e-12*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(14) += (1.73484e-12*state(4)*Kokkos::exp(175.0/Temp) + 2.214e-16*state(0)*Kokkos::exp(-821.0/Temp) + 4.8069e-12*state(71) + 8.6742e-12*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(14) += (1.6614e-12*state(73) + 0.147*jvals[26]) * delta_C(48);
-          dF_block(14) += (9.9e-11*state(39) + 6.34e-12*state(28) + 1.944e-12*state(29) + 4.833e-12*state(45)*Kokkos::exp(-234.0/Temp) + 1.43865e-12*state(46) + 4.8069e-12*state(47)) * delta_C(71);
-          dF_block(14) += (1.24318e-12*state(40)*Kokkos::exp(-434.0/Temp) + 1.450824e-12*state(41)*Kokkos::exp(-91.0/Temp) + 2.26848e-12*state(42)*Kokkos::exp(-52.0/Temp) + 5e-11*state(31) + 5e-11*state(32) + 5e-11*state(33) + 8.047e-13*state(27) + 5.34444444444444e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state(29)*Kokkos::exp(453.0/Temp) + 3.526215e-12*state(45)*Kokkos::exp(451.0/Temp) + 8.90673e-12*state(46)*Kokkos::exp(384.0/Temp) + 8.37e-12*state(30) - 2e-11*state(14) + 1.6614e-12*state(48) + 1.1e-11*state(77) + 8.6742e-12*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(14) += (1.1e-11*state(73) + 1.0*jvals[16]) * delta_C(77);
+          dF_block(14) += (9.49971e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.53171e-16*state[46]*Kokkos::exp(-461.0/Temp) + 2.214e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(14) += (4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.18e-14*state[27] + 1.64761e-15*state[45]*Kokkos::exp(-376.0/Temp) + 1.097015e-13*state[46] - 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp) + 1.73484e-12*state[47]*Kokkos::exp(175.0/Temp)) * delta_C(4);
+          dF_block(14) += (-1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp) - 2e-11*state[73] - 1.0*jvals[12]) * delta_C(14);
+          dF_block(14) += (5.34444444444444e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
+          dF_block(14) += (2.18e-14*state[4] + 8.047e-13*state[73]) * delta_C(27);
+          dF_block(14) += (6.34e-12*state[71]) * delta_C(28);
+          dF_block(14) += (1.944e-12*state[71] + 2.7945e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(14) += (8.37e-12*state[73] + 0.71*jvals[25]) * delta_C(30);
+          dF_block(14) += (5e-11*state[73]) * delta_C(31);
+          dF_block(14) += (5e-11*state[73]) * delta_C(32);
+          dF_block(14) += (5e-11*state[73]) * delta_C(33);
+          dF_block(14) += (4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp)) * delta_C(34);
+          dF_block(14) += (9.9e-11*state[71]) * delta_C(39);
+          dF_block(14) += (1.24318e-12*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(14) += (1.450824e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(14) += (2.26848e-12*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(14) += (1.64761e-15*state[4]*Kokkos::exp(-376.0/Temp) + 9.49971e-16*state[0]*Kokkos::exp(-1640.0/Temp) + 4.833e-12*state[71]*Kokkos::exp(-234.0/Temp) + 3.526215e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(14) += (1.097015e-13*state[4] + 1.53171e-16*state[0]*Kokkos::exp(-461.0/Temp) + 1.43865e-12*state[71] + 8.90673e-12*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(14) += (1.73484e-12*state[4]*Kokkos::exp(175.0/Temp) + 2.214e-16*state[0]*Kokkos::exp(-821.0/Temp) + 4.8069e-12*state[71] + 8.6742e-12*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(14) += (1.6614e-12*state[73] + 0.147*jvals[26]) * delta_C(48);
+          dF_block(14) += (9.9e-11*state[39] + 6.34e-12*state[28] + 1.944e-12*state[29] + 4.833e-12*state[45]*Kokkos::exp(-234.0/Temp) + 1.43865e-12*state[46] + 4.8069e-12*state[47]) * delta_C(71);
+          dF_block(14) += (1.24318e-12*state[40]*Kokkos::exp(-434.0/Temp) + 1.450824e-12*state[41]*Kokkos::exp(-91.0/Temp) + 2.26848e-12*state[42]*Kokkos::exp(-52.0/Temp) + 5e-11*state[31] + 5e-11*state[32] + 5e-11*state[33] + 8.047e-13*state[27] + 5.34444444444444e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state[29]*Kokkos::exp(453.0/Temp) + 3.526215e-12*state[45]*Kokkos::exp(451.0/Temp) + 8.90673e-12*state[46]*Kokkos::exp(384.0/Temp) + 8.37e-12*state[30] - 2e-11*state[14] + 1.6614e-12*state[48] + 1.1e-11*state[77] + 8.6742e-12*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(14) += (1.1e-11*state[73] + 1.0*jvals[16]) * delta_C(77);
           dF_block(15) = 0.0;
-          dF_block(15) += (2.617e-18*state(45)*Kokkos::exp(-1640.0/Temp) + 2.2599e-17*state(46)*Kokkos::exp(-461.0/Temp) + 1.404e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(15) += (1.06872e-15*state(45)*Kokkos::exp(-376.0/Temp) + 7.4103e-14*state(46)) * delta_C(4);
-          dF_block(15) += (-1.1e-12*state(73)*Kokkos::exp(-520.0/Temp) - 1.0*jvals[13]) * delta_C(15);
-          dF_block(15) += (2.4456e-13*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(15) += (2.687592e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(15) += (8.0064e-13*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(15) += (1.06872e-15*state(4)*Kokkos::exp(-376.0/Temp) + 2.617e-18*state(0)*Kokkos::exp(-1640.0/Temp) + 3.5475e-14*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(15) += (7.4103e-14*state(4) + 2.2599e-17*state(0)*Kokkos::exp(-461.0/Temp) + 2.21361e-12*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(15) += (1.404e-16*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(15) += (4.68e-14*state(73) + 0.02*jvals[26]) * delta_C(48);
-          dF_block(15) += (-1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 2.4456e-13*state(40)*Kokkos::exp(-434.0/Temp) + 2.687592e-12*state(41)*Kokkos::exp(-91.0/Temp) + 8.0064e-13*state(42)*Kokkos::exp(-52.0/Temp) + 3.5475e-14*state(45)*Kokkos::exp(451.0/Temp) + 2.21361e-12*state(46)*Kokkos::exp(384.0/Temp) + 4.68e-14*state(48)) * delta_C(73);
+          dF_block(15) += (2.617e-18*state[45]*Kokkos::exp(-1640.0/Temp) + 2.2599e-17*state[46]*Kokkos::exp(-461.0/Temp) + 1.404e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(15) += (1.06872e-15*state[45]*Kokkos::exp(-376.0/Temp) + 7.4103e-14*state[46]) * delta_C(4);
+          dF_block(15) += (-1.1e-12*state[73]*Kokkos::exp(-520.0/Temp) - 1.0*jvals[13]) * delta_C(15);
+          dF_block(15) += (2.4456e-13*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(15) += (2.687592e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(15) += (8.0064e-13*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(15) += (1.06872e-15*state[4]*Kokkos::exp(-376.0/Temp) + 2.617e-18*state[0]*Kokkos::exp(-1640.0/Temp) + 3.5475e-14*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(15) += (7.4103e-14*state[4] + 2.2599e-17*state[0]*Kokkos::exp(-461.0/Temp) + 2.21361e-12*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(15) += (1.404e-16*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(15) += (4.68e-14*state[73] + 0.02*jvals[26]) * delta_C(48);
+          dF_block(15) += (-1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 2.4456e-13*state[40]*Kokkos::exp(-434.0/Temp) + 2.687592e-12*state[41]*Kokkos::exp(-91.0/Temp) + 8.0064e-13*state[42]*Kokkos::exp(-52.0/Temp) + 3.5475e-14*state[45]*Kokkos::exp(451.0/Temp) + 2.21361e-12*state[46]*Kokkos::exp(384.0/Temp) + 4.68e-14*state[48]) * delta_C(73);
           dF_block(15) += (750000000000000.0*Kokkos::exp(-8152.0/Temp)) * delta_C(87);
           dF_block(16) = 0.0;
-          dF_block(16) += (8.778e-19*state(27) + 1.30572e-17*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(16) += (7.265e-16*state(46)) * delta_C(4);
-          dF_block(16) += (-1.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 1.0*jvals[14]) * delta_C(16);
-          dF_block(16) += (8.778e-19*state(0) + 9.285e-12*state(73) + 0.233*jvals[24]) * delta_C(27);
-          dF_block(16) += (7.7376e-12*state(73)*Kokkos::exp(176.0/Temp)) * delta_C(28);
-          dF_block(16) += (2.376e-12*state(71)) * delta_C(29);
-          dF_block(16) += (1.725e-12*state(73)) * delta_C(30);
-          dF_block(16) += (1.21e-10*state(71)) * delta_C(39);
-          dF_block(16) += (3.38308e-12*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(16) += (6.5406e-13*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(16) += (9.8968e-13*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(16) += (4.69338e-12*state(71)*Kokkos::exp(-234.0/Temp)) * delta_C(45);
-          dF_block(16) += (7.265e-16*state(4) + 1.30572e-17*state(0)*Kokkos::exp(-461.0/Temp) + 1.374015e-11*state(71) + 1.25496e-12*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(16) += (1.3806e-12*state(73) + 0.243*jvals[26]) * delta_C(48);
-          dF_block(16) += (1.21e-10*state(39) + 2.376e-12*state(29) + 4.69338e-12*state(45)*Kokkos::exp(-234.0/Temp) + 1.374015e-11*state(46)) * delta_C(71);
-          dF_block(16) += (3.38308e-12*state(40)*Kokkos::exp(-434.0/Temp) + 6.5406e-13*state(41)*Kokkos::exp(-91.0/Temp) + 9.8968e-13*state(42)*Kokkos::exp(-52.0/Temp) + 9.285e-12*state(27) - 1.44444444444444e-17*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.7376e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.25496e-12*state(46)*Kokkos::exp(384.0/Temp) + 1.725e-12*state(30) + 1.3806e-12*state(48)) * delta_C(73);
+          dF_block(16) += (8.778e-19*state[27] + 1.30572e-17*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(16) += (7.265e-16*state[46]) * delta_C(4);
+          dF_block(16) += (-1.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 1.0*jvals[14]) * delta_C(16);
+          dF_block(16) += (8.778e-19*state[0] + 9.285e-12*state[73] + 0.233*jvals[24]) * delta_C(27);
+          dF_block(16) += (7.7376e-12*state[73]*Kokkos::exp(176.0/Temp)) * delta_C(28);
+          dF_block(16) += (2.376e-12*state[71]) * delta_C(29);
+          dF_block(16) += (1.725e-12*state[73]) * delta_C(30);
+          dF_block(16) += (1.21e-10*state[71]) * delta_C(39);
+          dF_block(16) += (3.38308e-12*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(16) += (6.5406e-13*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(16) += (9.8968e-13*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(16) += (4.69338e-12*state[71]*Kokkos::exp(-234.0/Temp)) * delta_C(45);
+          dF_block(16) += (7.265e-16*state[4] + 1.30572e-17*state[0]*Kokkos::exp(-461.0/Temp) + 1.374015e-11*state[71] + 1.25496e-12*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(16) += (1.3806e-12*state[73] + 0.243*jvals[26]) * delta_C(48);
+          dF_block(16) += (1.21e-10*state[39] + 2.376e-12*state[29] + 4.69338e-12*state[45]*Kokkos::exp(-234.0/Temp) + 1.374015e-11*state[46]) * delta_C(71);
+          dF_block(16) += (3.38308e-12*state[40]*Kokkos::exp(-434.0/Temp) + 6.5406e-13*state[41]*Kokkos::exp(-91.0/Temp) + 9.8968e-13*state[42]*Kokkos::exp(-52.0/Temp) + 9.285e-12*state[27] - 1.44444444444444e-17*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.7376e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.25496e-12*state[46]*Kokkos::exp(384.0/Temp) + 1.725e-12*state[30] + 1.3806e-12*state[48]) * delta_C(73);
           dF_block(17) = 0.0;
-          dF_block(17) += (4.07e-11*state(39) + 3.3818e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 1.60344e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 4.18e-19*state(27) + 4.5288e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 2.63601e-16*state(29)*Kokkos::exp(-1520.0/Temp) + 4.84145e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 3.66606e-17*state(46)*Kokkos::exp(-461.0/Temp) + 1.1124e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(17) += (4.18e-19*state(0)) * delta_C(27);
-          dF_block(17) += (4.5288e-16*state(0)*Kokkos::exp(-2114.0/Temp)) * delta_C(28);
-          dF_block(17) += (2.63601e-16*state(0)*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
-          dF_block(17) += (3.3818e-15*state(0)*Kokkos::exp(-2580.0/Temp)) * delta_C(34);
-          dF_block(17) += (1.60344e-15*state(0)*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
-          dF_block(17) += (2.93139e-12*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(17) += (4.07e-11*state(0)) * delta_C(39);
-          dF_block(17) += (4.84145e-16*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(17) += (3.66606e-17*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(17) += (1.1124e-16*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(17) += (2.93139e-12*state(38)*Kokkos::exp(-671.0/Temp)) * delta_C(73);
+          dF_block(17) += (4.07e-11*state[39] + 3.3818e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 1.60344e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 4.18e-19*state[27] + 4.5288e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 2.63601e-16*state[29]*Kokkos::exp(-1520.0/Temp) + 4.84145e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 3.66606e-17*state[46]*Kokkos::exp(-461.0/Temp) + 1.1124e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(17) += (4.18e-19*state[0]) * delta_C(27);
+          dF_block(17) += (4.5288e-16*state[0]*Kokkos::exp(-2114.0/Temp)) * delta_C(28);
+          dF_block(17) += (2.63601e-16*state[0]*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
+          dF_block(17) += (3.3818e-15*state[0]*Kokkos::exp(-2580.0/Temp)) * delta_C(34);
+          dF_block(17) += (1.60344e-15*state[0]*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
+          dF_block(17) += (2.93139e-12*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(17) += (4.07e-11*state[0]) * delta_C(39);
+          dF_block(17) += (4.84145e-16*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(17) += (3.66606e-17*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(17) += (1.1124e-16*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(17) += (2.93139e-12*state[38]*Kokkos::exp(-671.0/Temp)) * delta_C(73);
           dF_block(18) = 0.0;
-          dF_block(18) += (-3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
-          dF_block(18) += (-3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(73);
-          dF_block(18) += (4.9e-14*state(75)*Kokkos::exp(710.0/Temp) + 5e-14*state(78)) * delta_C(75);
-          dF_block(18) += (5e-14*state(75)) * delta_C(78);
+          dF_block(18) += (-3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
+          dF_block(18) += (-3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(73);
+          dF_block(18) += (4.9e-14*state[75]*Kokkos::exp(710.0/Temp) + 5e-14*state[78]) * delta_C(75);
+          dF_block(18) += (5e-14*state[75]) * delta_C(78);
           dF_block(19) = 0.0;
           dF_block(20) = 0.0;
-          dF_block(20) += (3.74e-11*state(39) + 1.3085e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 6.47838e-17*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(20) += (3.74e-11*state(0)) * delta_C(39);
-          dF_block(20) += (1.3085e-16*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(20) += (6.47838e-17*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(20) += (1.075e-13*state(82)*Kokkos::exp(1040.0/Temp)) * delta_C(74);
-          dF_block(20) += (1.8e-12*state(82)*Kokkos::exp(500.0/Temp)) * delta_C(75);
-          dF_block(20) += (7.5e-12*state(82)) * delta_C(78);
-          dF_block(20) += (7.5e-12*state(82)) * delta_C(80);
-          dF_block(20) += (1.8e-12*state(75)*Kokkos::exp(500.0/Temp) + 1.075e-13*state(74)*Kokkos::exp(1040.0/Temp) + 7.5e-12*state(80) + 7.5e-12*state(78)) * delta_C(82);
+          dF_block(20) += (3.74e-11*state[39] + 1.3085e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 6.47838e-17*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(20) += (3.74e-11*state[0]) * delta_C(39);
+          dF_block(20) += (1.3085e-16*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(20) += (6.47838e-17*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(20) += (1.075e-13*state[82]*Kokkos::exp(1040.0/Temp)) * delta_C(74);
+          dF_block(20) += (1.8e-12*state[82]*Kokkos::exp(500.0/Temp)) * delta_C(75);
+          dF_block(20) += (7.5e-12*state[82]) * delta_C(78);
+          dF_block(20) += (7.5e-12*state[82]) * delta_C(80);
+          dF_block(20) += (1.8e-12*state[75]*Kokkos::exp(500.0/Temp) + 1.075e-13*state[74]*Kokkos::exp(1040.0/Temp) + 7.5e-12*state[80] + 7.5e-12*state[78]) * delta_C(82);
           dF_block(21) = 0.0;
-          dF_block(21) += (1.179e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 1.55496e-18*state(27) + 3.11423e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.240434e-16*state(46)*Kokkos::exp(-461.0/Temp) + 2.0412e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(21) += (1.55496e-18*state(0)) * delta_C(27);
-          dF_block(21) += (1.179e-15*state(0)*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
-          dF_block(21) += (3.11423e-16*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(21) += (1.240434e-16*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(21) += (2.0412e-16*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(21) += (1.179e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 1.55496e-18*state[27] + 3.11423e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.240434e-16*state[46]*Kokkos::exp(-461.0/Temp) + 2.0412e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(21) += (1.55496e-18*state[0]) * delta_C(27);
+          dF_block(21) += (1.179e-15*state[0]*Kokkos::exp(-1912.0/Temp)) * delta_C(35);
+          dF_block(21) += (3.11423e-16*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(21) += (1.240434e-16*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(21) += (2.0412e-16*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
           dF_block(22) = 0.0;
-          dF_block(22) += (2e-18*state(31) + 9.614e-20*state(27) + 1.08e-18*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(22) += (-2.8e-12*state(22)*Kokkos::exp(-2376.0/Temp)) * delta_C(4);
-          dF_block(22) += (-2.8e-12*state(4)*Kokkos::exp(-2376.0/Temp) - 1.1e-11*state(73) - 1.0*jvals[17] - 1.0*jvals[18]) * delta_C(22);
-          dF_block(22) += (9.614e-20*state(0) + 9.285e-12*state(73)) * delta_C(27);
-          dF_block(22) += (2e-18*state(0)) * delta_C(31);
+          dF_block(22) += (2e-18*state[31] + 9.614e-20*state[27] + 1.08e-18*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(22) += (-2.8e-12*state[22]*Kokkos::exp(-2376.0/Temp)) * delta_C(4);
+          dF_block(22) += (-2.8e-12*state[4]*Kokkos::exp(-2376.0/Temp) - 1.1e-11*state[73] - 1.0*jvals[17] - 1.0*jvals[18]) * delta_C(22);
+          dF_block(22) += (9.614e-20*state[0] + 9.285e-12*state[73]) * delta_C(27);
+          dF_block(22) += (2e-18*state[0]) * delta_C(31);
           dF_block(22) += (0.5*jvals[27]) * delta_C(32);
           dF_block(22) += (0.5*jvals[28]) * delta_C(33);
-          dF_block(22) += (9.36e-14*state(71)*Kokkos::exp(-792.0/Temp)) * delta_C(34);
-          dF_block(22) += (5.99109e-12*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(22) += (2.1358e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(22) += (2.5608e-12*state(73)) * delta_C(44);
-          dF_block(22) += (1.08e-18*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(22) += (6.049e-12*state(73)) * delta_C(50);
-          dF_block(22) += (9.36e-14*state(34)*Kokkos::exp(-792.0/Temp)) * delta_C(71);
-          dF_block(22) += (2.1358e-13*state(43)*Kokkos::exp(355.0/Temp) + 2.5608e-12*state(44) + 5.99109e-12*state(38)*Kokkos::exp(-671.0/Temp) - 1.1e-11*state(22) + 9.285e-12*state(27) + 6.049e-12*state(50)) * delta_C(73);
+          dF_block(22) += (9.36e-14*state[71]*Kokkos::exp(-792.0/Temp)) * delta_C(34);
+          dF_block(22) += (5.99109e-12*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(22) += (2.1358e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(22) += (2.5608e-12*state[73]) * delta_C(44);
+          dF_block(22) += (1.08e-18*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(22) += (6.049e-12*state[73]) * delta_C(50);
+          dF_block(22) += (9.36e-14*state[34]*Kokkos::exp(-792.0/Temp)) * delta_C(71);
+          dF_block(22) += (2.1358e-13*state[43]*Kokkos::exp(355.0/Temp) + 2.5608e-12*state[44] + 5.99109e-12*state[38]*Kokkos::exp(-671.0/Temp) - 1.1e-11*state[22] + 9.285e-12*state[27] + 6.049e-12*state[50]) * delta_C(73);
           dF_block(23) = 0.0;
-          dF_block(23) += (3.10156e-18*state(27) + 1.224e-15*state(28)*Kokkos::exp(-2114.0/Temp) + 7.1345e-16*state(29)*Kokkos::exp(-1520.0/Temp)) * delta_C(0);
-          dF_block(23) += (8e-16*state(27) - 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp)) * delta_C(4);
-          dF_block(23) += (-1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp) - 1.5e-11*state(73) - 1.0*jvals[19]) * delta_C(23);
-          dF_block(23) += (9.66e-12*state(73)) * delta_C(25);
-          dF_block(23) += (8e-16*state(4) + 3.10156e-18*state(0) + 1.07706e-11*state(73)) * delta_C(27);
-          dF_block(23) += (1.224e-15*state(0)*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state(73)*Kokkos::exp(176.0/Temp)) * delta_C(28);
-          dF_block(23) += (7.1345e-16*state(0)*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(23) += (3.10156e-18*state[27] + 1.224e-15*state[28]*Kokkos::exp(-2114.0/Temp) + 7.1345e-16*state[29]*Kokkos::exp(-1520.0/Temp)) * delta_C(0);
+          dF_block(23) += (8e-16*state[27] - 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp)) * delta_C(4);
+          dF_block(23) += (-1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp) - 1.5e-11*state[73] - 1.0*jvals[19]) * delta_C(23);
+          dF_block(23) += (9.66e-12*state[73]) * delta_C(25);
+          dF_block(23) += (8e-16*state[4] + 3.10156e-18*state[0] + 1.07706e-11*state[73]) * delta_C(27);
+          dF_block(23) += (1.224e-15*state[0]*Kokkos::exp(-2114.0/Temp) + 1.5624e-12*state[73]*Kokkos::exp(176.0/Temp)) * delta_C(28);
+          dF_block(23) += (7.1345e-16*state[0]*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
           dF_block(23) += (0.5*jvals[27]) * delta_C(32);
           dF_block(23) += (0.5*jvals[28]) * delta_C(33);
-          dF_block(23) += (2.1539e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(23) += (7.5768e-12*state(73)) * delta_C(44);
-          dF_block(23) += (2.1539e-13*state(43)*Kokkos::exp(355.0/Temp) + 7.5768e-12*state(44) + 9.66e-12*state(25) + 1.07706e-11*state(27) + 1.5624e-12*state(28)*Kokkos::exp(176.0/Temp) - 1.5e-11*state(23) + 1.242e-12*state(29)*Kokkos::exp(453.0/Temp)) * delta_C(73);
+          dF_block(23) += (2.1539e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(23) += (7.5768e-12*state[73]) * delta_C(44);
+          dF_block(23) += (2.1539e-13*state[43]*Kokkos::exp(355.0/Temp) + 7.5768e-12*state[44] + 9.66e-12*state[25] + 1.07706e-11*state[27] + 1.5624e-12*state[28]*Kokkos::exp(176.0/Temp) - 1.5e-11*state[23] + 1.242e-12*state[29]*Kokkos::exp(453.0/Temp)) * delta_C(73);
           dF_block(24) = 0.0;
-          dF_block(24) += (3.348e-17*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(24) += (3.348e-17*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
           dF_block(24) += (-1.0*jvals[20]) * delta_C(24);
-          dF_block(24) += (2.2968e-12*state(73)) * delta_C(44);
-          dF_block(24) += (3.348e-17*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(24) += (2.2968e-12*state(44)) * delta_C(73);
+          dF_block(24) += (2.2968e-12*state[73]) * delta_C(44);
+          dF_block(24) += (3.348e-17*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(24) += (2.2968e-12*state[44]) * delta_C(73);
           dF_block(25) = 0.0;
-          dF_block(25) += (-1.37e-11*state(25)) * delta_C(4);
-          dF_block(25) += (-1.37e-11*state(4) - 4.2e-11*state(73)) * delta_C(25);
-          dF_block(25) += (3.7467e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(25) += (4.9368e-12*state(73)) * delta_C(44);
-          dF_block(25) += (3.7467e-13*state(43)*Kokkos::exp(355.0/Temp) + 4.9368e-12*state(44) - 4.2e-11*state(25)) * delta_C(73);
+          dF_block(25) += (-1.37e-11*state[25]) * delta_C(4);
+          dF_block(25) += (-1.37e-11*state[4] - 4.2e-11*state[73]) * delta_C(25);
+          dF_block(25) += (3.7467e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(25) += (4.9368e-12*state[73]) * delta_C(44);
+          dF_block(25) += (3.7467e-13*state[43]*Kokkos::exp(355.0/Temp) + 4.9368e-12*state[44] - 4.2e-11*state[25]) * delta_C(73);
           dF_block(26) = 0.0;
-          dF_block(26) += (2.10924e-17*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(26) += (-1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp) + 1.08975e-14*state(46)) * delta_C(4);
-          dF_block(26) += (-1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp) - 1.29e-11*state(73) - 1.0*jvals[21]) * delta_C(26);
-          dF_block(26) += (1.0679e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(26) += (1.32e-12*state(73)) * delta_C(44);
-          dF_block(26) += (1.08975e-14*state(4) + 2.10924e-17*state(0)*Kokkos::exp(-461.0/Temp) + 1.06323e-12*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(26) += (1.0679e-13*state(43)*Kokkos::exp(355.0/Temp) + 1.32e-12*state(44) - 1.29e-11*state(26) + 1.06323e-12*state(46)*Kokkos::exp(384.0/Temp)) * delta_C(73);
+          dF_block(26) += (2.10924e-17*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(26) += (-1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp) + 1.08975e-14*state[46]) * delta_C(4);
+          dF_block(26) += (-1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp) - 1.29e-11*state[73] - 1.0*jvals[21]) * delta_C(26);
+          dF_block(26) += (1.0679e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(26) += (1.32e-12*state[73]) * delta_C(44);
+          dF_block(26) += (1.08975e-14*state[4] + 2.10924e-17*state[0]*Kokkos::exp(-461.0/Temp) + 1.06323e-12*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(26) += (1.0679e-13*state[43]*Kokkos::exp(355.0/Temp) + 1.32e-12*state[44] - 1.29e-11*state[26] + 1.06323e-12*state[46]*Kokkos::exp(384.0/Temp)) * delta_C(73);
           dF_block(27) = 0.0;
-          dF_block(27) += (-4.18e-18*state(27)) * delta_C(0);
-          dF_block(27) += (2.83608e-12*state(35)*Kokkos::exp(-448.0/Temp) - 1e-13*state(27)) * delta_C(4);
-          dF_block(27) += (-1e-13*state(4) - 4.18e-18*state(0) - 6.19e-11*state(73) - 1.0*jvals[24]) * delta_C(27);
-          dF_block(27) += (2.83608e-12*state(4)*Kokkos::exp(-448.0/Temp) + 8.925e-12*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(27) += (4.3575e-13*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(27) += (8.925e-12*state(35)*Kokkos::exp(408.0/Temp) - 6.19e-11*state(27) + 4.3575e-13*state(46)*Kokkos::exp(384.0/Temp)) * delta_C(73);
+          dF_block(27) += (-4.18e-18*state[27]) * delta_C(0);
+          dF_block(27) += (2.83608e-12*state[35]*Kokkos::exp(-448.0/Temp) - 1e-13*state[27]) * delta_C(4);
+          dF_block(27) += (-1e-13*state[4] - 4.18e-18*state[0] - 6.19e-11*state[73] - 1.0*jvals[24]) * delta_C(27);
+          dF_block(27) += (2.83608e-12*state[4]*Kokkos::exp(-448.0/Temp) + 8.925e-12*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(27) += (4.3575e-13*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(27) += (8.925e-12*state[35]*Kokkos::exp(408.0/Temp) - 6.19e-11*state[27] + 4.3575e-13*state[46]*Kokkos::exp(384.0/Temp)) * delta_C(73);
           dF_block(28) = 0.0;
-          dF_block(28) += (3.0654e-15*state(35)*Kokkos::exp(-1912.0/Temp) - 1.36e-15*state(28)*Kokkos::exp(-2114.0/Temp) + 1.30572e-17*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(28) += (-1.5e-12*state(28)*Kokkos::exp(-1726.0/Temp)) * delta_C(4);
-          dF_block(28) += (-1.5e-12*state(4)*Kokkos::exp(-1726.0/Temp) - 1.36e-15*state(0)*Kokkos::exp(-2114.0/Temp) - 6.34e-12*state(71) - 1.86e-11*state(73)*Kokkos::exp(176.0/Temp) - 1.0*jvals[22]) * delta_C(28);
-          dF_block(28) += (3.0654e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 5.75e-12*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(28) += (1.30572e-17*state(0)*Kokkos::exp(-461.0/Temp) + 2.502e-13*state(71) + 4.3575e-13*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(28) += (-6.34e-12*state(28) + 2.502e-13*state(46)) * delta_C(71);
-          dF_block(28) += (5.75e-12*state(35)*Kokkos::exp(408.0/Temp) - 1.86e-11*state(28)*Kokkos::exp(176.0/Temp) + 4.3575e-13*state(46)*Kokkos::exp(384.0/Temp)) * delta_C(73);
+          dF_block(28) += (3.0654e-15*state[35]*Kokkos::exp(-1912.0/Temp) - 1.36e-15*state[28]*Kokkos::exp(-2114.0/Temp) + 1.30572e-17*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(28) += (-1.5e-12*state[28]*Kokkos::exp(-1726.0/Temp)) * delta_C(4);
+          dF_block(28) += (-1.5e-12*state[4]*Kokkos::exp(-1726.0/Temp) - 1.36e-15*state[0]*Kokkos::exp(-2114.0/Temp) - 6.34e-12*state[71] - 1.86e-11*state[73]*Kokkos::exp(176.0/Temp) - 1.0*jvals[22]) * delta_C(28);
+          dF_block(28) += (3.0654e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 5.75e-12*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(28) += (1.30572e-17*state[0]*Kokkos::exp(-461.0/Temp) + 2.502e-13*state[71] + 4.3575e-13*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(28) += (-6.34e-12*state[28] + 2.502e-13*state[46]) * delta_C(71);
+          dF_block(28) += (5.75e-12*state[35]*Kokkos::exp(408.0/Temp) - 1.86e-11*state[28]*Kokkos::exp(176.0/Temp) + 4.3575e-13*state[46]*Kokkos::exp(384.0/Temp)) * delta_C(73);
           dF_block(29) = 0.0;
-          dF_block(29) += (1.2576e-15*state(35)*Kokkos::exp(-1912.0/Temp) - 7.51e-16*state(29)*Kokkos::exp(-1520.0/Temp) + 9.5418e-18*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(29) += (3.4872e-14*state(46)) * delta_C(4);
-          dF_block(29) += (-7.51e-16*state(0)*Kokkos::exp(-1520.0/Temp) - 4.32e-12*state(71) - 4.14e-12*state(73)*Kokkos::exp(453.0/Temp) - 1.0*jvals[23]) * delta_C(29);
-          dF_block(29) += (1.2576e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 8e-12*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(29) += (3.4872e-14*state(4) + 9.5418e-18*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(29) += (-4.32e-12*state(29)) * delta_C(71);
-          dF_block(29) += (8e-12*state(35)*Kokkos::exp(408.0/Temp) - 4.14e-12*state(29)*Kokkos::exp(453.0/Temp)) * delta_C(73);
+          dF_block(29) += (1.2576e-15*state[35]*Kokkos::exp(-1912.0/Temp) - 7.51e-16*state[29]*Kokkos::exp(-1520.0/Temp) + 9.5418e-18*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(29) += (3.4872e-14*state[46]) * delta_C(4);
+          dF_block(29) += (-7.51e-16*state[0]*Kokkos::exp(-1520.0/Temp) - 4.32e-12*state[71] - 4.14e-12*state[73]*Kokkos::exp(453.0/Temp) - 1.0*jvals[23]) * delta_C(29);
+          dF_block(29) += (1.2576e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 8e-12*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(29) += (3.4872e-14*state[4] + 9.5418e-18*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(29) += (-4.32e-12*state[29]) * delta_C(71);
+          dF_block(29) += (8e-12*state[35]*Kokkos::exp(408.0/Temp) - 4.14e-12*state[29]*Kokkos::exp(453.0/Temp)) * delta_C(73);
           dF_block(30) = 0.0;
-          dF_block(30) += (7.86e-16*state(35)*Kokkos::exp(-1912.0/Temp) + 5.62655e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 2.15946e-17*state(46)*Kokkos::exp(-461.0/Temp) + 2.9808e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(30) += (2.05508e-11*state(73)) * delta_C(27);
+          dF_block(30) += (7.86e-16*state[35]*Kokkos::exp(-1912.0/Temp) + 5.62655e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 2.15946e-17*state[46]*Kokkos::exp(-461.0/Temp) + 2.9808e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(30) += (2.05508e-11*state[73]) * delta_C(27);
           dF_block(30) += (0.7*jvals[23]) * delta_C(29);
-          dF_block(30) += (-1.0065e-11*state(73) - 1.0*jvals[25]) * delta_C(30);
-          dF_block(30) += (7.86e-16*state(0)*Kokkos::exp(-1912.0/Temp) + 2.7e-11*state(71)) * delta_C(35);
-          dF_block(30) += (7.4325e-13*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(30) += (4.63704e-12*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(30) += (9.955e-14*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(30) += (5.62655e-16*state(0)*Kokkos::exp(-1640.0/Temp) + 1.21362e-12*state(71)*Kokkos::exp(-234.0/Temp) + 8.44305e-13*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(30) += (2.15946e-17*state(0)*Kokkos::exp(-461.0/Temp) + 5.40015e-12*state(71)) * delta_C(46);
-          dF_block(30) += (2.9808e-16*state(0)*Kokkos::exp(-821.0/Temp) + 2.78931e-11*state(71) + 5.0508e-12*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(30) += (3.744e-13*state(73) + 0.435*jvals[26]) * delta_C(48);
-          dF_block(30) += (2.7e-11*state(35) + 1.21362e-12*state(45)*Kokkos::exp(-234.0/Temp) + 5.40015e-12*state(46) + 2.78931e-11*state(47)) * delta_C(71);
-          dF_block(30) += (7.4325e-13*state(41)*Kokkos::exp(-91.0/Temp) + 4.63704e-12*state(42)*Kokkos::exp(-52.0/Temp) + 9.955e-14*state(43)*Kokkos::exp(355.0/Temp) + 2.05508e-11*state(27) + 8.44305e-13*state(45)*Kokkos::exp(451.0/Temp) - 1.0065e-11*state(30) + 3.744e-13*state(48) + 5.0508e-12*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(30) += (7.5e-12*state(82)) * delta_C(80);
-          dF_block(30) += (7.5e-12*state(80)) * delta_C(82);
+          dF_block(30) += (-1.0065e-11*state[73] - 1.0*jvals[25]) * delta_C(30);
+          dF_block(30) += (7.86e-16*state[0]*Kokkos::exp(-1912.0/Temp) + 2.7e-11*state[71]) * delta_C(35);
+          dF_block(30) += (7.4325e-13*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(30) += (4.63704e-12*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(30) += (9.955e-14*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(30) += (5.62655e-16*state[0]*Kokkos::exp(-1640.0/Temp) + 1.21362e-12*state[71]*Kokkos::exp(-234.0/Temp) + 8.44305e-13*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(30) += (2.15946e-17*state[0]*Kokkos::exp(-461.0/Temp) + 5.40015e-12*state[71]) * delta_C(46);
+          dF_block(30) += (2.9808e-16*state[0]*Kokkos::exp(-821.0/Temp) + 2.78931e-11*state[71] + 5.0508e-12*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(30) += (3.744e-13*state[73] + 0.435*jvals[26]) * delta_C(48);
+          dF_block(30) += (2.7e-11*state[35] + 1.21362e-12*state[45]*Kokkos::exp(-234.0/Temp) + 5.40015e-12*state[46] + 2.78931e-11*state[47]) * delta_C(71);
+          dF_block(30) += (7.4325e-13*state[41]*Kokkos::exp(-91.0/Temp) + 4.63704e-12*state[42]*Kokkos::exp(-52.0/Temp) + 9.955e-14*state[43]*Kokkos::exp(355.0/Temp) + 2.05508e-11*state[27] + 8.44305e-13*state[45]*Kokkos::exp(451.0/Temp) - 1.0065e-11*state[30] + 3.744e-13*state[48] + 5.0508e-12*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(30) += (7.5e-12*state[82]) * delta_C(80);
+          dF_block(30) += (7.5e-12*state[80]) * delta_C(82);
           dF_block(31) = 0.0;
-          dF_block(31) += (-2e-18*state(31)) * delta_C(0);
-          dF_block(31) += (-2e-18*state(0) - 5e-11*state(73)) * delta_C(31);
-          dF_block(31) += (8.8871e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(31) += (1.48104e-11*state(73)) * delta_C(44);
-          dF_block(31) += (8.8871e-13*state(43)*Kokkos::exp(355.0/Temp) + 1.48104e-11*state(44) - 5e-11*state(31)) * delta_C(73);
+          dF_block(31) += (-2e-18*state[31]) * delta_C(0);
+          dF_block(31) += (-2e-18*state[0] - 5e-11*state[73]) * delta_C(31);
+          dF_block(31) += (8.8871e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(31) += (1.48104e-11*state[73]) * delta_C(44);
+          dF_block(31) += (8.8871e-13*state[43]*Kokkos::exp(355.0/Temp) + 1.48104e-11*state[44] - 5e-11*state[31]) * delta_C(73);
           dF_block(32) = 0.0;
-          dF_block(32) += (-5e-11*state(73) - 1.0*jvals[27]) * delta_C(32);
-          dF_block(32) += (1.9548e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(32) += (2.6136e-12*state(73)) * delta_C(44);
-          dF_block(32) += (1.9548e-13*state(43)*Kokkos::exp(355.0/Temp) + 2.6136e-12*state(44) - 5e-11*state(32)) * delta_C(73);
+          dF_block(32) += (-5e-11*state[73] - 1.0*jvals[27]) * delta_C(32);
+          dF_block(32) += (1.9548e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(32) += (2.6136e-12*state[73]) * delta_C(44);
+          dF_block(32) += (1.9548e-13*state[43]*Kokkos::exp(355.0/Temp) + 2.6136e-12*state[44] - 5e-11*state[32]) * delta_C(73);
           dF_block(33) = 0.0;
-          dF_block(33) += (-5e-11*state(73) - 1.0*jvals[28]) * delta_C(33);
-          dF_block(33) += (9.231e-14*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(33) += (2.4552e-12*state(73)) * delta_C(44);
-          dF_block(33) += (9.231e-14*state(43)*Kokkos::exp(355.0/Temp) + 2.4552e-12*state(44) - 5e-11*state(33)) * delta_C(73);
+          dF_block(33) += (-5e-11*state[73] - 1.0*jvals[28]) * delta_C(33);
+          dF_block(33) += (9.231e-14*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(33) += (2.4552e-12*state[73]) * delta_C(44);
+          dF_block(33) += (9.231e-14*state[43]*Kokkos::exp(355.0/Temp) + 2.4552e-12*state[44] - 5e-11*state[33]) * delta_C(73);
           dF_block(34) = 0.0;
-          dF_block(34) += (-9.14e-15*state(34)*Kokkos::exp(-2580.0/Temp)) * delta_C(0);
-          dF_block(34) += (-4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp)) * delta_C(4);
-          dF_block(34) += (-4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 9.14e-15*state(0)*Kokkos::exp(-2580.0/Temp) - 1.04e-11*state(71)*Kokkos::exp(-792.0/Temp) - 1.96e-12*state(73)*Kokkos::exp(438.0/Temp)) * delta_C(34);
-          dF_block(34) += (-1.04e-11*state(34)*Kokkos::exp(-792.0/Temp)) * delta_C(71);
-          dF_block(34) += (-1.96e-12*state(34)*Kokkos::exp(438.0/Temp)) * delta_C(73);
+          dF_block(34) += (-9.14e-15*state[34]*Kokkos::exp(-2580.0/Temp)) * delta_C(0);
+          dF_block(34) += (-4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp)) * delta_C(4);
+          dF_block(34) += (-4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) - 9.14e-15*state[0]*Kokkos::exp(-2580.0/Temp) - 1.04e-11*state[71]*Kokkos::exp(-792.0/Temp) - 1.96e-12*state[73]*Kokkos::exp(438.0/Temp)) * delta_C(34);
+          dF_block(34) += (-1.04e-11*state[34]*Kokkos::exp(-792.0/Temp)) * delta_C(71);
+          dF_block(34) += (-1.96e-12*state[34]*Kokkos::exp(438.0/Temp)) * delta_C(73);
           dF_block(35) = 0.0;
-          dF_block(35) += (-7.86e-15*state(35)*Kokkos::exp(-1912.0/Temp)) * delta_C(0);
-          dF_block(35) += (-3.03e-12*state(35)*Kokkos::exp(-448.0/Temp)) * delta_C(4);
-          dF_block(35) += (-3.03e-12*state(4)*Kokkos::exp(-448.0/Temp) - 7.86e-15*state(0)*Kokkos::exp(-1912.0/Temp) - 3.6e-11*state(71) - 2.5e-11*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(35) += (-3.6e-11*state(35)) * delta_C(71);
-          dF_block(35) += (-2.5e-11*state(35)*Kokkos::exp(408.0/Temp)) * delta_C(73);
+          dF_block(35) += (-7.86e-15*state[35]*Kokkos::exp(-1912.0/Temp)) * delta_C(0);
+          dF_block(35) += (-3.03e-12*state[35]*Kokkos::exp(-448.0/Temp)) * delta_C(4);
+          dF_block(35) += (-3.03e-12*state[4]*Kokkos::exp(-448.0/Temp) - 7.86e-15*state[0]*Kokkos::exp(-1912.0/Temp) - 3.6e-11*state[71] - 2.5e-11*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(35) += (-3.6e-11*state[35]) * delta_C(71);
+          dF_block(35) += (-2.5e-11*state[35]*Kokkos::exp(408.0/Temp)) * delta_C(73);
           dF_block(36) = 0.0;
-          dF_block(36) += (-1.37e-12*state(73)*Kokkos::exp(-498.0/Temp)) * delta_C(36);
-          dF_block(36) += (-1.37e-12*state(36)*Kokkos::exp(-498.0/Temp)) * delta_C(73);
+          dF_block(36) += (-1.37e-12*state[73]*Kokkos::exp(-498.0/Temp)) * delta_C(36);
+          dF_block(36) += (-1.37e-12*state[36]*Kokkos::exp(-498.0/Temp)) * delta_C(73);
           dF_block(37) = 0.0;
           dF_block(38) = 0.0;
-          dF_block(38) += (-2.2e-10*state(38)) * delta_C(0);
-          dF_block(38) += (-2.2e-10*state(0) - 9.87e-12*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(38) += (-9.87e-12*state(38)*Kokkos::exp(-671.0/Temp)) * delta_C(73);
+          dF_block(38) += (-2.2e-10*state[38]) * delta_C(0);
+          dF_block(38) += (-2.2e-10*state[0] - 9.87e-12*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(38) += (-9.87e-12*state[38]*Kokkos::exp(-671.0/Temp)) * delta_C(73);
           dF_block(39) = 0.0;
-          dF_block(39) += (-2.2e-10*state(39)) * delta_C(0);
-          dF_block(39) += (-2.2e-10*state(39)) * delta_C(4);
-          dF_block(39) += (-2.2e-10*state(4) - 2.2e-10*state(0) - 2.2e-10*state(71) - 2.2e-10*state(73)) * delta_C(39);
-          dF_block(39) += (-2.2e-10*state(39)) * delta_C(71);
-          dF_block(39) += (-2.2e-10*state(39)) * delta_C(73);
+          dF_block(39) += (-2.2e-10*state[39]) * delta_C(0);
+          dF_block(39) += (-2.2e-10*state[39]) * delta_C(4);
+          dF_block(39) += (-2.2e-10*state[4] - 2.2e-10*state[0] - 2.2e-10*state[71] - 2.2e-10*state[73]) * delta_C(39);
+          dF_block(39) += (-2.2e-10*state[39]) * delta_C(71);
+          dF_block(39) += (-2.2e-10*state[39]) * delta_C(73);
           dF_block(40) = 0.0;
-          dF_block(40) += (-1.019e-11*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(40) += (-1.019e-11*state(40)*Kokkos::exp(-434.0/Temp)) * delta_C(73);
+          dF_block(40) += (-1.019e-11*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(40) += (-1.019e-11*state[40]*Kokkos::exp(-434.0/Temp)) * delta_C(73);
           dF_block(41) = 0.0;
-          dF_block(41) += (-5.946e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(41) += (-5.946e-12*state(41)*Kokkos::exp(-91.0/Temp)) * delta_C(73);
+          dF_block(41) += (-5.946e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(41) += (-5.946e-12*state[41]*Kokkos::exp(-91.0/Temp)) * delta_C(73);
           dF_block(42) = 0.0;
-          dF_block(42) += (-1.112e-11*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(42) += (-1.112e-11*state(42)*Kokkos::exp(-52.0/Temp)) * delta_C(73);
+          dF_block(42) += (-1.112e-11*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(42) += (-1.112e-11*state[42]*Kokkos::exp(-52.0/Temp)) * delta_C(73);
           dF_block(43) = 0.0;
-          dF_block(43) += (-1.81e-12*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(43) += (-1.81e-12*state(43)*Kokkos::exp(355.0/Temp)) * delta_C(73);
+          dF_block(43) += (-1.81e-12*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(43) += (-1.81e-12*state[43]*Kokkos::exp(355.0/Temp)) * delta_C(73);
           dF_block(44) = 0.0;
-          dF_block(44) += (-2.64e-11*state(73)) * delta_C(44);
-          dF_block(44) += (-2.64e-11*state(44)) * delta_C(73);
+          dF_block(44) += (-2.64e-11*state[73]) * delta_C(44);
+          dF_block(44) += (-2.64e-11*state[44]) * delta_C(73);
           dF_block(45) = 0.0;
-          dF_block(45) += (-2.617e-15*state(45)*Kokkos::exp(-1640.0/Temp)) * delta_C(0);
-          dF_block(45) += (-4.453e-14*state(45)*Kokkos::exp(-376.0/Temp)) * delta_C(4);
-          dF_block(45) += (-4.453e-14*state(4)*Kokkos::exp(-376.0/Temp) - 2.617e-15*state(0)*Kokkos::exp(-1640.0/Temp) - 1.074e-11*state(71)*Kokkos::exp(-234.0/Temp) - 7.095e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(45) += (-1.074e-11*state(45)*Kokkos::exp(-234.0/Temp)) * delta_C(71);
-          dF_block(45) += (-7.095e-12*state(45)*Kokkos::exp(451.0/Temp)) * delta_C(73);
+          dF_block(45) += (-2.617e-15*state[45]*Kokkos::exp(-1640.0/Temp)) * delta_C(0);
+          dF_block(45) += (-4.453e-14*state[45]*Kokkos::exp(-376.0/Temp)) * delta_C(4);
+          dF_block(45) += (-4.453e-14*state[4]*Kokkos::exp(-376.0/Temp) - 2.617e-15*state[0]*Kokkos::exp(-1640.0/Temp) - 1.074e-11*state[71]*Kokkos::exp(-234.0/Temp) - 7.095e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(45) += (-1.074e-11*state[45]*Kokkos::exp(-234.0/Temp)) * delta_C(71);
+          dF_block(45) += (-7.095e-12*state[45]*Kokkos::exp(451.0/Temp)) * delta_C(73);
           dF_block(46) = 0.0;
-          dF_block(46) += (-5.022e-16*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(46) += (-7.265e-13*state(46)) * delta_C(4);
-          dF_block(46) += (-7.265e-13*state(4) - 5.022e-16*state(0)*Kokkos::exp(-461.0/Temp) - 2.085e-11*state(71) - 1.743e-11*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(46) += (-2.085e-11*state(46)) * delta_C(71);
-          dF_block(46) += (-1.743e-11*state(46)*Kokkos::exp(384.0/Temp)) * delta_C(73);
+          dF_block(46) += (-5.022e-16*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(46) += (-7.265e-13*state[46]) * delta_C(4);
+          dF_block(46) += (-7.265e-13*state[4] - 5.022e-16*state[0]*Kokkos::exp(-461.0/Temp) - 2.085e-11*state[71] - 1.743e-11*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(46) += (-2.085e-11*state[46]) * delta_C(71);
+          dF_block(46) += (-1.743e-11*state[46]*Kokkos::exp(384.0/Temp)) * delta_C(73);
           dF_block(47) = 0.0;
-          dF_block(47) += (-1.08e-15*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(47) += (-3.66e-12*state(47)*Kokkos::exp(175.0/Temp)) * delta_C(4);
-          dF_block(47) += (-3.66e-12*state(4)*Kokkos::exp(175.0/Temp) - 1.08e-15*state(0)*Kokkos::exp(-821.0/Temp) - 3.27e-11*state(71) - 1.83e-11*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(47) += (-3.27e-11*state(47)) * delta_C(71);
-          dF_block(47) += (-1.83e-11*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(47) += (-1.08e-15*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(47) += (-3.66e-12*state[47]*Kokkos::exp(175.0/Temp)) * delta_C(4);
+          dF_block(47) += (-3.66e-12*state[4]*Kokkos::exp(175.0/Temp) - 1.08e-15*state[0]*Kokkos::exp(-821.0/Temp) - 3.27e-11*state[71] - 1.83e-11*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(47) += (-3.27e-11*state[47]) * delta_C(71);
+          dF_block(47) += (-1.83e-11*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
           dF_block(48) = 0.0;
-          dF_block(48) += (2.4e-11*state(87)) * delta_C(3);
-          dF_block(48) += (5.72e-14*state(27) + 2.275483e-14*state(45)*Kokkos::exp(-376.0/Temp) + 2.332065e-13*state(46) + 1.01016e-12*state(47)*Kokkos::exp(175.0/Temp)) * delta_C(4);
-          dF_block(48) += (5.72e-14*state(4)) * delta_C(27);
-          dF_block(48) += (2.275483e-14*state(4)*Kokkos::exp(-376.0/Temp)) * delta_C(45);
-          dF_block(48) += (2.332065e-13*state(4)) * delta_C(46);
-          dF_block(48) += (1.01016e-12*state(4)*Kokkos::exp(175.0/Temp)) * delta_C(47);
-          dF_block(48) += (-5.382e-12*state(73) - 1.0*jvals[26]) * delta_C(48);
-          dF_block(48) += (-5.382e-12*state(48)) * delta_C(73);
-          dF_block(48) += (2.4e-11*state(3)) * delta_C(87);
+          dF_block(48) += (2.4e-11*state[87]) * delta_C(3);
+          dF_block(48) += (5.72e-14*state[27] + 2.275483e-14*state[45]*Kokkos::exp(-376.0/Temp) + 2.332065e-13*state[46] + 1.01016e-12*state[47]*Kokkos::exp(175.0/Temp)) * delta_C(4);
+          dF_block(48) += (5.72e-14*state[4]) * delta_C(27);
+          dF_block(48) += (2.275483e-14*state[4]*Kokkos::exp(-376.0/Temp)) * delta_C(45);
+          dF_block(48) += (2.332065e-13*state[4]) * delta_C(46);
+          dF_block(48) += (1.01016e-12*state[4]*Kokkos::exp(175.0/Temp)) * delta_C(47);
+          dF_block(48) += (-5.382e-12*state[73] - 1.0*jvals[26]) * delta_C(48);
+          dF_block(48) += (-5.382e-12*state[48]) * delta_C(73);
+          dF_block(48) += (2.4e-11*state[3]) * delta_C(87);
           dF_block(49) = 0.0;
-          dF_block(49) += (2.3e-11*state(85)*Kokkos::exp(150.0/Temp)) * delta_C(3);
-          dF_block(49) += (2.3e-11*state(3)*Kokkos::exp(150.0/Temp)) * delta_C(85);
+          dF_block(49) += (2.3e-11*state[85]*Kokkos::exp(150.0/Temp)) * delta_C(3);
+          dF_block(49) += (2.3e-11*state[3]*Kokkos::exp(150.0/Temp)) * delta_C(85);
           dF_block(50) = 0.0;
-          dF_block(50) += (-3.78e-12*state(50)) * delta_C(4);
-          dF_block(50) += (3.077e-14*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(50) += (-3.78e-12*state(4) - 2.63e-11*state(73)) * delta_C(50);
-          dF_block(50) += (3.077e-14*state(43)*Kokkos::exp(355.0/Temp) - 2.63e-11*state(50)) * delta_C(73);
+          dF_block(50) += (-3.78e-12*state[50]) * delta_C(4);
+          dF_block(50) += (3.077e-14*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(50) += (-3.78e-12*state[4] - 2.63e-11*state[73]) * delta_C(50);
+          dF_block(50) += (3.077e-14*state[43]*Kokkos::exp(355.0/Temp) - 2.63e-11*state[50]) * delta_C(73);
           dF_block(50) += (0.001) * delta_C(85);
           dF_block(51) = 0.0;
-          dF_block(51) += (2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)) * delta_C(3);
-          dF_block(51) += (-0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)) * delta_C(51);
-          dF_block(51) += (2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)) * delta_C(82);
-          dF_block(51) += (6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(51)*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0, 2) - 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0) - 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*state(3)*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0, 2) + 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) + 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp))/((2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(51) += (2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)) * delta_C(3);
+          dF_block(51) += (-0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)) * delta_C(51);
+          dF_block(51) += (2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)) * delta_C(82);
+          dF_block(51) += (6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[51]*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0, 2) - 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0) - 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*state[3]*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0, 2) + 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) + 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp))/((2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
           dF_block(52) = 0.0;
-          dF_block(52) += (2.03512165410849e-09*state(67)*Kokkos::pow(Temp, -0.9)) * delta_C(3);
+          dF_block(52) += (2.03512165410849e-09*state[67]*Kokkos::pow(Temp, -0.9)) * delta_C(3);
           dF_block(52) += (-2000000000000000.0*Kokkos::exp(-12800.0/Temp)) * delta_C(52);
-          dF_block(52) += (2.03512165410849e-09*state(3)*Kokkos::pow(Temp, -0.9)) * delta_C(67);
+          dF_block(52) += (2.03512165410849e-09*state[3]*Kokkos::pow(Temp, -0.9)) * delta_C(67);
           dF_block(53) = 0.0;
-          dF_block(53) += (1.37e-11*state(83)) * delta_C(3);
+          dF_block(53) += (1.37e-11*state[83]) * delta_C(3);
           dF_block(53) += (-7.9e+16*Kokkos::exp(-14000.0/Temp)) * delta_C(53);
-          dF_block(53) += (1.37e-11*state(3)) * delta_C(83);
+          dF_block(53) += (1.37e-11*state[3]) * delta_C(83);
           dF_block(54) = 0.0;
           dF_block(54) += (-1.6e+16*Kokkos::exp(-13486.0/Temp)) * delta_C(54);
           dF_block(55) = 0.0;
@@ -2333,356 +3630,356 @@ namespace mkpp::generated::saprcnov {
           dF_block(64) = 0.0;
           dF_block(64) += (-7e-07) * delta_C(64);
           dF_block(65) = 0.0;
-          dF_block(65) += (1.1e-10*state(38) + 2.97e-11*state(39)) * delta_C(0);
-          dF_block(65) += (1.1e-10*state(0)) * delta_C(38);
-          dF_block(65) += (2.97e-11*state(0)) * delta_C(39);
+          dF_block(65) += (1.1e-10*state[38] + 2.97e-11*state[39]) * delta_C(0);
+          dF_block(65) += (1.1e-10*state[0]) * delta_C(38);
+          dF_block(65) += (2.97e-11*state[0]) * delta_C(39);
           dF_block(65) += (-7e-07) * delta_C(65);
           dF_block(66) = 0.0;
-          dF_block(66) += (3.225e-13*state(82)*Kokkos::exp(1040.0/Temp)) * delta_C(74);
-          dF_block(66) += (3.225e-13*state(74)*Kokkos::exp(1040.0/Temp)) * delta_C(82);
+          dF_block(66) += (3.225e-13*state[82]*Kokkos::exp(1040.0/Temp)) * delta_C(74);
+          dF_block(66) += (3.225e-13*state[74]*Kokkos::exp(1040.0/Temp)) * delta_C(82);
           dF_block(67) = 0.0;
-          dF_block(67) += (2.0064e-19*state(27) + 1.36e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 3.0132e-18*state(46)*Kokkos::exp(-461.0/Temp) + 2.1708e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(67) += (-1.25e-11*state(67)*Kokkos::exp(240.0/Temp)) * delta_C(2);
-          dF_block(67) += (-2.03512165410849e-09*state(67)*Kokkos::pow(Temp, -0.9)) * delta_C(3);
-          dF_block(67) += (1.036e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 1.4e-12*state(14)*Kokkos::exp(-1771.0/Temp)) * delta_C(4);
-          dF_block(67) += (1.4e-12*state(4)*Kokkos::exp(-1771.0/Temp) + 1.93e-11*state(73)) * delta_C(14);
-          dF_block(67) += (1.38666666666667e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
-          dF_block(67) += (1.036e-12*state(4)*Kokkos::exp(-2376.0/Temp) + 4.07e-12*state(73)) * delta_C(22);
-          dF_block(67) += (2.0064e-19*state(0) + 0.3*jvals[24]) * delta_C(27);
-          dF_block(67) += (1.36e-16*state(0)*Kokkos::exp(-2114.0/Temp)) * delta_C(28);
-          dF_block(67) += (3.755e-17*state(0)*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
-          dF_block(67) += (7.35e-13*state(73) + 0.333*jvals[25]) * delta_C(30);
-          dF_block(67) += (3.0132e-18*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(67) += (2.1708e-16*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(67) += (2.0064e-19*state[27] + 1.36e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 3.0132e-18*state[46]*Kokkos::exp(-461.0/Temp) + 2.1708e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(67) += (-1.25e-11*state[67]*Kokkos::exp(240.0/Temp)) * delta_C(2);
+          dF_block(67) += (-2.03512165410849e-09*state[67]*Kokkos::pow(Temp, -0.9)) * delta_C(3);
+          dF_block(67) += (1.036e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 1.4e-12*state[14]*Kokkos::exp(-1771.0/Temp)) * delta_C(4);
+          dF_block(67) += (1.4e-12*state[4]*Kokkos::exp(-1771.0/Temp) + 1.93e-11*state[73]) * delta_C(14);
+          dF_block(67) += (1.38666666666667e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
+          dF_block(67) += (1.036e-12*state[4]*Kokkos::exp(-2376.0/Temp) + 4.07e-12*state[73]) * delta_C(22);
+          dF_block(67) += (2.0064e-19*state[0] + 0.3*jvals[24]) * delta_C(27);
+          dF_block(67) += (1.36e-16*state[0]*Kokkos::exp(-2114.0/Temp)) * delta_C(28);
+          dF_block(67) += (3.755e-17*state[0]*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
+          dF_block(67) += (7.35e-13*state[73] + 0.333*jvals[25]) * delta_C(30);
+          dF_block(67) += (3.0132e-18*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(67) += (2.1708e-16*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
           dF_block(67) += (2000000000000000.0*Kokkos::exp(-12800.0/Temp)) * delta_C(52);
-          dF_block(67) += (-1.25e-11*state(2)*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state(3)*Kokkos::pow(Temp, -0.9)) * delta_C(67);
-          dF_block(67) += (4.07e-12*state(22) + 1.38666666666667e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.35e-13*state(30) + 1.93e-11*state(14)) * delta_C(73);
+          dF_block(67) += (-1.25e-11*state[2]*Kokkos::exp(240.0/Temp) - 2.03512165410849e-09*state[3]*Kokkos::pow(Temp, -0.9)) * delta_C(67);
+          dF_block(67) += (4.07e-12*state[22] + 1.38666666666667e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 7.35e-13*state[30] + 1.93e-11*state[14]) * delta_C(73);
           dF_block(68) = 0.0;
           dF_block(69) = 0.0;
-          dF_block(69) += (2.2e-10*state(39)) * delta_C(4);
-          dF_block(69) += (2.2e-10*state(4)) * delta_C(39);
+          dF_block(69) += (2.2e-10*state[39]) * delta_C(4);
+          dF_block(69) += (2.2e-10*state[4]) * delta_C(39);
           dF_block(70) = 0.0;
-          dF_block(70) += (1.54e-11*state(39)) * delta_C(0);
-          dF_block(70) += (5.9246e-10*state(39)) * delta_C(4);
+          dF_block(70) += (1.54e-11*state[39]) * delta_C(0);
+          dF_block(70) += (5.9246e-10*state[39]) * delta_C(4);
           dF_block(70) += (7.0*jvals[21]) * delta_C(26);
-          dF_block(70) += (5.9246e-10*state(4) + 1.54e-11*state(0) + 1.21e-10*state(71) + 1.056e-11*state(73)) * delta_C(39);
-          dF_block(70) += (1.21e-10*state(39)) * delta_C(71);
-          dF_block(70) += (1.056e-11*state(39)) * delta_C(73);
+          dF_block(70) += (5.9246e-10*state[4] + 1.54e-11*state[0] + 1.21e-10*state[71] + 1.056e-11*state[73]) * delta_C(39);
+          dF_block(70) += (1.21e-10*state[39]) * delta_C(71);
+          dF_block(70) += (1.056e-11*state[39]) * delta_C(73);
           dF_block(71) = 0.0;
-          dF_block(71) += (-8e-12*state(71)*Kokkos::exp(-2060.0/Temp) + 1.0*jvals[2]) * delta_C(0);
-          dF_block(71) += (-9.19166118840122e-28*state(88)*state(71)*Kokkos::pow(Temp, -1.6)) * delta_C(2);
-          dF_block(71) += (-9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 6.5e-12*state(71)*Kokkos::exp(120.0/Temp)) * delta_C(3);
+          dF_block(71) += (-8e-12*state[71]*Kokkos::exp(-2060.0/Temp) + 1.0*jvals[2]) * delta_C(0);
+          dF_block(71) += (-9.19166118840122e-28*state[88]*state[71]*Kokkos::pow(Temp, -1.6)) * delta_C(2);
+          dF_block(71) += (-9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 6.5e-12*state[71]*Kokkos::exp(120.0/Temp)) * delta_C(3);
           dF_block(71) += (1.0*jvals[1]) * delta_C(4);
-          dF_block(71) += (-6.34e-12*state(71)) * delta_C(28);
-          dF_block(71) += (-4.32e-12*state(71)) * delta_C(29);
-          dF_block(71) += (-1.04e-11*state(71)*Kokkos::exp(-792.0/Temp)) * delta_C(34);
-          dF_block(71) += (-3.6e-11*state(71)) * delta_C(35);
-          dF_block(71) += (-2.2e-10*state(71)) * delta_C(39);
-          dF_block(71) += (-1.074e-11*state(71)*Kokkos::exp(-234.0/Temp)) * delta_C(45);
-          dF_block(71) += (-2.085e-11*state(71)) * delta_C(46);
-          dF_block(71) += (-3.27e-11*state(71)) * delta_C(47);
-          dF_block(71) += (-9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 9.19166118840122e-28*state(88)*state(2)*Kokkos::pow(Temp, -1.6) - 4.9010355073085e-27*state(88)*state(90)*Kokkos::pow(Temp, -2.8) - 2.2e-10*state(39) - 1.04e-11*state(34)*Kokkos::exp(-792.0/Temp) - 3.6e-11*state(35) - 6.34e-12*state(28) - 4.32e-12*state(29) - 6.5e-12*state(3)*Kokkos::exp(120.0/Temp) - 8e-12*state(0)*Kokkos::exp(-2060.0/Temp) - 1.074e-11*state(45)*Kokkos::exp(-234.0/Temp) - 2.085e-11*state(46) - 3.27e-11*state(47)) * delta_C(71);
-          dF_block(71) += (2.09e-11*state(88)*Kokkos::exp(95.0/Temp)) * delta_C(72);
-          dF_block(71) += (3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(71)*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(71)*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state(88)*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state(2)*state(71)*Kokkos::pow(Temp, -1.6) + 2.09e-11*state(72)*Kokkos::exp(95.0/Temp) - 4.9010355073085e-27*state(90)*state(71)*Kokkos::pow(Temp, -2.8)) * delta_C(88);
-          dF_block(71) += (-4.9010355073085e-27*state(88)*state(71)*Kokkos::pow(Temp, -2.8)) * delta_C(90);
+          dF_block(71) += (-6.34e-12*state[71]) * delta_C(28);
+          dF_block(71) += (-4.32e-12*state[71]) * delta_C(29);
+          dF_block(71) += (-1.04e-11*state[71]*Kokkos::exp(-792.0/Temp)) * delta_C(34);
+          dF_block(71) += (-3.6e-11*state[71]) * delta_C(35);
+          dF_block(71) += (-2.2e-10*state[71]) * delta_C(39);
+          dF_block(71) += (-1.074e-11*state[71]*Kokkos::exp(-234.0/Temp)) * delta_C(45);
+          dF_block(71) += (-2.085e-11*state[71]) * delta_C(46);
+          dF_block(71) += (-3.27e-11*state[71]) * delta_C(47);
+          dF_block(71) += (-9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 9.19166118840122e-28*state[88]*state[2]*Kokkos::pow(Temp, -1.6) - 4.9010355073085e-27*state[88]*state[90]*Kokkos::pow(Temp, -2.8) - 2.2e-10*state[39] - 1.04e-11*state[34]*Kokkos::exp(-792.0/Temp) - 3.6e-11*state[35] - 6.34e-12*state[28] - 4.32e-12*state[29] - 6.5e-12*state[3]*Kokkos::exp(120.0/Temp) - 8e-12*state[0]*Kokkos::exp(-2060.0/Temp) - 1.074e-11*state[45]*Kokkos::exp(-234.0/Temp) - 2.085e-11*state[46] - 3.27e-11*state[47]) * delta_C(71);
+          dF_block(71) += (2.09e-11*state[88]*Kokkos::exp(95.0/Temp)) * delta_C(72);
+          dF_block(71) += (3.68181818181818e-52*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[71]*Kokkos::exp(4.0/Temp)/Kokkos::pow(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0, 2) - 9e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)/(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0) - 4.01658392365578e-32*Kokkos::pow(0.8, 1.0/(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[71]*Kokkos::exp(2.0/Temp)*Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp))/((4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(4.09090909090909e-21*state[88]*Kokkos::exp(2.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 9.19166118840122e-28*state[2]*state[71]*Kokkos::pow(Temp, -1.6) + 2.09e-11*state[72]*Kokkos::exp(95.0/Temp) - 4.9010355073085e-27*state[90]*state[71]*Kokkos::pow(Temp, -2.8)) * delta_C(88);
+          dF_block(71) += (-4.9010355073085e-27*state[88]*state[71]*Kokkos::pow(Temp, -2.8)) * delta_C(90);
           dF_block(72) = 0.0;
           dF_block(72) += (1.0*jvals[3]) * delta_C(0);
-          dF_block(72) += (-2.09e-11*state(88)*Kokkos::exp(95.0/Temp) - 2.2e-10*state(91)) * delta_C(72);
-          dF_block(72) += (-2.09e-11*state(72)*Kokkos::exp(95.0/Temp)) * delta_C(88);
-          dF_block(72) += (-2.2e-10*state(72)) * delta_C(91);
+          dF_block(72) += (-2.09e-11*state[88]*Kokkos::exp(95.0/Temp) - 2.2e-10*state[91]) * delta_C(72);
+          dF_block(72) += (-2.09e-11*state[72]*Kokkos::exp(95.0/Temp)) * delta_C(88);
+          dF_block(72) += (-2.2e-10*state[72]) * delta_C(91);
           dF_block(73) = 0.0;
-          dF_block(73) += (1.1e-10*state(38) + 7.04e-11*state(39) + 1e-18*state(31) + 1.0968e-15*state(34)*Kokkos::exp(-2580.0/Temp) + 1.4e-14*state(74)*Kokkos::exp(-600.0/Temp) + 2.09076e-15*state(35)*Kokkos::exp(-1912.0/Temp) + 1.1913e-18*state(27) + 2.8288e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 1.23164e-16*state(29)*Kokkos::exp(-1520.0/Temp) - 1.9e-12*state(73)*Kokkos::exp(-1000.0/Temp) + 4.05635e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.898316e-16*state(46)*Kokkos::exp(-461.0/Temp) + 6.1236e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(73) += (-2.9e-12*state(73)*Kokkos::exp(-160.0/Temp) + 2.0*jvals[8]) * delta_C(1);
-          dF_block(73) += (-7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) + 3.4e-12*state(74)*Kokkos::exp(270.0/Temp)) * delta_C(2);
-          dF_block(73) += (-2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)) * delta_C(3);
-          dF_block(73) += (3.2e-12*state(74) - 2e-11*state(73)) * delta_C(4);
-          dF_block(73) += (-2.7e-12*state(73)*Kokkos::exp(260.0/Temp) + 1.0*jvals[4]) * delta_C(6);
-          dF_block(73) += (-1.0*state(73)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) + 1.0*jvals[6]) * delta_C(7);
-          dF_block(73) += (-1.5e-12*state(73)*Kokkos::exp(360.0/Temp) + 0.39*jvals[7]) * delta_C(8);
-          dF_block(73) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(9);
-          dF_block(73) += (-1.0*state(73)*(3.19e-33*state(88) + 1.3e-13)) * delta_C(11);
-          dF_block(73) += (-8.6e-12*state(73)*Kokkos::exp(20.0/Temp)) * delta_C(12);
-          dF_block(73) += (-5.6e-12*state(73)*Kokkos::exp(310.0/Temp)) * delta_C(13);
-          dF_block(73) += (-2e-11*state(73)) * delta_C(14);
-          dF_block(73) += (-1.1e-12*state(73)*Kokkos::exp(-520.0/Temp)) * delta_C(15);
-          dF_block(73) += (-1.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
-          dF_block(73) += (-3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
-          dF_block(73) += (-1.1e-11*state(73)) * delta_C(22);
-          dF_block(73) += (-1.5e-11*state(73)) * delta_C(23);
-          dF_block(73) += (-4.2e-11*state(73)) * delta_C(25);
-          dF_block(73) += (-1.29e-11*state(73)) * delta_C(26);
-          dF_block(73) += (1.1913e-18*state(0) - 6.19e-11*state(73)) * delta_C(27);
-          dF_block(73) += (2.8288e-16*state(0)*Kokkos::exp(-2114.0/Temp) - 1.86e-11*state(73)*Kokkos::exp(176.0/Temp) + 0.33*jvals[22]) * delta_C(28);
-          dF_block(73) += (1.23164e-16*state(0)*Kokkos::exp(-1520.0/Temp) - 4.14e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
-          dF_block(73) += (-1.5e-11*state(73)) * delta_C(30);
-          dF_block(73) += (1e-18*state(0) - 5e-11*state(73)) * delta_C(31);
-          dF_block(73) += (-5e-11*state(73)) * delta_C(32);
-          dF_block(73) += (-5e-11*state(73)) * delta_C(33);
-          dF_block(73) += (1.0968e-15*state(0)*Kokkos::exp(-2580.0/Temp) - 1.96e-12*state(73)*Kokkos::exp(438.0/Temp)) * delta_C(34);
-          dF_block(73) += (2.09076e-15*state(0)*Kokkos::exp(-1912.0/Temp) - 2.5e-11*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(73) += (-1.37e-12*state(73)*Kokkos::exp(-498.0/Temp)) * delta_C(36);
-          dF_block(73) += (1.1e-10*state(0) - 3.91839e-12*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(73) += (7.04e-11*state(0) - 2.2e-10*state(73)) * delta_C(39);
-          dF_block(73) += (-1.019e-11*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(73) += (-5.946e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(73) += (-1.112e-11*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(73) += (-1.81e-12*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(73) += (-2.64e-11*state(73)) * delta_C(44);
-          dF_block(73) += (4.05635e-16*state(0)*Kokkos::exp(-1640.0/Temp) - 7.095e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(73) += (1.898316e-16*state(0)*Kokkos::exp(-461.0/Temp) - 1.743e-11*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(73) += (6.1236e-16*state(0)*Kokkos::exp(-821.0/Temp) - 1.83e-11*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(73) += (-7.8e-12*state(73)) * delta_C(48);
-          dF_block(73) += (-2.63e-11*state(73)) * delta_C(50);
-          dF_block(73) += (4.4e-10*state(91)) * delta_C(72);
-          dF_block(73) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) - 1.019e-11*state(40)*Kokkos::exp(-434.0/Temp) - 5.946e-12*state(41)*Kokkos::exp(-91.0/Temp) - 1.112e-11*state(42)*Kokkos::exp(-52.0/Temp) - 1.81e-12*state(43)*Kokkos::exp(355.0/Temp) - 2.64e-11*state(44) - 1.29e-11*state(26) - 3.91839e-12*state(38)*Kokkos::exp(-671.0/Temp) - 1.37e-12*state(36)*Kokkos::exp(-498.0/Temp) - 2.2e-10*state(39) - 5.6e-12*state(13)*Kokkos::exp(310.0/Temp) - 2.15e-12*state(93)*Kokkos::exp(-1735.0/Temp) - 1.0*state(11)*(3.19e-33*state(88) + 1.3e-13) - 1.885e-12*state(76)*Kokkos::exp(190.0/Temp) - 4.2e-11*state(25) - 5e-11*state(31) - 5e-11*state(32) - 5e-11*state(33) - 1.96e-12*state(34)*Kokkos::exp(438.0/Temp) - 1.1e-11*state(22) - 7.7e-12*state(92)*Kokkos::exp(-2100.0/Temp) - 2.9e-12*state(1)*Kokkos::exp(-160.0/Temp) - 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) - 1.0*state(7)*(1.9e-33*state(88)*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.5e-12*state(8)*Kokkos::exp(360.0/Temp) - 4.8e-11*state(74)*Kokkos::exp(250.0/Temp) - 2.7e-12*state(6)*Kokkos::exp(260.0/Temp) - 2.5e-11*state(35)*Kokkos::exp(408.0/Temp) - 6.19e-11*state(27) - 1.44444444444444e-17*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp) - 1.86e-11*state(28)*Kokkos::exp(176.0/Temp) - 1.5e-11*state(23) - 4.14e-12*state(29)*Kokkos::exp(453.0/Temp) - 2e-11*state(4) - 1.9e-12*state(0)*Kokkos::exp(-1000.0/Temp) - 7.095e-12*state(45)*Kokkos::exp(451.0/Temp) - 1.743e-11*state(46)*Kokkos::exp(384.0/Temp) - 2.63e-11*state(50) - 1.5e-11*state(30) - 2e-11*state(14) - 7.8e-12*state(48) - 3.74e-12*state(77) - 1.83e-11*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(73) += (3.4e-12*state(2)*Kokkos::exp(270.0/Temp) + 3.2e-12*state(4) + 1.4e-14*state(0)*Kokkos::exp(-600.0/Temp) - 4.8e-11*state(73)*Kokkos::exp(250.0/Temp)) * delta_C(74);
-          dF_block(73) += (-1.885e-12*state(73)*Kokkos::exp(190.0/Temp) + 1.0*jvals[15]) * delta_C(76);
-          dF_block(73) += (-3.74e-12*state(73) + 1.0*jvals[16]) * delta_C(77);
-          dF_block(73) += (8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*state(73)*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(3)*state(73)*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state(88)*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(2)*state(73)*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(2)*state(73)*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state(88)*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.19e-33*state(11)*state(73) - 1.0*state(7)*state(73)*(-8.80487804878049e-51*state(88)*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state(88)*Kokkos::exp(-715.0/Temp) + 1.0))) * delta_C(88);
-          dF_block(73) += (4.4e-10*state(72)) * delta_C(91);
-          dF_block(73) += (-7.7e-12*state(73)*Kokkos::exp(-2100.0/Temp)) * delta_C(92);
-          dF_block(73) += (-2.15e-12*state(73)*Kokkos::exp(-1735.0/Temp)) * delta_C(93);
+          dF_block(73) += (1.1e-10*state[38] + 7.04e-11*state[39] + 1e-18*state[31] + 1.0968e-15*state[34]*Kokkos::exp(-2580.0/Temp) + 1.4e-14*state[74]*Kokkos::exp(-600.0/Temp) + 2.09076e-15*state[35]*Kokkos::exp(-1912.0/Temp) + 1.1913e-18*state[27] + 2.8288e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 1.23164e-16*state[29]*Kokkos::exp(-1520.0/Temp) - 1.9e-12*state[73]*Kokkos::exp(-1000.0/Temp) + 4.05635e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.898316e-16*state[46]*Kokkos::exp(-461.0/Temp) + 6.1236e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(73) += (-2.9e-12*state[73]*Kokkos::exp(-160.0/Temp) + 2.0*jvals[8]) * delta_C(1);
+          dF_block(73) += (-7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) + 3.4e-12*state[74]*Kokkos::exp(270.0/Temp)) * delta_C(2);
+          dF_block(73) += (-2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)) * delta_C(3);
+          dF_block(73) += (3.2e-12*state[74] - 2e-11*state[73]) * delta_C(4);
+          dF_block(73) += (-2.7e-12*state[73]*Kokkos::exp(260.0/Temp) + 1.0*jvals[4]) * delta_C(6);
+          dF_block(73) += (-1.0*state[73]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) + 1.0*jvals[6]) * delta_C(7);
+          dF_block(73) += (-1.5e-12*state[73]*Kokkos::exp(360.0/Temp) + 0.39*jvals[7]) * delta_C(8);
+          dF_block(73) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(9);
+          dF_block(73) += (-1.0*state[73]*(3.19e-33*state[88] + 1.3e-13)) * delta_C(11);
+          dF_block(73) += (-8.6e-12*state[73]*Kokkos::exp(20.0/Temp)) * delta_C(12);
+          dF_block(73) += (-5.6e-12*state[73]*Kokkos::exp(310.0/Temp)) * delta_C(13);
+          dF_block(73) += (-2e-11*state[73]) * delta_C(14);
+          dF_block(73) += (-1.1e-12*state[73]*Kokkos::exp(-520.0/Temp)) * delta_C(15);
+          dF_block(73) += (-1.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
+          dF_block(73) += (-3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
+          dF_block(73) += (-1.1e-11*state[73]) * delta_C(22);
+          dF_block(73) += (-1.5e-11*state[73]) * delta_C(23);
+          dF_block(73) += (-4.2e-11*state[73]) * delta_C(25);
+          dF_block(73) += (-1.29e-11*state[73]) * delta_C(26);
+          dF_block(73) += (1.1913e-18*state[0] - 6.19e-11*state[73]) * delta_C(27);
+          dF_block(73) += (2.8288e-16*state[0]*Kokkos::exp(-2114.0/Temp) - 1.86e-11*state[73]*Kokkos::exp(176.0/Temp) + 0.33*jvals[22]) * delta_C(28);
+          dF_block(73) += (1.23164e-16*state[0]*Kokkos::exp(-1520.0/Temp) - 4.14e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(73) += (-1.5e-11*state[73]) * delta_C(30);
+          dF_block(73) += (1e-18*state[0] - 5e-11*state[73]) * delta_C(31);
+          dF_block(73) += (-5e-11*state[73]) * delta_C(32);
+          dF_block(73) += (-5e-11*state[73]) * delta_C(33);
+          dF_block(73) += (1.0968e-15*state[0]*Kokkos::exp(-2580.0/Temp) - 1.96e-12*state[73]*Kokkos::exp(438.0/Temp)) * delta_C(34);
+          dF_block(73) += (2.09076e-15*state[0]*Kokkos::exp(-1912.0/Temp) - 2.5e-11*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(73) += (-1.37e-12*state[73]*Kokkos::exp(-498.0/Temp)) * delta_C(36);
+          dF_block(73) += (1.1e-10*state[0] - 3.91839e-12*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(73) += (7.04e-11*state[0] - 2.2e-10*state[73]) * delta_C(39);
+          dF_block(73) += (-1.019e-11*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(73) += (-5.946e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(73) += (-1.112e-11*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(73) += (-1.81e-12*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(73) += (-2.64e-11*state[73]) * delta_C(44);
+          dF_block(73) += (4.05635e-16*state[0]*Kokkos::exp(-1640.0/Temp) - 7.095e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(73) += (1.898316e-16*state[0]*Kokkos::exp(-461.0/Temp) - 1.743e-11*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(73) += (6.1236e-16*state[0]*Kokkos::exp(-821.0/Temp) - 1.83e-11*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(73) += (-7.8e-12*state[73]) * delta_C(48);
+          dF_block(73) += (-2.63e-11*state[73]) * delta_C(50);
+          dF_block(73) += (4.4e-10*state[91]) * delta_C(72);
+          dF_block(73) += (-4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) - 1.019e-11*state[40]*Kokkos::exp(-434.0/Temp) - 5.946e-12*state[41]*Kokkos::exp(-91.0/Temp) - 1.112e-11*state[42]*Kokkos::exp(-52.0/Temp) - 1.81e-12*state[43]*Kokkos::exp(355.0/Temp) - 2.64e-11*state[44] - 1.29e-11*state[26] - 3.91839e-12*state[38]*Kokkos::exp(-671.0/Temp) - 1.37e-12*state[36]*Kokkos::exp(-498.0/Temp) - 2.2e-10*state[39] - 5.6e-12*state[13]*Kokkos::exp(310.0/Temp) - 2.15e-12*state[93]*Kokkos::exp(-1735.0/Temp) - 1.0*state[11]*(3.19e-33*state[88] + 1.3e-13) - 1.885e-12*state[76]*Kokkos::exp(190.0/Temp) - 4.2e-11*state[25] - 5e-11*state[31] - 5e-11*state[32] - 5e-11*state[33] - 1.96e-12*state[34]*Kokkos::exp(438.0/Temp) - 1.1e-11*state[22] - 7.7e-12*state[92]*Kokkos::exp(-2100.0/Temp) - 2.9e-12*state[1]*Kokkos::exp(-160.0/Temp) - 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) - 1.0*state[7]*(1.9e-33*state[88]*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0) + 7.2e-15*Kokkos::exp(785.0/Temp)) - 1.5e-12*state[8]*Kokkos::exp(360.0/Temp) - 4.8e-11*state[74]*Kokkos::exp(250.0/Temp) - 2.7e-12*state[6]*Kokkos::exp(260.0/Temp) - 2.5e-11*state[35]*Kokkos::exp(408.0/Temp) - 6.19e-11*state[27] - 1.44444444444444e-17*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) - 3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp) - 1.86e-11*state[28]*Kokkos::exp(176.0/Temp) - 1.5e-11*state[23] - 4.14e-12*state[29]*Kokkos::exp(453.0/Temp) - 2e-11*state[4] - 1.9e-12*state[0]*Kokkos::exp(-1000.0/Temp) - 7.095e-12*state[45]*Kokkos::exp(451.0/Temp) - 1.743e-11*state[46]*Kokkos::exp(384.0/Temp) - 2.63e-11*state[50] - 1.5e-11*state[30] - 2e-11*state[14] - 7.8e-12*state[48] - 3.74e-12*state[77] - 1.83e-11*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(73) += (3.4e-12*state[2]*Kokkos::exp(270.0/Temp) + 3.2e-12*state[4] + 1.4e-14*state[0]*Kokkos::exp(-600.0/Temp) - 4.8e-11*state[73]*Kokkos::exp(250.0/Temp)) * delta_C(74);
+          dF_block(73) += (-1.885e-12*state[73]*Kokkos::exp(190.0/Temp) + 1.0*jvals[15]) * delta_C(76);
+          dF_block(73) += (-3.74e-12*state[73] + 1.0*jvals[16]) * delta_C(77);
+          dF_block(73) += (8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) - 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) - 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.53586826347305e-49*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*state[73]*Kokkos::exp(4.1/Temp)/Kokkos::pow(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0, 2) - 2.43e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)/(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0) - 2.48261253150271e-30*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[3]*state[73]*Kokkos::exp(3.1/Temp)*Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp))/((1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.45508982035928e-19*state[88]*Kokkos::exp(1.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 1.36111111111111e-50*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[2]*state[73]*Kokkos::exp(5.1/Temp)/Kokkos::pow(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0, 2) - 7e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)/(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0) - 7.15155873272387e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[2]*state[73]*Kokkos::exp(2.6/Temp)*Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp))/((1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.94444444444444e-20*state[88]*Kokkos::exp(2.5/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 3.19e-33*state[11]*state[73] - 1.0*state[7]*state[73]*(-8.80487804878049e-51*state[88]*Kokkos::exp(10.0/Temp)/Kokkos::pow(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0, 2) + 1.9e-33*Kokkos::exp(725.0/Temp)/(4.63414634146341e-18*state[88]*Kokkos::exp(-715.0/Temp) + 1.0))) * delta_C(88);
+          dF_block(73) += (4.4e-10*state[72]) * delta_C(91);
+          dF_block(73) += (-7.7e-12*state[73]*Kokkos::exp(-2100.0/Temp)) * delta_C(92);
+          dF_block(73) += (-2.15e-12*state[73]*Kokkos::exp(-1735.0/Temp)) * delta_C(93);
           dF_block(74) = 0.0;
-          dF_block(74) += (3.3e-10*state(38) + 1.32e-11*state(39) + 3e-18*state(31) + 1.0968e-15*state(34)*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state(74)*Kokkos::exp(-600.0/Temp) + 1.672e-18*state(27) + 1.088e-17*state(28)*Kokkos::exp(-2114.0/Temp) + 4.8064e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 1.9e-12*state(73)*Kokkos::exp(-1000.0/Temp) + 1.46552e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 1.5066e-18*state(46)*Kokkos::exp(-461.0/Temp) + 3.564e-17*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(74) += (2.9e-12*state(73)*Kokkos::exp(-160.0/Temp)) * delta_C(1);
-          dF_block(74) += (2.8e-12*state(75)*Kokkos::exp(285.0/Temp) - 3.4e-12*state(74)*Kokkos::exp(270.0/Temp) + 2.7e-12*state(78)*Kokkos::exp(360.0/Temp)) * delta_C(2);
-          dF_block(74) += (-1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)) * delta_C(3);
-          dF_block(74) += (1.3e-12*state(75) + 1.764e-12*state(22)*Kokkos::exp(-2376.0/Temp) + 2e-12*state(12)*Kokkos::exp(-2431.0/Temp) - 4e-12*state(74) + 2e-11*state(73) + 2.3e-12*state(78)) * delta_C(4);
+          dF_block(74) += (3.3e-10*state[38] + 1.32e-11*state[39] + 3e-18*state[31] + 1.0968e-15*state[34]*Kokkos::exp(-2580.0/Temp) - 1.4e-14*state[74]*Kokkos::exp(-600.0/Temp) + 1.672e-18*state[27] + 1.088e-17*state[28]*Kokkos::exp(-2114.0/Temp) + 4.8064e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 1.9e-12*state[73]*Kokkos::exp(-1000.0/Temp) + 1.46552e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 1.5066e-18*state[46]*Kokkos::exp(-461.0/Temp) + 3.564e-17*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(74) += (2.9e-12*state[73]*Kokkos::exp(-160.0/Temp)) * delta_C(1);
+          dF_block(74) += (2.8e-12*state[75]*Kokkos::exp(285.0/Temp) - 3.4e-12*state[74]*Kokkos::exp(270.0/Temp) + 2.7e-12*state[78]*Kokkos::exp(360.0/Temp)) * delta_C(2);
+          dF_block(74) += (-1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)) * delta_C(3);
+          dF_block(74) += (1.3e-12*state[75] + 1.764e-12*state[22]*Kokkos::exp(-2376.0/Temp) + 2e-12*state[12]*Kokkos::exp(-2431.0/Temp) - 4e-12*state[74] + 2e-11*state[73] + 2.3e-12*state[78]) * delta_C(4);
           dF_block(74) += (1.0*jvals[5]) * delta_C(6);
-          dF_block(74) += (4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 0.61*jvals[7]) * delta_C(8);
-          dF_block(74) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(9);
-          dF_block(74) += (1.0*state(73)*(3.19e-33*state(88) + 1.3e-13)) * delta_C(11);
-          dF_block(74) += (-9.7e-15*state(74)*Kokkos::exp(625.0/Temp) + 2e-12*state(4)*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state(73)*Kokkos::exp(20.0/Temp) + 2.0*jvals[9]) * delta_C(12);
+          dF_block(74) += (4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 0.61*jvals[7]) * delta_C(8);
+          dF_block(74) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)) * delta_C(9);
+          dF_block(74) += (1.0*state[73]*(3.19e-33*state[88] + 1.3e-13)) * delta_C(11);
+          dF_block(74) += (-9.7e-15*state[74]*Kokkos::exp(625.0/Temp) + 2e-12*state[4]*Kokkos::exp(-2431.0/Temp) + 8.6e-12*state[73]*Kokkos::exp(20.0/Temp) + 2.0*jvals[9]) * delta_C(12);
           dF_block(74) += (1.0*jvals[11]) * delta_C(13);
           dF_block(74) += (1.0*jvals[12]) * delta_C(14);
-          dF_block(74) += (3.44444444444444e-17*state(73)*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
-          dF_block(74) += (1.764e-12*state(4)*Kokkos::exp(-2376.0/Temp) + 6.93e-12*state(73) + 2.0*jvals[17]) * delta_C(22);
+          dF_block(74) += (3.44444444444444e-17*state[73]*(Temp * Temp)*Kokkos::exp(-360.0/Temp)) * delta_C(18);
+          dF_block(74) += (1.764e-12*state[4]*Kokkos::exp(-2376.0/Temp) + 6.93e-12*state[73] + 2.0*jvals[17]) * delta_C(22);
           dF_block(74) += (1.0*jvals[19]) * delta_C(23);
-          dF_block(74) += (1.672e-18*state(0) + 1.233*jvals[24]) * delta_C(27);
-          dF_block(74) += (1.088e-17*state(0)*Kokkos::exp(-2114.0/Temp) + 0.34*jvals[22]) * delta_C(28);
-          dF_block(74) += (4.8064e-17*state(0)*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
-          dF_block(74) += (5.685e-12*state(73)) * delta_C(30);
-          dF_block(74) += (3e-18*state(0)) * delta_C(31);
+          dF_block(74) += (1.672e-18*state[0] + 1.233*jvals[24]) * delta_C(27);
+          dF_block(74) += (1.088e-17*state[0]*Kokkos::exp(-2114.0/Temp) + 0.34*jvals[22]) * delta_C(28);
+          dF_block(74) += (4.8064e-17*state[0]*Kokkos::exp(-1520.0/Temp)) * delta_C(29);
+          dF_block(74) += (5.685e-12*state[73]) * delta_C(30);
+          dF_block(74) += (3e-18*state[0]) * delta_C(31);
           dF_block(74) += (0.5*jvals[27]) * delta_C(32);
           dF_block(74) += (0.5*jvals[28]) * delta_C(33);
-          dF_block(74) += (1.0968e-15*state(0)*Kokkos::exp(-2580.0/Temp) + 5.2e-12*state(71)*Kokkos::exp(-792.0/Temp)) * delta_C(34);
-          dF_block(74) += (3.3e-10*state(0) + 2.93139e-12*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(74) += (1.32e-11*state(0)) * delta_C(39);
-          dF_block(74) += (4.0544e-13*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(74) += (4.9368e-12*state(73)) * delta_C(44);
-          dF_block(74) += (1.46552e-16*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(74) += (1.5066e-18*state(0)*Kokkos::exp(-461.0/Temp) + 2.7105e-13*state(71)) * delta_C(46);
-          dF_block(74) += (3.564e-17*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(74) += (8.814e-13*state(73) + 0.341*jvals[26]) * delta_C(48);
-          dF_block(74) += (5.2e-12*state(34)*Kokkos::exp(-792.0/Temp) + 2.7105e-13*state(46)) * delta_C(71);
-          dF_block(74) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 4.0544e-13*state(43)*Kokkos::exp(355.0/Temp) + 4.9368e-12*state(44) + 2.93139e-12*state(38)*Kokkos::exp(-671.0/Temp) + 1.0*state(11)*(3.19e-33*state(88) + 1.3e-13) + 6.93e-12*state(22) + 7.7e-12*state(92)*Kokkos::exp(-2100.0/Temp) + 2.9e-12*state(1)*Kokkos::exp(-160.0/Temp) + 8.6e-12*state(12)*Kokkos::exp(20.0/Temp) - 4.8e-11*state(74)*Kokkos::exp(250.0/Temp) + 3.44444444444444e-17*state(18)*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 2e-11*state(4) + 1.9e-12*state(0)*Kokkos::exp(-1000.0/Temp) + 5.685e-12*state(30) + 8.814e-13*state(48)) * delta_C(73);
-          dF_block(74) += (-1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 4.3e-13*state(82)*Kokkos::exp(1040.0/Temp) - 3.8e-13*state(75)*Kokkos::exp(780.0/Temp) - 4.0*state(91)*state(74)*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 4.0*state(91)*state(74)*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 9.7e-15*state(12)*Kokkos::exp(625.0/Temp) - 4.0*state(74)*(1.85e-33*state(88)*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp)) - 3.4e-12*state(2)*Kokkos::exp(270.0/Temp) - 4e-12*state(4) - 1.4e-14*state(0)*Kokkos::exp(-600.0/Temp) - 4.8e-11*state(73)*Kokkos::exp(250.0/Temp) - 1.9e-13*state(78)*Kokkos::exp(1300.0/Temp) - 7e-07) * delta_C(74);
-          dF_block(74) += (2.36e-12*state(75)*Kokkos::exp(-509.0/Temp) - 3.8e-13*state(74)*Kokkos::exp(780.0/Temp) + 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) + 1.3e-12*state(4) + 2e-13*state(78)) * delta_C(75);
+          dF_block(74) += (1.0968e-15*state[0]*Kokkos::exp(-2580.0/Temp) + 5.2e-12*state[71]*Kokkos::exp(-792.0/Temp)) * delta_C(34);
+          dF_block(74) += (3.3e-10*state[0] + 2.93139e-12*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(74) += (1.32e-11*state[0]) * delta_C(39);
+          dF_block(74) += (4.0544e-13*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(74) += (4.9368e-12*state[73]) * delta_C(44);
+          dF_block(74) += (1.46552e-16*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(74) += (1.5066e-18*state[0]*Kokkos::exp(-461.0/Temp) + 2.7105e-13*state[71]) * delta_C(46);
+          dF_block(74) += (3.564e-17*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(74) += (8.814e-13*state[73] + 0.341*jvals[26]) * delta_C(48);
+          dF_block(74) += (5.2e-12*state[34]*Kokkos::exp(-792.0/Temp) + 2.7105e-13*state[46]) * delta_C(71);
+          dF_block(74) += (4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 4.0544e-13*state[43]*Kokkos::exp(355.0/Temp) + 4.9368e-12*state[44] + 2.93139e-12*state[38]*Kokkos::exp(-671.0/Temp) + 1.0*state[11]*(3.19e-33*state[88] + 1.3e-13) + 6.93e-12*state[22] + 7.7e-12*state[92]*Kokkos::exp(-2100.0/Temp) + 2.9e-12*state[1]*Kokkos::exp(-160.0/Temp) + 8.6e-12*state[12]*Kokkos::exp(20.0/Temp) - 4.8e-11*state[74]*Kokkos::exp(250.0/Temp) + 3.44444444444444e-17*state[18]*(Temp * Temp)*Kokkos::exp(-360.0/Temp) + 2e-11*state[4] + 1.9e-12*state[0]*Kokkos::exp(-1000.0/Temp) + 5.685e-12*state[30] + 8.814e-13*state[48]) * delta_C(73);
+          dF_block(74) += (-1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 4.3e-13*state[82]*Kokkos::exp(1040.0/Temp) - 3.8e-13*state[75]*Kokkos::exp(780.0/Temp) - 4.0*state[91]*state[74]*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 4.0*state[91]*state[74]*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 9.7e-15*state[12]*Kokkos::exp(625.0/Temp) - 4.0*state[74]*(1.85e-33*state[88]*Kokkos::exp(980.0/Temp) + 2.2e-13*Kokkos::exp(600.0/Temp)) - 3.4e-12*state[2]*Kokkos::exp(270.0/Temp) - 4e-12*state[4] - 1.4e-14*state[0]*Kokkos::exp(-600.0/Temp) - 4.8e-11*state[73]*Kokkos::exp(250.0/Temp) - 1.9e-13*state[78]*Kokkos::exp(1300.0/Temp) - 7e-07) * delta_C(74);
+          dF_block(74) += (2.36e-12*state[75]*Kokkos::exp(-509.0/Temp) - 3.8e-13*state[74]*Kokkos::exp(780.0/Temp) + 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) + 1.3e-12*state[4] + 2e-13*state[78]) * delta_C(75);
           dF_block(74) += (1.0*jvals[15]) * delta_C(76);
           dF_block(74) += (1.0*jvals[16]) * delta_C(77);
-          dF_block(74) += (2e-13*state(75) - 1.9e-13*state(74)*Kokkos::exp(1300.0/Temp) + 2.7e-12*state(2)*Kokkos::exp(360.0/Temp) + 2.3e-12*state(4) + 7e-14*state(78)) * delta_C(78);
+          dF_block(74) += (2e-13*state[75] - 1.9e-13*state[74]*Kokkos::exp(1300.0/Temp) + 2.7e-12*state[2]*Kokkos::exp(360.0/Temp) + 2.3e-12*state[4] + 7e-14*state[78]) * delta_C(78);
           dF_block(74) += (2400000000000.0*Kokkos::exp(-7000.0/Temp)) * delta_C(81);
-          dF_block(74) += (-4.3e-13*state(74)*Kokkos::exp(1040.0/Temp)) * delta_C(82);
-          dF_block(74) += (-8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(73)*state(9)*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)/(2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(73)*state(9)*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp))/((2e-19*state(88)*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state(88)*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(8)*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(8)*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state(88)*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(74)*state(3)*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(74)*state(3)*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state(88)*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.19e-33*state(11)*state(73) - 5.18e-38*state(91)*(state(74) * state(74))*Kokkos::exp(3180.0/Temp) - 3.7e-33*(state(74) * state(74))*Kokkos::exp(980.0/Temp)) * delta_C(88);
-          dF_block(74) += (-2.0*(state(74) * state(74))*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*(state(74) * state(74))*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp))) * delta_C(91);
-          dF_block(74) += (7.7e-12*state(73)*Kokkos::exp(-2100.0/Temp)) * delta_C(92);
+          dF_block(74) += (-4.3e-13*state[74]*Kokkos::exp(1040.0/Temp)) * delta_C(82);
+          dF_block(74) += (-8e-50*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[73]*state[9]*Kokkos::exp(6.6/Temp)/Kokkos::pow(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0, 2) + 4e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)/(2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0) + 6.38806156974217e-31*Kokkos::pow(0.45, 1.0/(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[73]*state[9]*Kokkos::exp(3.3/Temp)*Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp))/((2e-19*state[88]*Kokkos::exp(3.3/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2e-19*state[88]*Kokkos::exp(3.3/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) - 2.94912280701754e-25*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[8]*Kokkos::exp(10130.0/Temp)/Kokkos::pow(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0, 2) + 4.1e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)/(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0) + 5.68380688059155e-05*Kokkos::pow(0.5, 1.0/(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[8]*Kokkos::exp(10650.0/Temp)*Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp))/((7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(7.19298245614035e-21*state[88]*Kokkos::exp(-520.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.8936170212766e-51*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[74]*state[3]*Kokkos::exp(6.4/Temp)/Kokkos::pow(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0, 2) - 1.8e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)/(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0) - 1.83897224555757e-31*Kokkos::pow(0.6, 1.0/(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[74]*state[3]*Kokkos::exp(3.2/Temp)*Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp))/((3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(3.82978723404255e-20*state[88]*Kokkos::exp(3.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 3.19e-33*state[11]*state[73] - 5.18e-38*state[91]*(state[74] * state[74])*Kokkos::exp(3180.0/Temp) - 3.7e-33*(state[74] * state[74])*Kokkos::exp(980.0/Temp)) * delta_C(88);
+          dF_block(74) += (-2.0*(state[74] * state[74])*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*(state[74] * state[74])*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp))) * delta_C(91);
+          dF_block(74) += (7.7e-12*state[73]*Kokkos::exp(-2100.0/Temp)) * delta_C(92);
           dF_block(75) = 0.0;
-          dF_block(75) += (5.72e-11*state(39) + 1.98892e-16*state(45)*Kokkos::exp(-1640.0/Temp) + 9.89334e-17*state(46)*Kokkos::exp(-461.0/Temp)) * delta_C(0);
-          dF_block(75) += (7.8e-12*state(82)*Kokkos::exp(300.0/Temp) - 2.8e-12*state(75)*Kokkos::exp(285.0/Temp)) * delta_C(2);
-          dF_block(75) += (4e-12*state(82) - 1.3e-12*state(75) + 2.1795e-14*state(46)) * delta_C(4);
+          dF_block(75) += (5.72e-11*state[39] + 1.98892e-16*state[45]*Kokkos::exp(-1640.0/Temp) + 9.89334e-17*state[46]*Kokkos::exp(-461.0/Temp)) * delta_C(0);
+          dF_block(75) += (7.8e-12*state[82]*Kokkos::exp(300.0/Temp) - 2.8e-12*state[75]*Kokkos::exp(285.0/Temp)) * delta_C(2);
+          dF_block(75) += (4e-12*state[82] - 1.3e-12*state[75] + 2.1795e-14*state[46]) * delta_C(4);
           dF_block(75) += (1.0*jvals[11]) * delta_C(13);
           dF_block(75) += (1.0*jvals[13]) * delta_C(15);
           dF_block(75) += (0.3*jvals[23]) * delta_C(29);
-          dF_block(75) += (3.12e-12*state(71)*Kokkos::exp(-792.0/Temp)) * delta_C(34);
-          dF_block(75) += (9e-12*state(71)) * delta_C(35);
-          dF_block(75) += (5.72e-11*state(0)) * delta_C(39);
-          dF_block(75) += (6.5406e-14*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(75) += (1.98892e-16*state(0)*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
-          dF_block(75) += (2.1795e-14*state(4) + 9.89334e-17*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(75) += (3.12e-12*state(34)*Kokkos::exp(-792.0/Temp) + 9e-12*state(35)) * delta_C(71);
-          dF_block(75) += (6.5406e-14*state(41)*Kokkos::exp(-91.0/Temp) + 2.15e-12*state(93)*Kokkos::exp(-1735.0/Temp) + 1.885e-12*state(76)*Kokkos::exp(190.0/Temp)) * delta_C(73);
-          dF_block(75) += (-3.8e-13*state(75)*Kokkos::exp(780.0/Temp)) * delta_C(74);
-          dF_block(75) += (-1.8e-12*state(82)*Kokkos::exp(500.0/Temp) - 9.8e-14*state(75)*Kokkos::exp(710.0/Temp) - 2.36e-12*state(75)*Kokkos::exp(-509.0/Temp) - 3.8e-13*state(74)*Kokkos::exp(780.0/Temp) - 2.8e-12*state(2)*Kokkos::exp(285.0/Temp) - 1.3e-12*state(4) - 2e-13*state(78)) * delta_C(75);
-          dF_block(75) += (1.885e-12*state(73)*Kokkos::exp(190.0/Temp)) * delta_C(76);
-          dF_block(75) += (-2e-13*state(75)) * delta_C(78);
-          dF_block(75) += (1.16e-11*state(82)*Kokkos::exp(500.0/Temp) - 1.8e-12*state(75)*Kokkos::exp(500.0/Temp) + 7.8e-12*state(2)*Kokkos::exp(300.0/Temp) + 4e-12*state(4)) * delta_C(82);
+          dF_block(75) += (3.12e-12*state[71]*Kokkos::exp(-792.0/Temp)) * delta_C(34);
+          dF_block(75) += (9e-12*state[71]) * delta_C(35);
+          dF_block(75) += (5.72e-11*state[0]) * delta_C(39);
+          dF_block(75) += (6.5406e-14*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(75) += (1.98892e-16*state[0]*Kokkos::exp(-1640.0/Temp)) * delta_C(45);
+          dF_block(75) += (2.1795e-14*state[4] + 9.89334e-17*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(75) += (3.12e-12*state[34]*Kokkos::exp(-792.0/Temp) + 9e-12*state[35]) * delta_C(71);
+          dF_block(75) += (6.5406e-14*state[41]*Kokkos::exp(-91.0/Temp) + 2.15e-12*state[93]*Kokkos::exp(-1735.0/Temp) + 1.885e-12*state[76]*Kokkos::exp(190.0/Temp)) * delta_C(73);
+          dF_block(75) += (-3.8e-13*state[75]*Kokkos::exp(780.0/Temp)) * delta_C(74);
+          dF_block(75) += (-1.8e-12*state[82]*Kokkos::exp(500.0/Temp) - 9.8e-14*state[75]*Kokkos::exp(710.0/Temp) - 2.36e-12*state[75]*Kokkos::exp(-509.0/Temp) - 3.8e-13*state[74]*Kokkos::exp(780.0/Temp) - 2.8e-12*state[2]*Kokkos::exp(285.0/Temp) - 1.3e-12*state[4] - 2e-13*state[78]) * delta_C(75);
+          dF_block(75) += (1.885e-12*state[73]*Kokkos::exp(190.0/Temp)) * delta_C(76);
+          dF_block(75) += (-2e-13*state[75]) * delta_C(78);
+          dF_block(75) += (1.16e-11*state[82]*Kokkos::exp(500.0/Temp) - 1.8e-12*state[75]*Kokkos::exp(500.0/Temp) + 7.8e-12*state[2]*Kokkos::exp(300.0/Temp) + 4e-12*state[4]) * delta_C(82);
           dF_block(75) += (750000000000000.0*Kokkos::exp(-8152.0/Temp)) * delta_C(87);
-          dF_block(75) += (2.15e-12*state(73)*Kokkos::exp(-1735.0/Temp)) * delta_C(93);
+          dF_block(75) += (2.15e-12*state[73]*Kokkos::exp(-1735.0/Temp)) * delta_C(93);
           dF_block(76) = 0.0;
-          dF_block(76) += (-2.9e-12*state(76)*Kokkos::exp(190.0/Temp)) * delta_C(73);
-          dF_block(76) += (3.8e-13*state(75)*Kokkos::exp(780.0/Temp)) * delta_C(74);
-          dF_block(76) += (3.8e-13*state(74)*Kokkos::exp(780.0/Temp)) * delta_C(75);
-          dF_block(76) += (-2.9e-12*state(73)*Kokkos::exp(190.0/Temp) - 1.0*jvals[15]) * delta_C(76);
+          dF_block(76) += (-2.9e-12*state[76]*Kokkos::exp(190.0/Temp)) * delta_C(73);
+          dF_block(76) += (3.8e-13*state[75]*Kokkos::exp(780.0/Temp)) * delta_C(74);
+          dF_block(76) += (3.8e-13*state[74]*Kokkos::exp(780.0/Temp)) * delta_C(75);
+          dF_block(76) += (-2.9e-12*state[73]*Kokkos::exp(190.0/Temp) - 1.0*jvals[15]) * delta_C(76);
           dF_block(77) = 0.0;
-          dF_block(77) += (-1.1e-11*state(77)) * delta_C(73);
-          dF_block(77) += (1.9e-13*state(78)*Kokkos::exp(1300.0/Temp)) * delta_C(74);
-          dF_block(77) += (-1.1e-11*state(73) - 1.0*jvals[16]) * delta_C(77);
-          dF_block(77) += (1.9e-13*state(74)*Kokkos::exp(1300.0/Temp)) * delta_C(78);
+          dF_block(77) += (-1.1e-11*state[77]) * delta_C(73);
+          dF_block(77) += (1.9e-13*state[78]*Kokkos::exp(1300.0/Temp)) * delta_C(74);
+          dF_block(77) += (-1.1e-11*state[73] - 1.0*jvals[16]) * delta_C(77);
+          dF_block(77) += (1.9e-13*state[74]*Kokkos::exp(1300.0/Temp)) * delta_C(78);
           dF_block(78) = 0.0;
-          dF_block(78) += (5.1876e-16*state(35)*Kokkos::exp(-1912.0/Temp) + 2.0064e-19*state(27) + 1.36e-16*state(28)*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state(29)*Kokkos::exp(-1520.0/Temp) + 5.7574e-17*state(45)*Kokkos::exp(-1640.0/Temp) + 1.65726e-17*state(46)*Kokkos::exp(-461.0/Temp) + 3.348e-17*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(78) += (1.25e-11*state(67)*Kokkos::exp(240.0/Temp) - 2.7e-12*state(78)*Kokkos::exp(360.0/Temp)) * delta_C(2);
-          dF_block(78) += (2.0878e-10*state(39) + 4.87777777777778e-18*state(34)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.26947e-12*state(35)*Kokkos::exp(-448.0/Temp) + 7.99e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp) + 3.669272e-14*state(45)*Kokkos::exp(-376.0/Temp) + 3.21113e-13*state(46) - 2.3e-12*state(78) + 1.01016e-12*state(47)*Kokkos::exp(175.0/Temp)) * delta_C(4);
-          dF_block(78) += (6.8e-13*state(73) + 1.0*jvals[12]) * delta_C(14);
-          dF_block(78) += (5.34444444444444e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14]) * delta_C(16);
-          dF_block(78) += (3.192e-11*state(73)) * delta_C(25);
-          dF_block(78) += (7.99e-14*state(4) + 2.0064e-19*state(0) + 4.1473e-11*state(73)) * delta_C(27);
-          dF_block(78) += (7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp) + 1.36e-16*state(0)*Kokkos::exp(-2114.0/Temp) + 9.3e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.33*jvals[22]) * delta_C(28);
-          dF_block(78) += (3.755e-17*state(0)*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
-          dF_block(78) += (7.095e-12*state(73) + 0.96*jvals[25]) * delta_C(30);
-          dF_block(78) += (5e-11*state(73)) * delta_C(31);
+          dF_block(78) += (5.1876e-16*state[35]*Kokkos::exp(-1912.0/Temp) + 2.0064e-19*state[27] + 1.36e-16*state[28]*Kokkos::exp(-2114.0/Temp) + 3.755e-17*state[29]*Kokkos::exp(-1520.0/Temp) + 5.7574e-17*state[45]*Kokkos::exp(-1640.0/Temp) + 1.65726e-17*state[46]*Kokkos::exp(-461.0/Temp) + 3.348e-17*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(78) += (1.25e-11*state[67]*Kokkos::exp(240.0/Temp) - 2.7e-12*state[78]*Kokkos::exp(360.0/Temp)) * delta_C(2);
+          dF_block(78) += (2.0878e-10*state[39] + 4.87777777777778e-18*state[34]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.26947e-12*state[35]*Kokkos::exp(-448.0/Temp) + 7.99e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp) + 3.669272e-14*state[45]*Kokkos::exp(-376.0/Temp) + 3.21113e-13*state[46] - 2.3e-12*state[78] + 1.01016e-12*state[47]*Kokkos::exp(175.0/Temp)) * delta_C(4);
+          dF_block(78) += (6.8e-13*state[73] + 1.0*jvals[12]) * delta_C(14);
+          dF_block(78) += (5.34444444444444e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14]) * delta_C(16);
+          dF_block(78) += (3.192e-11*state[73]) * delta_C(25);
+          dF_block(78) += (7.99e-14*state[4] + 2.0064e-19*state[0] + 4.1473e-11*state[73]) * delta_C(27);
+          dF_block(78) += (7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp) + 1.36e-16*state[0]*Kokkos::exp(-2114.0/Temp) + 9.3e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.33*jvals[22]) * delta_C(28);
+          dF_block(78) += (3.755e-17*state[0]*Kokkos::exp(-1520.0/Temp) + 1.242e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(78) += (7.095e-12*state[73] + 0.96*jvals[25]) * delta_C(30);
+          dF_block(78) += (5e-11*state[73]) * delta_C(31);
           dF_block(78) += (1.0*jvals[27]) * delta_C(32);
           dF_block(78) += (1.0*jvals[28]) * delta_C(33);
-          dF_block(78) += (4.87777777777778e-18*state(4)*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.08e-12*state(71)*Kokkos::exp(-792.0/Temp) + 1.96e-12*state(73)*Kokkos::exp(438.0/Temp)) * delta_C(34);
-          dF_block(78) += (2.26947e-12*state(4)*Kokkos::exp(-448.0/Temp) + 5.1876e-16*state(0)*Kokkos::exp(-1912.0/Temp) + 2.2675e-11*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(78) += (1.37e-12*state(73)*Kokkos::exp(-498.0/Temp)) * delta_C(36);
-          dF_block(78) += (9.87e-13*state(73)*Kokkos::exp(-671.0/Temp)) * delta_C(38);
-          dF_block(78) += (2.0878e-10*state(4) + 2.1648e-10*state(73)) * delta_C(39);
-          dF_block(78) += (7.08205e-12*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(78) += (4.96491e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(78) += (7.26136e-12*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(78) += (1.38465e-12*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(78) += (2.12256e-11*state(73)) * delta_C(44);
-          dF_block(78) += (3.669272e-14*state(4)*Kokkos::exp(-376.0/Temp) + 5.7574e-17*state(0)*Kokkos::exp(-1640.0/Temp) + 6.45645e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(78) += (3.21113e-13*state(4) + 1.65726e-17*state(0)*Kokkos::exp(-461.0/Temp) + 2.502e-13*state(71) + 1.600074e-11*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(78) += (1.01016e-12*state(4)*Kokkos::exp(175.0/Temp) + 3.348e-17*state(0)*Kokkos::exp(-821.0/Temp) + 1.3725e-11*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(78) += (2.9328e-12*state(73) + 0.564*jvals[26]) * delta_C(48);
-          dF_block(78) += (1.9988e-11*state(73)) * delta_C(50);
-          dF_block(78) += (1.25e-11*state(2)*Kokkos::exp(240.0/Temp)) * delta_C(67);
-          dF_block(78) += (2.08e-12*state(34)*Kokkos::exp(-792.0/Temp) + 2.502e-13*state(46)) * delta_C(71);
-          dF_block(78) += (7.08205e-12*state(40)*Kokkos::exp(-434.0/Temp) + 4.96491e-12*state(41)*Kokkos::exp(-91.0/Temp) + 7.26136e-12*state(42)*Kokkos::exp(-52.0/Temp) + 1.38465e-12*state(43)*Kokkos::exp(355.0/Temp) + 2.12256e-11*state(44) + 9.87e-13*state(38)*Kokkos::exp(-671.0/Temp) + 1.37e-12*state(36)*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state(39) + 3.192e-11*state(25) + 5e-11*state(31) + 1.96e-12*state(34)*Kokkos::exp(438.0/Temp) + 2.2675e-11*state(35)*Kokkos::exp(408.0/Temp) + 4.1473e-11*state(27) + 5.34444444444444e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 9.3e-12*state(28)*Kokkos::exp(176.0/Temp) + 1.242e-12*state(29)*Kokkos::exp(453.0/Temp) + 6.45645e-12*state(45)*Kokkos::exp(451.0/Temp) + 1.600074e-11*state(46)*Kokkos::exp(384.0/Temp) + 1.9988e-11*state(50) + 7.095e-12*state(30) + 6.8e-13*state(14) + 2.9328e-12*state(48) + 3.74e-12*state(77) + 1.3725e-11*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(78) += (-1.9e-13*state(78)*Kokkos::exp(1300.0/Temp)) * delta_C(74);
-          dF_block(78) += (-2e-13*state(78)) * delta_C(75);
-          dF_block(78) += (3.74e-12*state(73)) * delta_C(77);
-          dF_block(78) += (-7.5e-12*state(82) - 2e-13*state(75) - 1.9e-13*state(74)*Kokkos::exp(1300.0/Temp) - 2.7e-12*state(2)*Kokkos::exp(360.0/Temp) - 2.3e-12*state(4) - 1.4e-13*state(78)) * delta_C(78);
-          dF_block(78) += (-7.5e-12*state(78)) * delta_C(82);
+          dF_block(78) += (4.87777777777778e-18*state[4]*(Temp * Temp)*Kokkos::exp(-2282.0/Temp) + 2.08e-12*state[71]*Kokkos::exp(-792.0/Temp) + 1.96e-12*state[73]*Kokkos::exp(438.0/Temp)) * delta_C(34);
+          dF_block(78) += (2.26947e-12*state[4]*Kokkos::exp(-448.0/Temp) + 5.1876e-16*state[0]*Kokkos::exp(-1912.0/Temp) + 2.2675e-11*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(78) += (1.37e-12*state[73]*Kokkos::exp(-498.0/Temp)) * delta_C(36);
+          dF_block(78) += (9.87e-13*state[73]*Kokkos::exp(-671.0/Temp)) * delta_C(38);
+          dF_block(78) += (2.0878e-10*state[4] + 2.1648e-10*state[73]) * delta_C(39);
+          dF_block(78) += (7.08205e-12*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(78) += (4.96491e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(78) += (7.26136e-12*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(78) += (1.38465e-12*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(78) += (2.12256e-11*state[73]) * delta_C(44);
+          dF_block(78) += (3.669272e-14*state[4]*Kokkos::exp(-376.0/Temp) + 5.7574e-17*state[0]*Kokkos::exp(-1640.0/Temp) + 6.45645e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(78) += (3.21113e-13*state[4] + 1.65726e-17*state[0]*Kokkos::exp(-461.0/Temp) + 2.502e-13*state[71] + 1.600074e-11*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(78) += (1.01016e-12*state[4]*Kokkos::exp(175.0/Temp) + 3.348e-17*state[0]*Kokkos::exp(-821.0/Temp) + 1.3725e-11*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(78) += (2.9328e-12*state[73] + 0.564*jvals[26]) * delta_C(48);
+          dF_block(78) += (1.9988e-11*state[73]) * delta_C(50);
+          dF_block(78) += (1.25e-11*state[2]*Kokkos::exp(240.0/Temp)) * delta_C(67);
+          dF_block(78) += (2.08e-12*state[34]*Kokkos::exp(-792.0/Temp) + 2.502e-13*state[46]) * delta_C(71);
+          dF_block(78) += (7.08205e-12*state[40]*Kokkos::exp(-434.0/Temp) + 4.96491e-12*state[41]*Kokkos::exp(-91.0/Temp) + 7.26136e-12*state[42]*Kokkos::exp(-52.0/Temp) + 1.38465e-12*state[43]*Kokkos::exp(355.0/Temp) + 2.12256e-11*state[44] + 9.87e-13*state[38]*Kokkos::exp(-671.0/Temp) + 1.37e-12*state[36]*Kokkos::exp(-498.0/Temp) + 2.1648e-10*state[39] + 3.192e-11*state[25] + 5e-11*state[31] + 1.96e-12*state[34]*Kokkos::exp(438.0/Temp) + 2.2675e-11*state[35]*Kokkos::exp(408.0/Temp) + 4.1473e-11*state[27] + 5.34444444444444e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 9.3e-12*state[28]*Kokkos::exp(176.0/Temp) + 1.242e-12*state[29]*Kokkos::exp(453.0/Temp) + 6.45645e-12*state[45]*Kokkos::exp(451.0/Temp) + 1.600074e-11*state[46]*Kokkos::exp(384.0/Temp) + 1.9988e-11*state[50] + 7.095e-12*state[30] + 6.8e-13*state[14] + 2.9328e-12*state[48] + 3.74e-12*state[77] + 1.3725e-11*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(78) += (-1.9e-13*state[78]*Kokkos::exp(1300.0/Temp)) * delta_C(74);
+          dF_block(78) += (-2e-13*state[78]) * delta_C(75);
+          dF_block(78) += (3.74e-12*state[73]) * delta_C(77);
+          dF_block(78) += (-7.5e-12*state[82] - 2e-13*state[75] - 1.9e-13*state[74]*Kokkos::exp(1300.0/Temp) - 2.7e-12*state[2]*Kokkos::exp(360.0/Temp) - 2.3e-12*state[4] - 1.4e-13*state[78]) * delta_C(78);
+          dF_block(78) += (-7.5e-12*state[78]) * delta_C(82);
           dF_block(79) = 0.0;
-          dF_block(79) += (9.9036e-16*state(35)*Kokkos::exp(-1912.0/Temp) + 6.88014e-17*state(46)*Kokkos::exp(-461.0/Temp) + 7.8732e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(79) += (5.6661e-13*state(35)*Kokkos::exp(-448.0/Temp) + 2.173064e-14*state(45)*Kokkos::exp(-376.0/Temp) + 5.165415e-13*state(46) + 2.745e-12*state(47)*Kokkos::exp(175.0/Temp)) * delta_C(4);
-          dF_block(79) += (1.1e-12*state(73)*Kokkos::exp(-520.0/Temp)) * delta_C(15);
-          dF_block(79) += (8.89777777777778e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
-          dF_block(79) += (2.7945e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(79) += (9.9036e-16*state[35]*Kokkos::exp(-1912.0/Temp) + 6.88014e-17*state[46]*Kokkos::exp(-461.0/Temp) + 7.8732e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(79) += (5.6661e-13*state[35]*Kokkos::exp(-448.0/Temp) + 2.173064e-14*state[45]*Kokkos::exp(-376.0/Temp) + 5.165415e-13*state[46] + 2.745e-12*state[47]*Kokkos::exp(175.0/Temp)) * delta_C(4);
+          dF_block(79) += (1.1e-12*state[73]*Kokkos::exp(-520.0/Temp)) * delta_C(15);
+          dF_block(79) += (8.89777777777778e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
+          dF_block(79) += (2.7945e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
           dF_block(79) += (0.515*jvals[25]) * delta_C(30);
-          dF_block(79) += (5e-11*state(73) + 1.0*jvals[27]) * delta_C(32);
-          dF_block(79) += (5e-11*state(73) + 1.0*jvals[28]) * delta_C(33);
-          dF_block(79) += (5.6661e-13*state(4)*Kokkos::exp(-448.0/Temp) + 9.9036e-16*state(0)*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state(71) + 1.975e-12*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(79) += (5.69621e-12*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(79) += (5.565456e-12*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(79) += (1.054176e-11*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(79) += (2.173064e-14*state(4)*Kokkos::exp(-376.0/Temp) + 1.454475e-12*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(79) += (5.165415e-13*state(4) + 6.88014e-17*state(0)*Kokkos::exp(-461.0/Temp) + 1.743e-14*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(79) += (2.745e-12*state(4)*Kokkos::exp(175.0/Temp) + 7.8732e-16*state(0)*Kokkos::exp(-821.0/Temp) + 9.15e-12*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(79) += (4.6488e-12*state(73) + 0.152*jvals[26]) * delta_C(48);
-          dF_block(79) += (8.64e-12*state(35)) * delta_C(71);
-          dF_block(79) += (1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 5.69621e-12*state(40)*Kokkos::exp(-434.0/Temp) + 5.565456e-12*state(41)*Kokkos::exp(-91.0/Temp) + 1.054176e-11*state(42)*Kokkos::exp(-52.0/Temp) + 5e-11*state(32) + 5e-11*state(33) + 1.975e-12*state(35)*Kokkos::exp(408.0/Temp) + 8.89777777777778e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state(29)*Kokkos::exp(453.0/Temp) + 1.454475e-12*state(45)*Kokkos::exp(451.0/Temp) + 1.743e-14*state(46)*Kokkos::exp(384.0/Temp) + 4.6488e-12*state(48) + 9.15e-12*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(79) += (-7.5e-12*state(82)) * delta_C(79);
-          dF_block(79) += (-7.5e-12*state(79)) * delta_C(82);
+          dF_block(79) += (5e-11*state[73] + 1.0*jvals[27]) * delta_C(32);
+          dF_block(79) += (5e-11*state[73] + 1.0*jvals[28]) * delta_C(33);
+          dF_block(79) += (5.6661e-13*state[4]*Kokkos::exp(-448.0/Temp) + 9.9036e-16*state[0]*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state[71] + 1.975e-12*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(79) += (5.69621e-12*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(79) += (5.565456e-12*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(79) += (1.054176e-11*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(79) += (2.173064e-14*state[4]*Kokkos::exp(-376.0/Temp) + 1.454475e-12*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(79) += (5.165415e-13*state[4] + 6.88014e-17*state[0]*Kokkos::exp(-461.0/Temp) + 1.743e-14*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(79) += (2.745e-12*state[4]*Kokkos::exp(175.0/Temp) + 7.8732e-16*state[0]*Kokkos::exp(-821.0/Temp) + 9.15e-12*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(79) += (4.6488e-12*state[73] + 0.152*jvals[26]) * delta_C(48);
+          dF_block(79) += (8.64e-12*state[35]) * delta_C(71);
+          dF_block(79) += (1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 5.69621e-12*state[40]*Kokkos::exp(-434.0/Temp) + 5.565456e-12*state[41]*Kokkos::exp(-91.0/Temp) + 1.054176e-11*state[42]*Kokkos::exp(-52.0/Temp) + 5e-11*state[32] + 5e-11*state[33] + 1.975e-12*state[35]*Kokkos::exp(408.0/Temp) + 8.89777777777778e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 2.7945e-12*state[29]*Kokkos::exp(453.0/Temp) + 1.454475e-12*state[45]*Kokkos::exp(451.0/Temp) + 1.743e-14*state[46]*Kokkos::exp(384.0/Temp) + 4.6488e-12*state[48] + 9.15e-12*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(79) += (-7.5e-12*state[82]) * delta_C(79);
+          dF_block(79) += (-7.5e-12*state[79]) * delta_C(82);
           dF_block(80) = 0.0;
-          dF_block(80) += (6.288e-17*state(35)*Kokkos::exp(-1912.0/Temp) + 2.617e-18*state(45)*Kokkos::exp(-1640.0/Temp) + 1.0044e-18*state(46)*Kokkos::exp(-461.0/Temp) + 1.944e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(80) += (1.122e-11*state(39) + 1.9392e-13*state(35)*Kokkos::exp(-448.0/Temp) + 5.1e-15*state(27) + 7.83728e-15*state(45)*Kokkos::exp(-376.0/Temp) + 9.8804e-14*state(46) + 9.15e-13*state(47)*Kokkos::exp(175.0/Temp)) * delta_C(4);
-          dF_block(80) += (2e-14*state(73)) * delta_C(14);
-          dF_block(80) += (6.06666666666667e-19*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
-          dF_block(80) += (5.1e-15*state(4) + 2.5379e-12*state(73)) * delta_C(27);
-          dF_block(80) += (1.035e-13*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
-          dF_block(80) += (1.05e-12*state(73) + 0.04*jvals[25]) * delta_C(30);
-          dF_block(80) += (1.9392e-13*state(4)*Kokkos::exp(-448.0/Temp) + 6.288e-17*state(0)*Kokkos::exp(-1912.0/Temp) + 3.6e-13*state(71) + 2.325e-12*state(73)*Kokkos::exp(408.0/Temp)) * delta_C(35);
-          dF_block(80) += (1.122e-11*state(4) + 3.52e-12*state(73)) * delta_C(39);
-          dF_block(80) += (7.133e-13*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(80) += (8.50278e-13*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(80) += (3.85864e-12*state(73)*Kokkos::exp(-52.0/Temp)) * delta_C(42);
-          dF_block(80) += (1.991e-14*state(73)*Kokkos::exp(355.0/Temp)) * delta_C(43);
-          dF_block(80) += (2.376e-13*state(73)) * delta_C(44);
-          dF_block(80) += (7.83728e-15*state(4)*Kokkos::exp(-376.0/Temp) + 2.617e-18*state(0)*Kokkos::exp(-1640.0/Temp) + 6.3855e-13*state(73)*Kokkos::exp(451.0/Temp)) * delta_C(45);
-          dF_block(80) += (9.8804e-14*state(4) + 1.0044e-18*state(0)*Kokkos::exp(-461.0/Temp) + 2.085e-14*state(71) + 1.42926e-12*state(73)*Kokkos::exp(384.0/Temp)) * delta_C(46);
-          dF_block(80) += (9.15e-13*state(4)*Kokkos::exp(175.0/Temp) + 1.944e-16*state(0)*Kokkos::exp(-821.0/Temp) + 4.575e-12*state(73)*Kokkos::exp(449.0/Temp)) * delta_C(47);
-          dF_block(80) += (1.3494e-12*state(73) + 0.095*jvals[26]) * delta_C(48);
-          dF_block(80) += (3.6e-13*state(35) + 2.085e-14*state(46)) * delta_C(71);
-          dF_block(80) += (7.133e-13*state(40)*Kokkos::exp(-434.0/Temp) + 8.50278e-13*state(41)*Kokkos::exp(-91.0/Temp) + 3.85864e-12*state(42)*Kokkos::exp(-52.0/Temp) + 1.991e-14*state(43)*Kokkos::exp(355.0/Temp) + 2.376e-13*state(44) + 3.52e-12*state(39) + 2.325e-12*state(35)*Kokkos::exp(408.0/Temp) + 2.5379e-12*state(27) + 6.06666666666667e-19*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.035e-13*state(29)*Kokkos::exp(453.0/Temp) + 6.3855e-13*state(45)*Kokkos::exp(451.0/Temp) + 1.42926e-12*state(46)*Kokkos::exp(384.0/Temp) + 1.05e-12*state(30) + 2e-14*state(14) + 1.3494e-12*state(48) + 4.575e-12*state(47)*Kokkos::exp(449.0/Temp)) * delta_C(73);
-          dF_block(80) += (-7.5e-12*state(82)) * delta_C(80);
-          dF_block(80) += (-7.5e-12*state(80)) * delta_C(82);
+          dF_block(80) += (6.288e-17*state[35]*Kokkos::exp(-1912.0/Temp) + 2.617e-18*state[45]*Kokkos::exp(-1640.0/Temp) + 1.0044e-18*state[46]*Kokkos::exp(-461.0/Temp) + 1.944e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(80) += (1.122e-11*state[39] + 1.9392e-13*state[35]*Kokkos::exp(-448.0/Temp) + 5.1e-15*state[27] + 7.83728e-15*state[45]*Kokkos::exp(-376.0/Temp) + 9.8804e-14*state[46] + 9.15e-13*state[47]*Kokkos::exp(175.0/Temp)) * delta_C(4);
+          dF_block(80) += (2e-14*state[73]) * delta_C(14);
+          dF_block(80) += (6.06666666666667e-19*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp)) * delta_C(16);
+          dF_block(80) += (5.1e-15*state[4] + 2.5379e-12*state[73]) * delta_C(27);
+          dF_block(80) += (1.035e-13*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(80) += (1.05e-12*state[73] + 0.04*jvals[25]) * delta_C(30);
+          dF_block(80) += (1.9392e-13*state[4]*Kokkos::exp(-448.0/Temp) + 6.288e-17*state[0]*Kokkos::exp(-1912.0/Temp) + 3.6e-13*state[71] + 2.325e-12*state[73]*Kokkos::exp(408.0/Temp)) * delta_C(35);
+          dF_block(80) += (1.122e-11*state[4] + 3.52e-12*state[73]) * delta_C(39);
+          dF_block(80) += (7.133e-13*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(80) += (8.50278e-13*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(80) += (3.85864e-12*state[73]*Kokkos::exp(-52.0/Temp)) * delta_C(42);
+          dF_block(80) += (1.991e-14*state[73]*Kokkos::exp(355.0/Temp)) * delta_C(43);
+          dF_block(80) += (2.376e-13*state[73]) * delta_C(44);
+          dF_block(80) += (7.83728e-15*state[4]*Kokkos::exp(-376.0/Temp) + 2.617e-18*state[0]*Kokkos::exp(-1640.0/Temp) + 6.3855e-13*state[73]*Kokkos::exp(451.0/Temp)) * delta_C(45);
+          dF_block(80) += (9.8804e-14*state[4] + 1.0044e-18*state[0]*Kokkos::exp(-461.0/Temp) + 2.085e-14*state[71] + 1.42926e-12*state[73]*Kokkos::exp(384.0/Temp)) * delta_C(46);
+          dF_block(80) += (9.15e-13*state[4]*Kokkos::exp(175.0/Temp) + 1.944e-16*state[0]*Kokkos::exp(-821.0/Temp) + 4.575e-12*state[73]*Kokkos::exp(449.0/Temp)) * delta_C(47);
+          dF_block(80) += (1.3494e-12*state[73] + 0.095*jvals[26]) * delta_C(48);
+          dF_block(80) += (3.6e-13*state[35] + 2.085e-14*state[46]) * delta_C(71);
+          dF_block(80) += (7.133e-13*state[40]*Kokkos::exp(-434.0/Temp) + 8.50278e-13*state[41]*Kokkos::exp(-91.0/Temp) + 3.85864e-12*state[42]*Kokkos::exp(-52.0/Temp) + 1.991e-14*state[43]*Kokkos::exp(355.0/Temp) + 2.376e-13*state[44] + 3.52e-12*state[39] + 2.325e-12*state[35]*Kokkos::exp(408.0/Temp) + 2.5379e-12*state[27] + 6.06666666666667e-19*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.035e-13*state[29]*Kokkos::exp(453.0/Temp) + 6.3855e-13*state[45]*Kokkos::exp(451.0/Temp) + 1.42926e-12*state[46]*Kokkos::exp(384.0/Temp) + 1.05e-12*state[30] + 2e-14*state[14] + 1.3494e-12*state[48] + 4.575e-12*state[47]*Kokkos::exp(449.0/Temp)) * delta_C(73);
+          dF_block(80) += (-7.5e-12*state[82]) * delta_C(80);
+          dF_block(80) += (-7.5e-12*state[80]) * delta_C(82);
           dF_block(81) = 0.0;
-          dF_block(81) += (9.7e-15*state(74)*Kokkos::exp(625.0/Temp)) * delta_C(12);
-          dF_block(81) += (9.7e-15*state(12)*Kokkos::exp(625.0/Temp)) * delta_C(74);
+          dF_block(81) += (9.7e-15*state[74]*Kokkos::exp(625.0/Temp)) * delta_C(12);
+          dF_block(81) += (9.7e-15*state[12]*Kokkos::exp(625.0/Temp)) * delta_C(74);
           dF_block(81) += (-2400000000000.0*Kokkos::exp(-7000.0/Temp)) * delta_C(81);
           dF_block(82) = 0.0;
-          dF_block(82) += (6.88014e-17*state(46)*Kokkos::exp(-461.0/Temp) + 1.3284e-16*state(47)*Kokkos::exp(-821.0/Temp)) * delta_C(0);
-          dF_block(82) += (-7.8e-12*state(82)*Kokkos::exp(300.0/Temp)) * delta_C(2);
-          dF_block(82) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)) * delta_C(3);
-          dF_block(82) += (1.4e-12*state(13)*Kokkos::exp(-1860.0/Temp) - 4e-12*state(82) + 1.4e-12*state(23)*Kokkos::exp(-1895.0/Temp)) * delta_C(4);
-          dF_block(82) += (1.4e-12*state(4)*Kokkos::exp(-1860.0/Temp) + 5.6e-12*state(73)*Kokkos::exp(310.0/Temp)) * delta_C(13);
-          dF_block(82) += (1.1e-12*state(73)*Kokkos::exp(-520.0/Temp) + 1.0*jvals[13]) * delta_C(15);
-          dF_block(82) += (7.10666666666667e-18*state(73)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14]) * delta_C(16);
-          dF_block(82) += (1.4e-12*state(4)*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state(73) + 1.0*jvals[19]) * delta_C(23);
+          dF_block(82) += (6.88014e-17*state[46]*Kokkos::exp(-461.0/Temp) + 1.3284e-16*state[47]*Kokkos::exp(-821.0/Temp)) * delta_C(0);
+          dF_block(82) += (-7.8e-12*state[82]*Kokkos::exp(300.0/Temp)) * delta_C(2);
+          dF_block(82) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)) * delta_C(3);
+          dF_block(82) += (1.4e-12*state[13]*Kokkos::exp(-1860.0/Temp) - 4e-12*state[82] + 1.4e-12*state[23]*Kokkos::exp(-1895.0/Temp)) * delta_C(4);
+          dF_block(82) += (1.4e-12*state[4]*Kokkos::exp(-1860.0/Temp) + 5.6e-12*state[73]*Kokkos::exp(310.0/Temp)) * delta_C(13);
+          dF_block(82) += (1.1e-12*state[73]*Kokkos::exp(-520.0/Temp) + 1.0*jvals[13]) * delta_C(15);
+          dF_block(82) += (7.10666666666667e-18*state[73]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.0*jvals[14]) * delta_C(16);
+          dF_block(82) += (1.4e-12*state[4]*Kokkos::exp(-1895.0/Temp) + 1.5e-11*state[73] + 1.0*jvals[19]) * delta_C(23);
           dF_block(82) += (2.0*jvals[20]) * delta_C(24);
           dF_block(82) += (0.467*jvals[24]) * delta_C(27);
           dF_block(82) += (0.67*jvals[22]) * delta_C(28);
-          dF_block(82) += (2.7945e-12*state(73)*Kokkos::exp(453.0/Temp)) * delta_C(29);
-          dF_block(82) += (4.35e-13*state(73) + 0.667*jvals[25]) * delta_C(30);
-          dF_block(82) += (5e-11*state(73) + 0.5*jvals[27]) * delta_C(32);
-          dF_block(82) += (5e-11*state(73) + 0.5*jvals[28]) * delta_C(33);
-          dF_block(82) += (6.5406e-14*state(73)*Kokkos::exp(-91.0/Temp)) * delta_C(41);
-          dF_block(82) += (6.88014e-17*state(0)*Kokkos::exp(-461.0/Temp)) * delta_C(46);
-          dF_block(82) += (1.3284e-16*state(0)*Kokkos::exp(-821.0/Temp)) * delta_C(47);
-          dF_block(82) += (0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)) * delta_C(51);
-          dF_block(82) += (1.1e-12*state(15)*Kokkos::exp(-520.0/Temp) + 6.5406e-14*state(41)*Kokkos::exp(-91.0/Temp) + 5.6e-12*state(13)*Kokkos::exp(310.0/Temp) + 5e-11*state(32) + 5e-11*state(33) + 7.10666666666667e-18*state(16)*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.5e-11*state(23) + 2.7945e-12*state(29)*Kokkos::exp(453.0/Temp) + 4.35e-13*state(30)) * delta_C(73);
-          dF_block(82) += (-4.3e-13*state(82)*Kokkos::exp(1040.0/Temp)) * delta_C(74);
-          dF_block(82) += (-1.8e-12*state(82)*Kokkos::exp(500.0/Temp)) * delta_C(75);
-          dF_block(82) += (-7.5e-12*state(82)) * delta_C(78);
-          dF_block(82) += (-7.5e-12*state(82)) * delta_C(80);
-          dF_block(82) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 1.16e-11*state(82)*Kokkos::exp(500.0/Temp) - 1.8e-12*state(75)*Kokkos::exp(500.0/Temp) - 4.3e-13*state(74)*Kokkos::exp(1040.0/Temp) - 7.8e-12*state(2)*Kokkos::exp(300.0/Temp) - 4e-12*state(4) - 7.5e-12*state(80) - 7.5e-12*state(78)) * delta_C(82);
-          dF_block(82) += (-6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(51)*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)/(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(51)*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state(88)*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(88)*state(82)*state(3)*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)/(2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state(82)*state(3)*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp))/((2.25e-17*state(88)*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state(88)*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
+          dF_block(82) += (2.7945e-12*state[73]*Kokkos::exp(453.0/Temp)) * delta_C(29);
+          dF_block(82) += (4.35e-13*state[73] + 0.667*jvals[25]) * delta_C(30);
+          dF_block(82) += (5e-11*state[73] + 0.5*jvals[27]) * delta_C(32);
+          dF_block(82) += (5e-11*state[73] + 0.5*jvals[28]) * delta_C(33);
+          dF_block(82) += (6.5406e-14*state[73]*Kokkos::exp(-91.0/Temp)) * delta_C(41);
+          dF_block(82) += (6.88014e-17*state[0]*Kokkos::exp(-461.0/Temp)) * delta_C(46);
+          dF_block(82) += (1.3284e-16*state[0]*Kokkos::exp(-821.0/Temp)) * delta_C(47);
+          dF_block(82) += (0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)) * delta_C(51);
+          dF_block(82) += (1.1e-12*state[15]*Kokkos::exp(-520.0/Temp) + 6.5406e-14*state[41]*Kokkos::exp(-91.0/Temp) + 5.6e-12*state[13]*Kokkos::exp(310.0/Temp) + 5e-11*state[32] + 5e-11*state[33] + 7.10666666666667e-18*state[16]*(Temp * Temp)*Kokkos::exp(-25.0/Temp) + 1.5e-11*state[23] + 2.7945e-12*state[29]*Kokkos::exp(453.0/Temp) + 4.35e-13*state[30]) * delta_C(73);
+          dF_block(82) += (-4.3e-13*state[82]*Kokkos::exp(1040.0/Temp)) * delta_C(74);
+          dF_block(82) += (-1.8e-12*state[82]*Kokkos::exp(500.0/Temp)) * delta_C(75);
+          dF_block(82) += (-7.5e-12*state[82]) * delta_C(78);
+          dF_block(82) += (-7.5e-12*state[82]) * delta_C(80);
+          dF_block(82) += (-2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 1.16e-11*state[82]*Kokkos::exp(500.0/Temp) - 1.8e-12*state[75]*Kokkos::exp(500.0/Temp) - 4.3e-13*state[74]*Kokkos::exp(1040.0/Temp) - 7.8e-12*state[2]*Kokkos::exp(300.0/Temp) - 4e-12*state[4] - 7.5e-12*state[80] - 7.5e-12*state[78]) * delta_C(82);
+          dF_block(82) += (-6.0025e-22*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[51]*Kokkos::exp(10600.0/Temp)/Kokkos::pow(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0, 2) + 0.0049*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)/(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0) + 0.0117989334823942*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[51]*Kokkos::exp(12100.0/Temp)*Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp))/((1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(1.225e-19*state[88]*Kokkos::exp(-1500.0/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0))) + 6.075e-45*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[88]*state[82]*state[3]*Kokkos::exp(13.3/Temp)/Kokkos::pow(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0, 2) - 2.7e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)/(2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0) - 6.50145314336005e-28*Kokkos::pow(0.3, 1.0/(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0))*state[82]*state[3]*Kokkos::exp(7.1/Temp)*Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp))/((2.25e-17*state[88]*Kokkos::exp(6.2/Temp) + 1.0)*Kokkos::pow(Kokkos::pow(Kokkos::log(2.25e-17*state[88]*Kokkos::exp(6.2/Temp)), 2)/(Kokkos::log(10.0) * Kokkos::log(10.0)) + 1.0, 2)*(Kokkos::log(10.0) * Kokkos::log(10.0)))) * delta_C(88);
           dF_block(83) = 0.0;
-          dF_block(83) += (-1.37e-11*state(83)) * delta_C(3);
-          dF_block(83) += (1.4e-12*state(26)*Kokkos::exp(-1872.0/Temp)) * delta_C(4);
-          dF_block(83) += (1.4e-12*state(4)*Kokkos::exp(-1872.0/Temp) + 1.29e-11*state(73)) * delta_C(26);
+          dF_block(83) += (-1.37e-11*state[83]) * delta_C(3);
+          dF_block(83) += (1.4e-12*state[26]*Kokkos::exp(-1872.0/Temp)) * delta_C(4);
+          dF_block(83) += (1.4e-12*state[4]*Kokkos::exp(-1872.0/Temp) + 1.29e-11*state[73]) * delta_C(26);
           dF_block(83) += (7.9e+16*Kokkos::exp(-14000.0/Temp)) * delta_C(53);
-          dF_block(83) += (1.29e-11*state(26)) * delta_C(73);
-          dF_block(83) += (-1.37e-11*state(3)) * delta_C(83);
+          dF_block(83) += (1.29e-11*state[26]) * delta_C(73);
+          dF_block(83) += (-1.37e-11*state[3]) * delta_C(83);
           dF_block(84) = 0.0;
           dF_block(85) = 0.0;
-          dF_block(85) += (-2.3e-11*state(85)*Kokkos::exp(150.0/Temp)) * delta_C(3);
-          dF_block(85) += (1.37e-11*state(25) + 3.78e-12*state(50)) * delta_C(4);
-          dF_block(85) += (1.37e-11*state(4) + 1.008e-11*state(73)) * delta_C(25);
-          dF_block(85) += (3.78e-12*state(4) + 6.312e-12*state(73)) * delta_C(50);
-          dF_block(85) += (1.008e-11*state(25) + 6.312e-12*state(50)) * delta_C(73);
-          dF_block(85) += (-2.3e-11*state(3)*Kokkos::exp(150.0/Temp) - 0.001) * delta_C(85);
+          dF_block(85) += (-2.3e-11*state[85]*Kokkos::exp(150.0/Temp)) * delta_C(3);
+          dF_block(85) += (1.37e-11*state[25] + 3.78e-12*state[50]) * delta_C(4);
+          dF_block(85) += (1.37e-11*state[4] + 1.008e-11*state[73]) * delta_C(25);
+          dF_block(85) += (3.78e-12*state[4] + 6.312e-12*state[73]) * delta_C(50);
+          dF_block(85) += (1.008e-11*state[25] + 6.312e-12*state[50]) * delta_C(73);
+          dF_block(85) += (-2.3e-11*state[3]*Kokkos::exp(150.0/Temp) - 0.001) * delta_C(85);
           dF_block(86) = 0.0;
-          dF_block(86) += (1.50912e-15*state(35)*Kokkos::exp(-1912.0/Temp)) * delta_C(0);
-          dF_block(86) += (1.5e-14*state(27) + 7.5e-13*state(28)*Kokkos::exp(-1726.0/Temp)) * delta_C(4);
-          dF_block(86) += (1.5e-14*state(4) + 1.78891e-11*state(73)) * delta_C(27);
-          dF_block(86) += (7.5e-13*state(4)*Kokkos::exp(-1726.0/Temp) + 9.3e-12*state(73)*Kokkos::exp(176.0/Temp) + 0.33*jvals[22]) * delta_C(28);
+          dF_block(86) += (1.50912e-15*state[35]*Kokkos::exp(-1912.0/Temp)) * delta_C(0);
+          dF_block(86) += (1.5e-14*state[27] + 7.5e-13*state[28]*Kokkos::exp(-1726.0/Temp)) * delta_C(4);
+          dF_block(86) += (1.5e-14*state[4] + 1.78891e-11*state[73]) * delta_C(27);
+          dF_block(86) += (7.5e-13*state[4]*Kokkos::exp(-1726.0/Temp) + 9.3e-12*state[73]*Kokkos::exp(176.0/Temp) + 0.33*jvals[22]) * delta_C(28);
           dF_block(86) += (0.3*jvals[23]) * delta_C(29);
-          dF_block(86) += (1.50912e-15*state(0)*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state(71)) * delta_C(35);
+          dF_block(86) += (1.50912e-15*state[0]*Kokkos::exp(-1912.0/Temp) + 8.64e-12*state[71]) * delta_C(35);
           dF_block(86) += (1.6e+16*Kokkos::exp(-13486.0/Temp)) * delta_C(54);
-          dF_block(86) += (8.64e-12*state(35)) * delta_C(71);
-          dF_block(86) += (1.78891e-11*state(27) + 9.3e-12*state(28)*Kokkos::exp(176.0/Temp)) * delta_C(73);
+          dF_block(86) += (8.64e-12*state[35]) * delta_C(71);
+          dF_block(86) += (1.78891e-11*state[27] + 9.3e-12*state[28]*Kokkos::exp(176.0/Temp)) * delta_C(73);
           dF_block(87) = 0.0;
-          dF_block(87) += (-2.4e-11*state(87)) * delta_C(3);
-          dF_block(87) += (2.40484e-12*state(73)*Kokkos::exp(-434.0/Temp)) * delta_C(40);
-          dF_block(87) += (2.40484e-12*state(40)*Kokkos::exp(-434.0/Temp)) * delta_C(73);
-          dF_block(87) += (-2.4e-11*state(3) - 750000000000000.0*Kokkos::exp(-8152.0/Temp)) * delta_C(87);
+          dF_block(87) += (-2.4e-11*state[87]) * delta_C(3);
+          dF_block(87) += (2.40484e-12*state[73]*Kokkos::exp(-434.0/Temp)) * delta_C(40);
+          dF_block(87) += (2.40484e-12*state[40]*Kokkos::exp(-434.0/Temp)) * delta_C(73);
+          dF_block(87) += (-2.4e-11*state[3] - 750000000000000.0*Kokkos::exp(-8152.0/Temp)) * delta_C(87);
           dF_block(88) = 0.0;
           dF_block(89) = 0.0;
           dF_block(90) = 0.0;
-          dF_block(90) += (1.6e-11*state(71)*Kokkos::exp(-2060.0/Temp)) * delta_C(0);
-          dF_block(90) += (-6.6e-39*state(2)*state(90)*Kokkos::exp(530.0/Temp)) * delta_C(2);
-          dF_block(90) += (-4.9010355073085e-27*state(88)*state(90)*Kokkos::pow(Temp, -2.8) + 1.6e-11*state(0)*Kokkos::exp(-2060.0/Temp)) * delta_C(71);
-          dF_block(90) += (4.8e-11*state(74)*Kokkos::exp(250.0/Temp)) * delta_C(73);
-          dF_block(90) += (4.8e-11*state(73)*Kokkos::exp(250.0/Temp)) * delta_C(74);
-          dF_block(90) += (-4.9010355073085e-27*state(90)*state(71)*Kokkos::pow(Temp, -2.8)) * delta_C(88);
-          dF_block(90) += (-4.9010355073085e-27*state(88)*state(71)*Kokkos::pow(Temp, -2.8) - 3.3e-39*(state(2) * state(2))*Kokkos::exp(530.0/Temp)) * delta_C(90);
+          dF_block(90) += (1.6e-11*state[71]*Kokkos::exp(-2060.0/Temp)) * delta_C(0);
+          dF_block(90) += (-6.6e-39*state[2]*state[90]*Kokkos::exp(530.0/Temp)) * delta_C(2);
+          dF_block(90) += (-4.9010355073085e-27*state[88]*state[90]*Kokkos::pow(Temp, -2.8) + 1.6e-11*state[0]*Kokkos::exp(-2060.0/Temp)) * delta_C(71);
+          dF_block(90) += (4.8e-11*state[74]*Kokkos::exp(250.0/Temp)) * delta_C(73);
+          dF_block(90) += (4.8e-11*state[73]*Kokkos::exp(250.0/Temp)) * delta_C(74);
+          dF_block(90) += (-4.9010355073085e-27*state[90]*state[71]*Kokkos::pow(Temp, -2.8)) * delta_C(88);
+          dF_block(90) += (-4.9010355073085e-27*state[88]*state[71]*Kokkos::pow(Temp, -2.8) - 3.3e-39*(state[2] * state[2])*Kokkos::exp(530.0/Temp)) * delta_C(90);
           dF_block(91) = 0.0;
-          dF_block(91) += (-2.6e-22*state(91)) * delta_C(5);
-          dF_block(91) += (-2.2e-10*state(91)) * delta_C(72);
-          dF_block(91) += (4.8e-11*state(74)*Kokkos::exp(250.0/Temp)) * delta_C(73);
-          dF_block(91) += (-2.0*state(91)*state(74)*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*state(91)*state(74)*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 4.8e-11*state(73)*Kokkos::exp(250.0/Temp)) * delta_C(74);
-          dF_block(91) += (-2.59e-38*state(91)*(state(74) * state(74))*Kokkos::exp(3180.0/Temp)) * delta_C(88);
-          dF_block(91) += (-1.0*(state(74) * state(74))*(2.59e-54*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 1.0*(state(74) * state(74))*(2.59e-38*state(88)*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.6e-22*state(5) - 2.2e-10*state(72)) * delta_C(91);
+          dF_block(91) += (-2.6e-22*state[91]) * delta_C(5);
+          dF_block(91) += (-2.2e-10*state[91]) * delta_C(72);
+          dF_block(91) += (4.8e-11*state[74]*Kokkos::exp(250.0/Temp)) * delta_C(73);
+          dF_block(91) += (-2.0*state[91]*state[74]*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.0*state[91]*state[74]*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) + 4.8e-11*state[73]*Kokkos::exp(250.0/Temp)) * delta_C(74);
+          dF_block(91) += (-2.59e-38*state[91]*(state[74] * state[74])*Kokkos::exp(3180.0/Temp)) * delta_C(88);
+          dF_block(91) += (-1.0*(state[74] * state[74])*(2.59e-54*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 1.0*(state[74] * state[74])*(2.59e-38*state[88]*Kokkos::exp(3180.0/Temp) + 3.08e-34*Kokkos::exp(2800.0/Temp)) - 2.6e-22*state[5] - 2.2e-10*state[72]) * delta_C(91);
           dF_block(92) = 0.0;
-          dF_block(92) += (-7.7e-12*state(92)*Kokkos::exp(-2100.0/Temp)) * delta_C(73);
-          dF_block(92) += (-7.7e-12*state(73)*Kokkos::exp(-2100.0/Temp)) * delta_C(92);
+          dF_block(92) += (-7.7e-12*state[92]*Kokkos::exp(-2100.0/Temp)) * delta_C(73);
+          dF_block(92) += (-7.7e-12*state[73]*Kokkos::exp(-2100.0/Temp)) * delta_C(92);
           dF_block(93) = 0.0;
-          dF_block(93) += (-2.15e-12*state(93)*Kokkos::exp(-1735.0/Temp)) * delta_C(73);
-          dF_block(93) += (-2.15e-12*state(73)*Kokkos::exp(-1735.0/Temp)) * delta_C(93);
+          dF_block(93) += (-2.15e-12*state[93]*Kokkos::exp(-1735.0/Temp)) * delta_C(73);
+          dF_block(93) += (-2.15e-12*state[73]*Kokkos::exp(-1735.0/Temp)) * delta_C(93);
           dF_block(94) = 0.0;
           dF_block(95) = 0.0;
       }
@@ -2971,12 +4268,112 @@ namespace mkpp::generated::saprcnov {
           // The expression-dense Jacobian is evaluated by bounded compiled
           // units.  The solver still uses the same symbolic sparse LU plan.
 #ifndef MKPP_USE_UNROLLED_REFERENCE
+          double state_local[NUM_SPECIES];
+          state_local[95] = S_0;
+          state_local[94] = S_1;
+          state_local[89] = S_2;
+          state_local[84] = S_3;
+          state_local[68] = S_4;
+          state_local[64] = S_5;
+          state_local[63] = S_6;
+          state_local[62] = S_7;
+          state_local[61] = S_8;
+          state_local[60] = S_9;
+          state_local[59] = S_10;
+          state_local[58] = S_11;
+          state_local[57] = S_12;
+          state_local[56] = S_13;
+          state_local[55] = S_14;
+          state_local[37] = S_15;
+          state_local[19] = S_16;
+          state_local[51] = S_17;
+          state_local[52] = S_18;
+          state_local[54] = S_19;
+          state_local[49] = S_20;
+          state_local[53] = S_21;
+          state_local[10] = S_22;
+          state_local[91] = S_23;
+          state_local[6] = S_24;
+          state_local[9] = S_25;
+          state_local[1] = S_26;
+          state_local[92] = S_27;
+          state_local[66] = S_28;
+          state_local[21] = S_29;
+          state_local[24] = S_30;
+          state_local[81] = S_31;
+          state_local[77] = S_32;
+          state_local[90] = S_33;
+          state_local[72] = S_34;
+          state_local[33] = S_35;
+          state_local[32] = S_36;
+          state_local[31] = S_37;
+          state_local[36] = S_38;
+          state_local[87] = S_39;
+          state_local[18] = S_40;
+          state_local[76] = S_41;
+          state_local[93] = S_42;
+          state_local[30] = S_43;
+          state_local[43] = S_44;
+          state_local[41] = S_45;
+          state_local[44] = S_46;
+          state_local[42] = S_47;
+          state_local[40] = S_48;
+          state_local[38] = S_49;
+          state_local[82] = S_50;
+          state_local[3] = S_51;
+          state_local[46] = S_52;
+          state_local[27] = S_53;
+          state_local[47] = S_54;
+          state_local[29] = S_55;
+          state_local[88] = S_56;
+          state_local[45] = S_57;
+          state_local[79] = S_58;
+          state_local[22] = S_59;
+          state_local[48] = S_60;
+          state_local[35] = S_61;
+          state_local[28] = S_62;
+          state_local[67] = S_63;
+          state_local[7] = S_64;
+          state_local[23] = S_65;
+          state_local[15] = S_66;
+          state_local[2] = S_67;
+          state_local[34] = S_68;
+          state_local[86] = S_69;
+          state_local[26] = S_70;
+          state_local[25] = S_71;
+          state_local[50] = S_72;
+          state_local[85] = S_73;
+          state_local[83] = S_74;
+          state_local[8] = S_75;
+          state_local[5] = S_76;
+          state_local[73] = S_77;
+          state_local[74] = S_78;
+          state_local[0] = S_79;
+          state_local[78] = S_80;
+          state_local[12] = S_81;
+          state_local[14] = S_82;
+          state_local[71] = S_83;
+          state_local[11] = S_84;
+          state_local[13] = S_85;
+          state_local[75] = S_86;
+          state_local[16] = S_87;
+          state_local[80] = S_88;
+          state_local[17] = S_89;
+          state_local[20] = S_90;
+          state_local[70] = S_91;
+          state_local[65] = S_92;
+          state_local[4] = S_93;
+          state_local[39] = S_94;
+          state_local[69] = S_95;
+          double thermal[114];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[21];
+          detail::compute_shared_table(state_local, thermal, shared, temp);
           double J_values[791] = {};
-          auto jacobian_accessor = detail::StrideView<double, 2>::compact(J_values);
-          detail::compute_jacobian_chunk_0(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          detail::compute_jacobian_chunk_1(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          detail::compute_jacobian_chunk_2(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          detail::compute_jacobian_chunk_3(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
+          detail::compute_jacobian_chunk_0(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_jacobian_chunk_1(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_jacobian_chunk_2(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_jacobian_chunk_3(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
           double W_values[807];
           W_values[0] = inv_g_dt;
           W_values[1] = inv_g_dt;
@@ -3788,1611 +5185,920 @@ namespace mkpp::generated::saprcnov {
           double LU_values[1403];
           detail::factorize_plan(W_values, LU_values);
 #else
-          double J_values[NUM_SPECIES * NUM_SPECIES] = {};
-          auto jacobian_accessor = detail::make_stride_view<double, 2>(J_values, NUM_SPECIES, 1);
-          detail::compute_jacobian_chunk_0(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          detail::compute_jacobian_chunk_1(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          detail::compute_jacobian_chunk_2(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          detail::compute_jacobian_chunk_3(state_accessor, jacobian_accessor, jvals, temp, rh, air_density);
-          // Analytical Jacobian & Iteration Matrix W = inv_g_dt*I - J (sparse)
-          double J_5_5 = J_values[64 * NUM_SPECIES + 64];
-          double J_6_6 = J_values[63 * NUM_SPECIES + 63];
-          double J_7_7 = J_values[62 * NUM_SPECIES + 62];
-          double J_8_8 = J_values[61 * NUM_SPECIES + 61];
-          double J_9_9 = J_values[60 * NUM_SPECIES + 60];
-          double J_10_10 = J_values[59 * NUM_SPECIES + 59];
-          double J_11_11 = J_values[58 * NUM_SPECIES + 58];
-          double J_12_12 = J_values[57 * NUM_SPECIES + 57];
-          double J_13_13 = J_values[56 * NUM_SPECIES + 56];
-          double J_14_14 = J_values[55 * NUM_SPECIES + 55];
-          double J_17_17 = J_values[51 * NUM_SPECIES + 51];
-          double J_17_50 = J_values[51 * NUM_SPECIES + 82];
-          double J_17_51 = J_values[51 * NUM_SPECIES + 3];
-          double J_17_56 = J_values[51 * NUM_SPECIES + 88];
-          double J_18_18 = J_values[52 * NUM_SPECIES + 52];
-          double J_18_51 = J_values[52 * NUM_SPECIES + 3];
-          double J_18_63 = J_values[52 * NUM_SPECIES + 67];
-          double J_19_19 = J_values[54 * NUM_SPECIES + 54];
-          double J_20_51 = J_values[49 * NUM_SPECIES + 3];
-          double J_20_73 = J_values[49 * NUM_SPECIES + 85];
-          double J_21_21 = J_values[53 * NUM_SPECIES + 53];
-          double J_21_51 = J_values[53 * NUM_SPECIES + 3];
-          double J_21_74 = J_values[53 * NUM_SPECIES + 83];
-          double J_22_22 = J_values[10 * NUM_SPECIES + 10];
-          double J_22_25 = J_values[10 * NUM_SPECIES + 9];
-          double J_22_56 = J_values[10 * NUM_SPECIES + 88];
-          double J_22_77 = J_values[10 * NUM_SPECIES + 73];
-          double J_23_23 = J_values[91 * NUM_SPECIES + 91];
-          double J_23_34 = J_values[91 * NUM_SPECIES + 72];
-          double J_23_56 = J_values[91 * NUM_SPECIES + 88];
-          double J_23_76 = J_values[91 * NUM_SPECIES + 5];
-          double J_23_77 = J_values[91 * NUM_SPECIES + 73];
-          double J_23_78 = J_values[91 * NUM_SPECIES + 74];
-          double J_24_24 = J_values[6 * NUM_SPECIES + 6];
-          double J_24_56 = J_values[6 * NUM_SPECIES + 88];
-          double J_24_67 = J_values[6 * NUM_SPECIES + 2];
-          double J_24_77 = J_values[6 * NUM_SPECIES + 73];
-          double J_25_25 = J_values[9 * NUM_SPECIES + 9];
-          double J_25_56 = J_values[9 * NUM_SPECIES + 88];
-          double J_25_77 = J_values[9 * NUM_SPECIES + 73];
-          double J_26_23 = J_values[1 * NUM_SPECIES + 91];
-          double J_26_26 = J_values[1 * NUM_SPECIES + 1];
-          double J_26_56 = J_values[1 * NUM_SPECIES + 88];
-          double J_26_77 = J_values[1 * NUM_SPECIES + 73];
-          double J_26_78 = J_values[1 * NUM_SPECIES + 74];
-          double J_27_27 = J_values[92 * NUM_SPECIES + 92];
-          double J_27_77 = J_values[92 * NUM_SPECIES + 73];
-          double J_28_50 = J_values[66 * NUM_SPECIES + 82];
-          double J_28_78 = J_values[66 * NUM_SPECIES + 74];
-          double J_29_52 = J_values[21 * NUM_SPECIES + 46];
-          double J_29_53 = J_values[21 * NUM_SPECIES + 27];
-          double J_29_54 = J_values[21 * NUM_SPECIES + 47];
-          double J_29_57 = J_values[21 * NUM_SPECIES + 45];
-          double J_29_61 = J_values[21 * NUM_SPECIES + 35];
-          double J_29_79 = J_values[21 * NUM_SPECIES + 0];
-          double J_30_30 = J_values[24 * NUM_SPECIES + 24];
-          double J_30_46 = J_values[24 * NUM_SPECIES + 44];
-          double J_30_54 = J_values[24 * NUM_SPECIES + 47];
-          double J_30_77 = J_values[24 * NUM_SPECIES + 73];
-          double J_30_79 = J_values[24 * NUM_SPECIES + 0];
-          double J_31_31 = J_values[81 * NUM_SPECIES + 81];
-          double J_31_78 = J_values[81 * NUM_SPECIES + 74];
-          double J_31_81 = J_values[81 * NUM_SPECIES + 12];
-          double J_32_32 = J_values[77 * NUM_SPECIES + 77];
-          double J_32_77 = J_values[77 * NUM_SPECIES + 73];
-          double J_32_78 = J_values[77 * NUM_SPECIES + 74];
-          double J_32_80 = J_values[77 * NUM_SPECIES + 78];
-          double J_33_33 = J_values[90 * NUM_SPECIES + 90];
-          double J_33_56 = J_values[90 * NUM_SPECIES + 88];
-          double J_33_67 = J_values[90 * NUM_SPECIES + 2];
-          double J_33_77 = J_values[90 * NUM_SPECIES + 73];
-          double J_33_78 = J_values[90 * NUM_SPECIES + 74];
-          double J_33_79 = J_values[90 * NUM_SPECIES + 0];
-          double J_33_83 = J_values[90 * NUM_SPECIES + 71];
-          double J_34_23 = J_values[72 * NUM_SPECIES + 91];
-          double J_34_34 = J_values[72 * NUM_SPECIES + 72];
-          double J_34_56 = J_values[72 * NUM_SPECIES + 88];
-          double J_34_79 = J_values[72 * NUM_SPECIES + 0];
-          double J_35_35 = J_values[33 * NUM_SPECIES + 33];
-          double J_35_44 = J_values[33 * NUM_SPECIES + 43];
-          double J_35_46 = J_values[33 * NUM_SPECIES + 44];
-          double J_35_77 = J_values[33 * NUM_SPECIES + 73];
-          double J_36_36 = J_values[32 * NUM_SPECIES + 32];
-          double J_36_44 = J_values[32 * NUM_SPECIES + 43];
-          double J_36_46 = J_values[32 * NUM_SPECIES + 44];
-          double J_36_77 = J_values[32 * NUM_SPECIES + 73];
-          double J_37_37 = J_values[31 * NUM_SPECIES + 31];
-          double J_37_44 = J_values[31 * NUM_SPECIES + 43];
-          double J_37_46 = J_values[31 * NUM_SPECIES + 44];
-          double J_37_77 = J_values[31 * NUM_SPECIES + 73];
-          double J_37_79 = J_values[31 * NUM_SPECIES + 0];
-          double J_38_38 = J_values[36 * NUM_SPECIES + 36];
-          double J_38_77 = J_values[36 * NUM_SPECIES + 73];
-          double J_39_39 = J_values[87 * NUM_SPECIES + 87];
-          double J_39_48 = J_values[87 * NUM_SPECIES + 40];
-          double J_39_51 = J_values[87 * NUM_SPECIES + 3];
-          double J_39_77 = J_values[87 * NUM_SPECIES + 73];
-          double J_40_40 = J_values[18 * NUM_SPECIES + 18];
-          double J_40_77 = J_values[18 * NUM_SPECIES + 73];
-          double J_40_80 = J_values[18 * NUM_SPECIES + 78];
-          double J_40_86 = J_values[18 * NUM_SPECIES + 75];
-          double J_41_41 = J_values[76 * NUM_SPECIES + 76];
-          double J_41_77 = J_values[76 * NUM_SPECIES + 73];
-          double J_41_78 = J_values[76 * NUM_SPECIES + 74];
-          double J_41_86 = J_values[76 * NUM_SPECIES + 75];
-          double J_42_42 = J_values[93 * NUM_SPECIES + 93];
-          double J_42_77 = J_values[93 * NUM_SPECIES + 73];
-          double J_43_43 = J_values[30 * NUM_SPECIES + 30];
-          double J_43_44 = J_values[30 * NUM_SPECIES + 43];
-          double J_43_45 = J_values[30 * NUM_SPECIES + 41];
-          double J_43_47 = J_values[30 * NUM_SPECIES + 42];
-          double J_43_50 = J_values[30 * NUM_SPECIES + 82];
-          double J_43_52 = J_values[30 * NUM_SPECIES + 46];
-          double J_43_53 = J_values[30 * NUM_SPECIES + 27];
-          double J_43_54 = J_values[30 * NUM_SPECIES + 47];
-          double J_43_55 = J_values[30 * NUM_SPECIES + 29];
-          double J_43_57 = J_values[30 * NUM_SPECIES + 45];
-          double J_43_60 = J_values[30 * NUM_SPECIES + 48];
-          double J_43_61 = J_values[30 * NUM_SPECIES + 35];
-          double J_43_77 = J_values[30 * NUM_SPECIES + 73];
-          double J_43_79 = J_values[30 * NUM_SPECIES + 0];
-          double J_43_83 = J_values[30 * NUM_SPECIES + 71];
-          double J_43_88 = J_values[30 * NUM_SPECIES + 80];
-          double J_44_44 = J_values[43 * NUM_SPECIES + 43];
-          double J_44_77 = J_values[43 * NUM_SPECIES + 73];
-          double J_45_45 = J_values[41 * NUM_SPECIES + 41];
-          double J_45_77 = J_values[41 * NUM_SPECIES + 73];
-          double J_46_46 = J_values[44 * NUM_SPECIES + 44];
-          double J_46_77 = J_values[44 * NUM_SPECIES + 73];
-          double J_47_47 = J_values[42 * NUM_SPECIES + 42];
-          double J_47_77 = J_values[42 * NUM_SPECIES + 73];
-          double J_48_48 = J_values[40 * NUM_SPECIES + 40];
-          double J_48_77 = J_values[40 * NUM_SPECIES + 73];
-          double J_49_49 = J_values[38 * NUM_SPECIES + 38];
-          double J_49_77 = J_values[38 * NUM_SPECIES + 73];
-          double J_49_79 = J_values[38 * NUM_SPECIES + 0];
-          double J_50_17 = J_values[82 * NUM_SPECIES + 51];
-          double J_50_30 = J_values[82 * NUM_SPECIES + 24];
-          double J_50_35 = J_values[82 * NUM_SPECIES + 33];
-          double J_50_36 = J_values[82 * NUM_SPECIES + 32];
-          double J_50_43 = J_values[82 * NUM_SPECIES + 30];
-          double J_50_45 = J_values[82 * NUM_SPECIES + 41];
-          double J_50_50 = J_values[82 * NUM_SPECIES + 82];
-          double J_50_51 = J_values[82 * NUM_SPECIES + 3];
-          double J_50_52 = J_values[82 * NUM_SPECIES + 46];
-          double J_50_53 = J_values[82 * NUM_SPECIES + 27];
-          double J_50_54 = J_values[82 * NUM_SPECIES + 47];
-          double J_50_55 = J_values[82 * NUM_SPECIES + 29];
-          double J_50_56 = J_values[82 * NUM_SPECIES + 88];
-          double J_50_62 = J_values[82 * NUM_SPECIES + 28];
-          double J_50_65 = J_values[82 * NUM_SPECIES + 23];
-          double J_50_66 = J_values[82 * NUM_SPECIES + 15];
-          double J_50_67 = J_values[82 * NUM_SPECIES + 2];
-          double J_50_77 = J_values[82 * NUM_SPECIES + 73];
-          double J_50_78 = J_values[82 * NUM_SPECIES + 74];
-          double J_50_79 = J_values[82 * NUM_SPECIES + 0];
-          double J_50_80 = J_values[82 * NUM_SPECIES + 78];
-          double J_50_85 = J_values[82 * NUM_SPECIES + 13];
-          double J_50_86 = J_values[82 * NUM_SPECIES + 75];
-          double J_50_87 = J_values[82 * NUM_SPECIES + 16];
-          double J_50_88 = J_values[82 * NUM_SPECIES + 80];
-          double J_50_93 = J_values[82 * NUM_SPECIES + 4];
-          double J_51_17 = J_values[3 * NUM_SPECIES + 51];
-          double J_51_18 = J_values[3 * NUM_SPECIES + 52];
-          double J_51_19 = J_values[3 * NUM_SPECIES + 54];
-          double J_51_21 = J_values[3 * NUM_SPECIES + 53];
-          double J_51_24 = J_values[3 * NUM_SPECIES + 6];
-          double J_51_33 = J_values[3 * NUM_SPECIES + 90];
-          double J_51_39 = J_values[3 * NUM_SPECIES + 87];
-          double J_51_50 = J_values[3 * NUM_SPECIES + 82];
-          double J_51_51 = J_values[3 * NUM_SPECIES + 3];
-          double J_51_52 = J_values[3 * NUM_SPECIES + 46];
-          double J_51_54 = J_values[3 * NUM_SPECIES + 47];
-          double J_51_56 = J_values[3 * NUM_SPECIES + 88];
-          double J_51_60 = J_values[3 * NUM_SPECIES + 48];
-          double J_51_61 = J_values[3 * NUM_SPECIES + 35];
-          double J_51_63 = J_values[3 * NUM_SPECIES + 67];
-          double J_51_64 = J_values[3 * NUM_SPECIES + 7];
-          double J_51_67 = J_values[3 * NUM_SPECIES + 2];
-          double J_51_73 = J_values[3 * NUM_SPECIES + 85];
-          double J_51_74 = J_values[3 * NUM_SPECIES + 83];
-          double J_51_75 = J_values[3 * NUM_SPECIES + 8];
-          double J_51_76 = J_values[3 * NUM_SPECIES + 5];
-          double J_51_77 = J_values[3 * NUM_SPECIES + 73];
-          double J_51_78 = J_values[3 * NUM_SPECIES + 74];
-          double J_51_79 = J_values[3 * NUM_SPECIES + 0];
-          double J_51_80 = J_values[3 * NUM_SPECIES + 78];
-          double J_51_83 = J_values[3 * NUM_SPECIES + 71];
-          double J_51_86 = J_values[3 * NUM_SPECIES + 75];
-          double J_51_93 = J_values[3 * NUM_SPECIES + 4];
-          double J_52_52 = J_values[46 * NUM_SPECIES + 46];
-          double J_52_77 = J_values[46 * NUM_SPECIES + 73];
-          double J_52_79 = J_values[46 * NUM_SPECIES + 0];
-          double J_52_83 = J_values[46 * NUM_SPECIES + 71];
-          double J_52_93 = J_values[46 * NUM_SPECIES + 4];
-          double J_53_52 = J_values[27 * NUM_SPECIES + 46];
-          double J_53_53 = J_values[27 * NUM_SPECIES + 27];
-          double J_53_61 = J_values[27 * NUM_SPECIES + 35];
-          double J_53_77 = J_values[27 * NUM_SPECIES + 73];
-          double J_53_79 = J_values[27 * NUM_SPECIES + 0];
-          double J_53_93 = J_values[27 * NUM_SPECIES + 4];
-          double J_54_54 = J_values[47 * NUM_SPECIES + 47];
-          double J_54_77 = J_values[47 * NUM_SPECIES + 73];
-          double J_54_79 = J_values[47 * NUM_SPECIES + 0];
-          double J_54_83 = J_values[47 * NUM_SPECIES + 71];
-          double J_54_93 = J_values[47 * NUM_SPECIES + 4];
-          double J_55_52 = J_values[29 * NUM_SPECIES + 46];
-          double J_55_55 = J_values[29 * NUM_SPECIES + 29];
-          double J_55_61 = J_values[29 * NUM_SPECIES + 35];
-          double J_55_77 = J_values[29 * NUM_SPECIES + 73];
-          double J_55_79 = J_values[29 * NUM_SPECIES + 0];
-          double J_55_83 = J_values[29 * NUM_SPECIES + 71];
-          double J_55_93 = J_values[29 * NUM_SPECIES + 4];
-          double J_57_57 = J_values[45 * NUM_SPECIES + 45];
-          double J_57_77 = J_values[45 * NUM_SPECIES + 73];
-          double J_57_79 = J_values[45 * NUM_SPECIES + 0];
-          double J_57_83 = J_values[45 * NUM_SPECIES + 71];
-          double J_57_93 = J_values[45 * NUM_SPECIES + 4];
-          double J_58_35 = J_values[79 * NUM_SPECIES + 33];
-          double J_58_36 = J_values[79 * NUM_SPECIES + 32];
-          double J_58_43 = J_values[79 * NUM_SPECIES + 30];
-          double J_58_45 = J_values[79 * NUM_SPECIES + 41];
-          double J_58_47 = J_values[79 * NUM_SPECIES + 42];
-          double J_58_48 = J_values[79 * NUM_SPECIES + 40];
-          double J_58_50 = J_values[79 * NUM_SPECIES + 82];
-          double J_58_52 = J_values[79 * NUM_SPECIES + 46];
-          double J_58_54 = J_values[79 * NUM_SPECIES + 47];
-          double J_58_55 = J_values[79 * NUM_SPECIES + 29];
-          double J_58_57 = J_values[79 * NUM_SPECIES + 45];
-          double J_58_58 = J_values[79 * NUM_SPECIES + 79];
-          double J_58_60 = J_values[79 * NUM_SPECIES + 48];
-          double J_58_61 = J_values[79 * NUM_SPECIES + 35];
-          double J_58_66 = J_values[79 * NUM_SPECIES + 15];
-          double J_58_77 = J_values[79 * NUM_SPECIES + 73];
-          double J_58_79 = J_values[79 * NUM_SPECIES + 0];
-          double J_58_83 = J_values[79 * NUM_SPECIES + 71];
-          double J_58_87 = J_values[79 * NUM_SPECIES + 16];
-          double J_58_93 = J_values[79 * NUM_SPECIES + 4];
-          double J_59_35 = J_values[22 * NUM_SPECIES + 33];
-          double J_59_36 = J_values[22 * NUM_SPECIES + 32];
-          double J_59_37 = J_values[22 * NUM_SPECIES + 31];
-          double J_59_44 = J_values[22 * NUM_SPECIES + 43];
-          double J_59_46 = J_values[22 * NUM_SPECIES + 44];
-          double J_59_49 = J_values[22 * NUM_SPECIES + 38];
-          double J_59_53 = J_values[22 * NUM_SPECIES + 27];
-          double J_59_54 = J_values[22 * NUM_SPECIES + 47];
-          double J_59_59 = J_values[22 * NUM_SPECIES + 22];
-          double J_59_68 = J_values[22 * NUM_SPECIES + 34];
-          double J_59_72 = J_values[22 * NUM_SPECIES + 50];
-          double J_59_77 = J_values[22 * NUM_SPECIES + 73];
-          double J_59_79 = J_values[22 * NUM_SPECIES + 0];
-          double J_59_83 = J_values[22 * NUM_SPECIES + 71];
-          double J_59_93 = J_values[22 * NUM_SPECIES + 4];
-          double J_60_39 = J_values[48 * NUM_SPECIES + 87];
-          double J_60_51 = J_values[48 * NUM_SPECIES + 3];
-          double J_60_52 = J_values[48 * NUM_SPECIES + 46];
-          double J_60_53 = J_values[48 * NUM_SPECIES + 27];
-          double J_60_54 = J_values[48 * NUM_SPECIES + 47];
-          double J_60_57 = J_values[48 * NUM_SPECIES + 45];
-          double J_60_60 = J_values[48 * NUM_SPECIES + 48];
-          double J_60_77 = J_values[48 * NUM_SPECIES + 73];
-          double J_60_93 = J_values[48 * NUM_SPECIES + 4];
-          double J_61_61 = J_values[35 * NUM_SPECIES + 35];
-          double J_61_77 = J_values[35 * NUM_SPECIES + 73];
-          double J_61_79 = J_values[35 * NUM_SPECIES + 0];
-          double J_61_83 = J_values[35 * NUM_SPECIES + 71];
-          double J_61_93 = J_values[35 * NUM_SPECIES + 4];
-          double J_62_52 = J_values[28 * NUM_SPECIES + 46];
-          double J_62_61 = J_values[28 * NUM_SPECIES + 35];
-          double J_62_62 = J_values[28 * NUM_SPECIES + 28];
-          double J_62_77 = J_values[28 * NUM_SPECIES + 73];
-          double J_62_79 = J_values[28 * NUM_SPECIES + 0];
-          double J_62_83 = J_values[28 * NUM_SPECIES + 71];
-          double J_62_93 = J_values[28 * NUM_SPECIES + 4];
-          double J_63_18 = J_values[67 * NUM_SPECIES + 52];
-          double J_63_43 = J_values[67 * NUM_SPECIES + 30];
-          double J_63_51 = J_values[67 * NUM_SPECIES + 3];
-          double J_63_52 = J_values[67 * NUM_SPECIES + 46];
-          double J_63_53 = J_values[67 * NUM_SPECIES + 27];
-          double J_63_54 = J_values[67 * NUM_SPECIES + 47];
-          double J_63_55 = J_values[67 * NUM_SPECIES + 29];
-          double J_63_59 = J_values[67 * NUM_SPECIES + 22];
-          double J_63_62 = J_values[67 * NUM_SPECIES + 28];
-          double J_63_63 = J_values[67 * NUM_SPECIES + 67];
-          double J_63_67 = J_values[67 * NUM_SPECIES + 2];
-          double J_63_77 = J_values[67 * NUM_SPECIES + 73];
-          double J_63_79 = J_values[67 * NUM_SPECIES + 0];
-          double J_63_82 = J_values[67 * NUM_SPECIES + 14];
-          double J_63_87 = J_values[67 * NUM_SPECIES + 16];
-          double J_63_93 = J_values[67 * NUM_SPECIES + 4];
-          double J_64_23 = J_values[7 * NUM_SPECIES + 91];
-          double J_64_51 = J_values[7 * NUM_SPECIES + 3];
-          double J_64_53 = J_values[7 * NUM_SPECIES + 27];
-          double J_64_56 = J_values[7 * NUM_SPECIES + 88];
-          double J_64_59 = J_values[7 * NUM_SPECIES + 22];
-          double J_64_62 = J_values[7 * NUM_SPECIES + 28];
-          double J_64_64 = J_values[7 * NUM_SPECIES + 7];
-          double J_64_65 = J_values[7 * NUM_SPECIES + 23];
-          double J_64_70 = J_values[7 * NUM_SPECIES + 26];
-          double J_64_71 = J_values[7 * NUM_SPECIES + 25];
-          double J_64_72 = J_values[7 * NUM_SPECIES + 50];
-          double J_64_76 = J_values[7 * NUM_SPECIES + 5];
-          double J_64_77 = J_values[7 * NUM_SPECIES + 73];
-          double J_64_78 = J_values[7 * NUM_SPECIES + 74];
-          double J_64_81 = J_values[7 * NUM_SPECIES + 12];
-          double J_64_82 = J_values[7 * NUM_SPECIES + 14];
-          double J_64_85 = J_values[7 * NUM_SPECIES + 13];
-          double J_64_93 = J_values[7 * NUM_SPECIES + 4];
-          double J_65_35 = J_values[23 * NUM_SPECIES + 33];
-          double J_65_36 = J_values[23 * NUM_SPECIES + 32];
-          double J_65_44 = J_values[23 * NUM_SPECIES + 43];
-          double J_65_46 = J_values[23 * NUM_SPECIES + 44];
-          double J_65_53 = J_values[23 * NUM_SPECIES + 27];
-          double J_65_55 = J_values[23 * NUM_SPECIES + 29];
-          double J_65_62 = J_values[23 * NUM_SPECIES + 28];
-          double J_65_65 = J_values[23 * NUM_SPECIES + 23];
-          double J_65_71 = J_values[23 * NUM_SPECIES + 25];
-          double J_65_77 = J_values[23 * NUM_SPECIES + 73];
-          double J_65_79 = J_values[23 * NUM_SPECIES + 0];
-          double J_65_93 = J_values[23 * NUM_SPECIES + 4];
-          double J_66_39 = J_values[15 * NUM_SPECIES + 87];
-          double J_66_45 = J_values[15 * NUM_SPECIES + 41];
-          double J_66_47 = J_values[15 * NUM_SPECIES + 42];
-          double J_66_48 = J_values[15 * NUM_SPECIES + 40];
-          double J_66_52 = J_values[15 * NUM_SPECIES + 46];
-          double J_66_54 = J_values[15 * NUM_SPECIES + 47];
-          double J_66_57 = J_values[15 * NUM_SPECIES + 45];
-          double J_66_60 = J_values[15 * NUM_SPECIES + 48];
-          double J_66_66 = J_values[15 * NUM_SPECIES + 15];
-          double J_66_77 = J_values[15 * NUM_SPECIES + 73];
-          double J_66_79 = J_values[15 * NUM_SPECIES + 0];
-          double J_66_93 = J_values[15 * NUM_SPECIES + 4];
-          double J_67_24 = J_values[2 * NUM_SPECIES + 6];
-          double J_67_33 = J_values[2 * NUM_SPECIES + 90];
-          double J_67_50 = J_values[2 * NUM_SPECIES + 82];
-          double J_67_51 = J_values[2 * NUM_SPECIES + 3];
-          double J_67_56 = J_values[2 * NUM_SPECIES + 88];
-          double J_67_63 = J_values[2 * NUM_SPECIES + 67];
-          double J_67_67 = J_values[2 * NUM_SPECIES + 2];
-          double J_67_77 = J_values[2 * NUM_SPECIES + 73];
-          double J_67_78 = J_values[2 * NUM_SPECIES + 74];
-          double J_67_79 = J_values[2 * NUM_SPECIES + 0];
-          double J_67_80 = J_values[2 * NUM_SPECIES + 78];
-          double J_67_83 = J_values[2 * NUM_SPECIES + 71];
-          double J_67_86 = J_values[2 * NUM_SPECIES + 75];
-          double J_67_93 = J_values[2 * NUM_SPECIES + 4];
-          double J_68_68 = J_values[34 * NUM_SPECIES + 34];
-          double J_68_77 = J_values[34 * NUM_SPECIES + 73];
-          double J_68_79 = J_values[34 * NUM_SPECIES + 0];
-          double J_68_83 = J_values[34 * NUM_SPECIES + 71];
-          double J_68_93 = J_values[34 * NUM_SPECIES + 4];
-          double J_69_19 = J_values[86 * NUM_SPECIES + 54];
-          double J_69_53 = J_values[86 * NUM_SPECIES + 27];
-          double J_69_55 = J_values[86 * NUM_SPECIES + 29];
-          double J_69_61 = J_values[86 * NUM_SPECIES + 35];
-          double J_69_62 = J_values[86 * NUM_SPECIES + 28];
-          double J_69_77 = J_values[86 * NUM_SPECIES + 73];
-          double J_69_79 = J_values[86 * NUM_SPECIES + 0];
-          double J_69_83 = J_values[86 * NUM_SPECIES + 71];
-          double J_69_93 = J_values[86 * NUM_SPECIES + 4];
-          double J_70_44 = J_values[26 * NUM_SPECIES + 43];
-          double J_70_46 = J_values[26 * NUM_SPECIES + 44];
-          double J_70_52 = J_values[26 * NUM_SPECIES + 46];
-          double J_70_70 = J_values[26 * NUM_SPECIES + 26];
-          double J_70_77 = J_values[26 * NUM_SPECIES + 73];
-          double J_70_79 = J_values[26 * NUM_SPECIES + 0];
-          double J_70_93 = J_values[26 * NUM_SPECIES + 4];
-          double J_71_44 = J_values[25 * NUM_SPECIES + 43];
-          double J_71_46 = J_values[25 * NUM_SPECIES + 44];
-          double J_71_71 = J_values[25 * NUM_SPECIES + 25];
-          double J_71_77 = J_values[25 * NUM_SPECIES + 73];
-          double J_71_93 = J_values[25 * NUM_SPECIES + 4];
-          double J_72_44 = J_values[50 * NUM_SPECIES + 43];
-          double J_72_72 = J_values[50 * NUM_SPECIES + 50];
-          double J_72_73 = J_values[50 * NUM_SPECIES + 85];
-          double J_72_77 = J_values[50 * NUM_SPECIES + 73];
-          double J_72_93 = J_values[50 * NUM_SPECIES + 4];
-          double J_73_51 = J_values[85 * NUM_SPECIES + 3];
-          double J_73_71 = J_values[85 * NUM_SPECIES + 25];
-          double J_73_72 = J_values[85 * NUM_SPECIES + 50];
-          double J_73_73 = J_values[85 * NUM_SPECIES + 85];
-          double J_73_77 = J_values[85 * NUM_SPECIES + 73];
-          double J_73_93 = J_values[85 * NUM_SPECIES + 4];
-          double J_74_21 = J_values[83 * NUM_SPECIES + 53];
-          double J_74_51 = J_values[83 * NUM_SPECIES + 3];
-          double J_74_70 = J_values[83 * NUM_SPECIES + 26];
-          double J_74_74 = J_values[83 * NUM_SPECIES + 83];
-          double J_74_77 = J_values[83 * NUM_SPECIES + 73];
-          double J_74_93 = J_values[83 * NUM_SPECIES + 4];
-          double J_75_51 = J_values[8 * NUM_SPECIES + 3];
-          double J_75_56 = J_values[8 * NUM_SPECIES + 88];
-          double J_75_75 = J_values[8 * NUM_SPECIES + 8];
-          double J_75_77 = J_values[8 * NUM_SPECIES + 73];
-          double J_75_78 = J_values[8 * NUM_SPECIES + 74];
-          double J_76_23 = J_values[5 * NUM_SPECIES + 91];
-          double J_76_51 = J_values[5 * NUM_SPECIES + 3];
-          double J_76_56 = J_values[5 * NUM_SPECIES + 88];
-          double J_76_76 = J_values[5 * NUM_SPECIES + 5];
-          double J_76_93 = J_values[5 * NUM_SPECIES + 4];
-          double J_77_23 = J_values[73 * NUM_SPECIES + 91];
-          double J_77_24 = J_values[73 * NUM_SPECIES + 6];
-          double J_77_25 = J_values[73 * NUM_SPECIES + 9];
-          double J_77_26 = J_values[73 * NUM_SPECIES + 1];
-          double J_77_27 = J_values[73 * NUM_SPECIES + 92];
-          double J_77_32 = J_values[73 * NUM_SPECIES + 77];
-          double J_77_34 = J_values[73 * NUM_SPECIES + 72];
-          double J_77_35 = J_values[73 * NUM_SPECIES + 33];
-          double J_77_36 = J_values[73 * NUM_SPECIES + 32];
-          double J_77_37 = J_values[73 * NUM_SPECIES + 31];
-          double J_77_38 = J_values[73 * NUM_SPECIES + 36];
-          double J_77_40 = J_values[73 * NUM_SPECIES + 18];
-          double J_77_41 = J_values[73 * NUM_SPECIES + 76];
-          double J_77_42 = J_values[73 * NUM_SPECIES + 93];
-          double J_77_43 = J_values[73 * NUM_SPECIES + 30];
-          double J_77_44 = J_values[73 * NUM_SPECIES + 43];
-          double J_77_45 = J_values[73 * NUM_SPECIES + 41];
-          double J_77_46 = J_values[73 * NUM_SPECIES + 44];
-          double J_77_47 = J_values[73 * NUM_SPECIES + 42];
-          double J_77_48 = J_values[73 * NUM_SPECIES + 40];
-          double J_77_49 = J_values[73 * NUM_SPECIES + 38];
-          double J_77_51 = J_values[73 * NUM_SPECIES + 3];
-          double J_77_52 = J_values[73 * NUM_SPECIES + 46];
-          double J_77_53 = J_values[73 * NUM_SPECIES + 27];
-          double J_77_54 = J_values[73 * NUM_SPECIES + 47];
-          double J_77_55 = J_values[73 * NUM_SPECIES + 29];
-          double J_77_56 = J_values[73 * NUM_SPECIES + 88];
-          double J_77_57 = J_values[73 * NUM_SPECIES + 45];
-          double J_77_59 = J_values[73 * NUM_SPECIES + 22];
-          double J_77_60 = J_values[73 * NUM_SPECIES + 48];
-          double J_77_61 = J_values[73 * NUM_SPECIES + 35];
-          double J_77_62 = J_values[73 * NUM_SPECIES + 28];
-          double J_77_64 = J_values[73 * NUM_SPECIES + 7];
-          double J_77_65 = J_values[73 * NUM_SPECIES + 23];
-          double J_77_66 = J_values[73 * NUM_SPECIES + 15];
-          double J_77_67 = J_values[73 * NUM_SPECIES + 2];
-          double J_77_68 = J_values[73 * NUM_SPECIES + 34];
-          double J_77_70 = J_values[73 * NUM_SPECIES + 26];
-          double J_77_71 = J_values[73 * NUM_SPECIES + 25];
-          double J_77_72 = J_values[73 * NUM_SPECIES + 50];
-          double J_77_75 = J_values[73 * NUM_SPECIES + 8];
-          double J_77_77 = J_values[73 * NUM_SPECIES + 73];
-          double J_77_78 = J_values[73 * NUM_SPECIES + 74];
-          double J_77_79 = J_values[73 * NUM_SPECIES + 0];
-          double J_77_81 = J_values[73 * NUM_SPECIES + 12];
-          double J_77_82 = J_values[73 * NUM_SPECIES + 14];
-          double J_77_84 = J_values[73 * NUM_SPECIES + 11];
-          double J_77_85 = J_values[73 * NUM_SPECIES + 13];
-          double J_77_87 = J_values[73 * NUM_SPECIES + 16];
-          double J_77_93 = J_values[73 * NUM_SPECIES + 4];
-          double J_77_94 = J_values[73 * NUM_SPECIES + 39];
-          double J_78_23 = J_values[74 * NUM_SPECIES + 91];
-          double J_78_24 = J_values[74 * NUM_SPECIES + 6];
-          double J_78_25 = J_values[74 * NUM_SPECIES + 9];
-          double J_78_26 = J_values[74 * NUM_SPECIES + 1];
-          double J_78_27 = J_values[74 * NUM_SPECIES + 92];
-          double J_78_31 = J_values[74 * NUM_SPECIES + 81];
-          double J_78_32 = J_values[74 * NUM_SPECIES + 77];
-          double J_78_35 = J_values[74 * NUM_SPECIES + 33];
-          double J_78_36 = J_values[74 * NUM_SPECIES + 32];
-          double J_78_37 = J_values[74 * NUM_SPECIES + 31];
-          double J_78_40 = J_values[74 * NUM_SPECIES + 18];
-          double J_78_41 = J_values[74 * NUM_SPECIES + 76];
-          double J_78_43 = J_values[74 * NUM_SPECIES + 30];
-          double J_78_44 = J_values[74 * NUM_SPECIES + 43];
-          double J_78_46 = J_values[74 * NUM_SPECIES + 44];
-          double J_78_49 = J_values[74 * NUM_SPECIES + 38];
-          double J_78_50 = J_values[74 * NUM_SPECIES + 82];
-          double J_78_51 = J_values[74 * NUM_SPECIES + 3];
-          double J_78_52 = J_values[74 * NUM_SPECIES + 46];
-          double J_78_53 = J_values[74 * NUM_SPECIES + 27];
-          double J_78_54 = J_values[74 * NUM_SPECIES + 47];
-          double J_78_55 = J_values[74 * NUM_SPECIES + 29];
-          double J_78_56 = J_values[74 * NUM_SPECIES + 88];
-          double J_78_57 = J_values[74 * NUM_SPECIES + 45];
-          double J_78_59 = J_values[74 * NUM_SPECIES + 22];
-          double J_78_60 = J_values[74 * NUM_SPECIES + 48];
-          double J_78_62 = J_values[74 * NUM_SPECIES + 28];
-          double J_78_65 = J_values[74 * NUM_SPECIES + 23];
-          double J_78_67 = J_values[74 * NUM_SPECIES + 2];
-          double J_78_68 = J_values[74 * NUM_SPECIES + 34];
-          double J_78_75 = J_values[74 * NUM_SPECIES + 8];
-          double J_78_77 = J_values[74 * NUM_SPECIES + 73];
-          double J_78_78 = J_values[74 * NUM_SPECIES + 74];
-          double J_78_79 = J_values[74 * NUM_SPECIES + 0];
-          double J_78_80 = J_values[74 * NUM_SPECIES + 78];
-          double J_78_81 = J_values[74 * NUM_SPECIES + 12];
-          double J_78_82 = J_values[74 * NUM_SPECIES + 14];
-          double J_78_83 = J_values[74 * NUM_SPECIES + 71];
-          double J_78_84 = J_values[74 * NUM_SPECIES + 11];
-          double J_78_85 = J_values[74 * NUM_SPECIES + 13];
-          double J_78_86 = J_values[74 * NUM_SPECIES + 75];
-          double J_78_93 = J_values[74 * NUM_SPECIES + 4];
-          double J_78_94 = J_values[74 * NUM_SPECIES + 39];
-          double J_79_33 = J_values[0 * NUM_SPECIES + 90];
-          double J_79_37 = J_values[0 * NUM_SPECIES + 31];
-          double J_79_49 = J_values[0 * NUM_SPECIES + 38];
-          double J_79_50 = J_values[0 * NUM_SPECIES + 82];
-          double J_79_51 = J_values[0 * NUM_SPECIES + 3];
-          double J_79_52 = J_values[0 * NUM_SPECIES + 46];
-          double J_79_53 = J_values[0 * NUM_SPECIES + 27];
-          double J_79_54 = J_values[0 * NUM_SPECIES + 47];
-          double J_79_55 = J_values[0 * NUM_SPECIES + 29];
-          double J_79_56 = J_values[0 * NUM_SPECIES + 88];
-          double J_79_57 = J_values[0 * NUM_SPECIES + 45];
-          double J_79_61 = J_values[0 * NUM_SPECIES + 35];
-          double J_79_62 = J_values[0 * NUM_SPECIES + 28];
-          double J_79_67 = J_values[0 * NUM_SPECIES + 2];
-          double J_79_68 = J_values[0 * NUM_SPECIES + 34];
-          double J_79_77 = J_values[0 * NUM_SPECIES + 73];
-          double J_79_78 = J_values[0 * NUM_SPECIES + 74];
-          double J_79_79 = J_values[0 * NUM_SPECIES + 0];
-          double J_79_83 = J_values[0 * NUM_SPECIES + 71];
-          double J_79_94 = J_values[0 * NUM_SPECIES + 39];
-          double J_80_32 = J_values[78 * NUM_SPECIES + 77];
-          double J_80_35 = J_values[78 * NUM_SPECIES + 33];
-          double J_80_36 = J_values[78 * NUM_SPECIES + 32];
-          double J_80_37 = J_values[78 * NUM_SPECIES + 31];
-          double J_80_38 = J_values[78 * NUM_SPECIES + 36];
-          double J_80_43 = J_values[78 * NUM_SPECIES + 30];
-          double J_80_44 = J_values[78 * NUM_SPECIES + 43];
-          double J_80_45 = J_values[78 * NUM_SPECIES + 41];
-          double J_80_46 = J_values[78 * NUM_SPECIES + 44];
-          double J_80_47 = J_values[78 * NUM_SPECIES + 42];
-          double J_80_48 = J_values[78 * NUM_SPECIES + 40];
-          double J_80_49 = J_values[78 * NUM_SPECIES + 38];
-          double J_80_50 = J_values[78 * NUM_SPECIES + 82];
-          double J_80_52 = J_values[78 * NUM_SPECIES + 46];
-          double J_80_53 = J_values[78 * NUM_SPECIES + 27];
-          double J_80_54 = J_values[78 * NUM_SPECIES + 47];
-          double J_80_55 = J_values[78 * NUM_SPECIES + 29];
-          double J_80_57 = J_values[78 * NUM_SPECIES + 45];
-          double J_80_60 = J_values[78 * NUM_SPECIES + 48];
-          double J_80_61 = J_values[78 * NUM_SPECIES + 35];
-          double J_80_62 = J_values[78 * NUM_SPECIES + 28];
-          double J_80_63 = J_values[78 * NUM_SPECIES + 67];
-          double J_80_67 = J_values[78 * NUM_SPECIES + 2];
-          double J_80_68 = J_values[78 * NUM_SPECIES + 34];
-          double J_80_71 = J_values[78 * NUM_SPECIES + 25];
-          double J_80_72 = J_values[78 * NUM_SPECIES + 50];
-          double J_80_77 = J_values[78 * NUM_SPECIES + 73];
-          double J_80_78 = J_values[78 * NUM_SPECIES + 74];
-          double J_80_79 = J_values[78 * NUM_SPECIES + 0];
-          double J_80_80 = J_values[78 * NUM_SPECIES + 78];
-          double J_80_82 = J_values[78 * NUM_SPECIES + 14];
-          double J_80_83 = J_values[78 * NUM_SPECIES + 71];
-          double J_80_86 = J_values[78 * NUM_SPECIES + 75];
-          double J_80_87 = J_values[78 * NUM_SPECIES + 16];
-          double J_80_93 = J_values[78 * NUM_SPECIES + 4];
-          double J_80_94 = J_values[78 * NUM_SPECIES + 39];
-          double J_81_31 = J_values[12 * NUM_SPECIES + 81];
-          double J_81_40 = J_values[12 * NUM_SPECIES + 18];
-          double J_81_41 = J_values[12 * NUM_SPECIES + 76];
-          double J_81_43 = J_values[12 * NUM_SPECIES + 30];
-          double J_81_45 = J_values[12 * NUM_SPECIES + 41];
-          double J_81_47 = J_values[12 * NUM_SPECIES + 42];
-          double J_81_48 = J_values[12 * NUM_SPECIES + 40];
-          double J_81_49 = J_values[12 * NUM_SPECIES + 38];
-          double J_81_50 = J_values[12 * NUM_SPECIES + 82];
-          double J_81_52 = J_values[12 * NUM_SPECIES + 46];
-          double J_81_53 = J_values[12 * NUM_SPECIES + 27];
-          double J_81_54 = J_values[12 * NUM_SPECIES + 47];
-          double J_81_55 = J_values[12 * NUM_SPECIES + 29];
-          double J_81_57 = J_values[12 * NUM_SPECIES + 45];
-          double J_81_59 = J_values[12 * NUM_SPECIES + 22];
-          double J_81_60 = J_values[12 * NUM_SPECIES + 48];
-          double J_81_61 = J_values[12 * NUM_SPECIES + 35];
-          double J_81_62 = J_values[12 * NUM_SPECIES + 28];
-          double J_81_66 = J_values[12 * NUM_SPECIES + 15];
-          double J_81_67 = J_values[12 * NUM_SPECIES + 2];
-          double J_81_68 = J_values[12 * NUM_SPECIES + 34];
-          double J_81_77 = J_values[12 * NUM_SPECIES + 73];
-          double J_81_78 = J_values[12 * NUM_SPECIES + 74];
-          double J_81_79 = J_values[12 * NUM_SPECIES + 0];
-          double J_81_80 = J_values[12 * NUM_SPECIES + 78];
-          double J_81_81 = J_values[12 * NUM_SPECIES + 12];
-          double J_81_83 = J_values[12 * NUM_SPECIES + 71];
-          double J_81_86 = J_values[12 * NUM_SPECIES + 75];
-          double J_81_87 = J_values[12 * NUM_SPECIES + 16];
-          double J_81_93 = J_values[12 * NUM_SPECIES + 4];
-          double J_81_94 = J_values[12 * NUM_SPECIES + 39];
-          double J_82_32 = J_values[14 * NUM_SPECIES + 77];
-          double J_82_35 = J_values[14 * NUM_SPECIES + 33];
-          double J_82_36 = J_values[14 * NUM_SPECIES + 32];
-          double J_82_37 = J_values[14 * NUM_SPECIES + 31];
-          double J_82_43 = J_values[14 * NUM_SPECIES + 30];
-          double J_82_45 = J_values[14 * NUM_SPECIES + 41];
-          double J_82_47 = J_values[14 * NUM_SPECIES + 42];
-          double J_82_48 = J_values[14 * NUM_SPECIES + 40];
-          double J_82_52 = J_values[14 * NUM_SPECIES + 46];
-          double J_82_53 = J_values[14 * NUM_SPECIES + 27];
-          double J_82_54 = J_values[14 * NUM_SPECIES + 47];
-          double J_82_55 = J_values[14 * NUM_SPECIES + 29];
-          double J_82_57 = J_values[14 * NUM_SPECIES + 45];
-          double J_82_60 = J_values[14 * NUM_SPECIES + 48];
-          double J_82_62 = J_values[14 * NUM_SPECIES + 28];
-          double J_82_68 = J_values[14 * NUM_SPECIES + 34];
-          double J_82_77 = J_values[14 * NUM_SPECIES + 73];
-          double J_82_79 = J_values[14 * NUM_SPECIES + 0];
-          double J_82_82 = J_values[14 * NUM_SPECIES + 14];
-          double J_82_83 = J_values[14 * NUM_SPECIES + 71];
-          double J_82_87 = J_values[14 * NUM_SPECIES + 16];
-          double J_82_93 = J_values[14 * NUM_SPECIES + 4];
-          double J_82_94 = J_values[14 * NUM_SPECIES + 39];
-          double J_83_33 = J_values[71 * NUM_SPECIES + 90];
-          double J_83_34 = J_values[71 * NUM_SPECIES + 72];
-          double J_83_51 = J_values[71 * NUM_SPECIES + 3];
-          double J_83_52 = J_values[71 * NUM_SPECIES + 46];
-          double J_83_54 = J_values[71 * NUM_SPECIES + 47];
-          double J_83_55 = J_values[71 * NUM_SPECIES + 29];
-          double J_83_56 = J_values[71 * NUM_SPECIES + 88];
-          double J_83_57 = J_values[71 * NUM_SPECIES + 45];
-          double J_83_61 = J_values[71 * NUM_SPECIES + 35];
-          double J_83_62 = J_values[71 * NUM_SPECIES + 28];
-          double J_83_67 = J_values[71 * NUM_SPECIES + 2];
-          double J_83_68 = J_values[71 * NUM_SPECIES + 34];
-          double J_83_79 = J_values[71 * NUM_SPECIES + 0];
-          double J_83_83 = J_values[71 * NUM_SPECIES + 71];
-          double J_83_93 = J_values[71 * NUM_SPECIES + 4];
-          double J_83_94 = J_values[71 * NUM_SPECIES + 39];
-          double J_84_35 = J_values[11 * NUM_SPECIES + 33];
-          double J_84_36 = J_values[11 * NUM_SPECIES + 32];
-          double J_84_37 = J_values[11 * NUM_SPECIES + 31];
-          double J_84_45 = J_values[11 * NUM_SPECIES + 41];
-          double J_84_49 = J_values[11 * NUM_SPECIES + 38];
-          double J_84_52 = J_values[11 * NUM_SPECIES + 46];
-          double J_84_53 = J_values[11 * NUM_SPECIES + 27];
-          double J_84_54 = J_values[11 * NUM_SPECIES + 47];
-          double J_84_55 = J_values[11 * NUM_SPECIES + 29];
-          double J_84_56 = J_values[11 * NUM_SPECIES + 88];
-          double J_84_57 = J_values[11 * NUM_SPECIES + 45];
-          double J_84_59 = J_values[11 * NUM_SPECIES + 22];
-          double J_84_61 = J_values[11 * NUM_SPECIES + 35];
-          double J_84_62 = J_values[11 * NUM_SPECIES + 28];
-          double J_84_65 = J_values[11 * NUM_SPECIES + 23];
-          double J_84_68 = J_values[11 * NUM_SPECIES + 34];
-          double J_84_77 = J_values[11 * NUM_SPECIES + 73];
-          double J_84_79 = J_values[11 * NUM_SPECIES + 0];
-          double J_84_81 = J_values[11 * NUM_SPECIES + 12];
-          double J_84_82 = J_values[11 * NUM_SPECIES + 14];
-          double J_84_83 = J_values[11 * NUM_SPECIES + 71];
-          double J_84_84 = J_values[11 * NUM_SPECIES + 11];
-          double J_84_85 = J_values[11 * NUM_SPECIES + 13];
-          double J_84_93 = J_values[11 * NUM_SPECIES + 4];
-          double J_84_94 = J_values[11 * NUM_SPECIES + 39];
-          double J_85_38 = J_values[13 * NUM_SPECIES + 36];
-          double J_85_43 = J_values[13 * NUM_SPECIES + 30];
-          double J_85_45 = J_values[13 * NUM_SPECIES + 41];
-          double J_85_47 = J_values[13 * NUM_SPECIES + 42];
-          double J_85_48 = J_values[13 * NUM_SPECIES + 40];
-          double J_85_52 = J_values[13 * NUM_SPECIES + 46];
-          double J_85_53 = J_values[13 * NUM_SPECIES + 27];
-          double J_85_57 = J_values[13 * NUM_SPECIES + 45];
-          double J_85_60 = J_values[13 * NUM_SPECIES + 48];
-          double J_85_63 = J_values[13 * NUM_SPECIES + 67];
-          double J_85_67 = J_values[13 * NUM_SPECIES + 2];
-          double J_85_68 = J_values[13 * NUM_SPECIES + 34];
-          double J_85_77 = J_values[13 * NUM_SPECIES + 73];
-          double J_85_79 = J_values[13 * NUM_SPECIES + 0];
-          double J_85_82 = J_values[13 * NUM_SPECIES + 14];
-          double J_85_83 = J_values[13 * NUM_SPECIES + 71];
-          double J_85_85 = J_values[13 * NUM_SPECIES + 13];
-          double J_85_87 = J_values[13 * NUM_SPECIES + 16];
-          double J_85_93 = J_values[13 * NUM_SPECIES + 4];
-          double J_85_94 = J_values[13 * NUM_SPECIES + 39];
-          double J_86_39 = J_values[75 * NUM_SPECIES + 87];
-          double J_86_41 = J_values[75 * NUM_SPECIES + 76];
-          double J_86_42 = J_values[75 * NUM_SPECIES + 93];
-          double J_86_45 = J_values[75 * NUM_SPECIES + 41];
-          double J_86_50 = J_values[75 * NUM_SPECIES + 82];
-          double J_86_52 = J_values[75 * NUM_SPECIES + 46];
-          double J_86_55 = J_values[75 * NUM_SPECIES + 29];
-          double J_86_57 = J_values[75 * NUM_SPECIES + 45];
-          double J_86_61 = J_values[75 * NUM_SPECIES + 35];
-          double J_86_66 = J_values[75 * NUM_SPECIES + 15];
-          double J_86_67 = J_values[75 * NUM_SPECIES + 2];
-          double J_86_68 = J_values[75 * NUM_SPECIES + 34];
-          double J_86_77 = J_values[75 * NUM_SPECIES + 73];
-          double J_86_78 = J_values[75 * NUM_SPECIES + 74];
-          double J_86_79 = J_values[75 * NUM_SPECIES + 0];
-          double J_86_80 = J_values[75 * NUM_SPECIES + 78];
-          double J_86_83 = J_values[75 * NUM_SPECIES + 71];
-          double J_86_85 = J_values[75 * NUM_SPECIES + 13];
-          double J_86_86 = J_values[75 * NUM_SPECIES + 75];
-          double J_86_93 = J_values[75 * NUM_SPECIES + 4];
-          double J_86_94 = J_values[75 * NUM_SPECIES + 39];
-          double J_87_43 = J_values[16 * NUM_SPECIES + 30];
-          double J_87_45 = J_values[16 * NUM_SPECIES + 41];
-          double J_87_47 = J_values[16 * NUM_SPECIES + 42];
-          double J_87_48 = J_values[16 * NUM_SPECIES + 40];
-          double J_87_52 = J_values[16 * NUM_SPECIES + 46];
-          double J_87_53 = J_values[16 * NUM_SPECIES + 27];
-          double J_87_55 = J_values[16 * NUM_SPECIES + 29];
-          double J_87_57 = J_values[16 * NUM_SPECIES + 45];
-          double J_87_60 = J_values[16 * NUM_SPECIES + 48];
-          double J_87_62 = J_values[16 * NUM_SPECIES + 28];
-          double J_87_77 = J_values[16 * NUM_SPECIES + 73];
-          double J_87_79 = J_values[16 * NUM_SPECIES + 0];
-          double J_87_83 = J_values[16 * NUM_SPECIES + 71];
-          double J_87_87 = J_values[16 * NUM_SPECIES + 16];
-          double J_87_93 = J_values[16 * NUM_SPECIES + 4];
-          double J_87_94 = J_values[16 * NUM_SPECIES + 39];
-          double J_88_43 = J_values[80 * NUM_SPECIES + 30];
-          double J_88_44 = J_values[80 * NUM_SPECIES + 43];
-          double J_88_45 = J_values[80 * NUM_SPECIES + 41];
-          double J_88_46 = J_values[80 * NUM_SPECIES + 44];
-          double J_88_47 = J_values[80 * NUM_SPECIES + 42];
-          double J_88_48 = J_values[80 * NUM_SPECIES + 40];
-          double J_88_50 = J_values[80 * NUM_SPECIES + 82];
-          double J_88_52 = J_values[80 * NUM_SPECIES + 46];
-          double J_88_53 = J_values[80 * NUM_SPECIES + 27];
-          double J_88_54 = J_values[80 * NUM_SPECIES + 47];
-          double J_88_55 = J_values[80 * NUM_SPECIES + 29];
-          double J_88_57 = J_values[80 * NUM_SPECIES + 45];
-          double J_88_60 = J_values[80 * NUM_SPECIES + 48];
-          double J_88_61 = J_values[80 * NUM_SPECIES + 35];
-          double J_88_77 = J_values[80 * NUM_SPECIES + 73];
-          double J_88_79 = J_values[80 * NUM_SPECIES + 0];
-          double J_88_82 = J_values[80 * NUM_SPECIES + 14];
-          double J_88_83 = J_values[80 * NUM_SPECIES + 71];
-          double J_88_87 = J_values[80 * NUM_SPECIES + 16];
-          double J_88_88 = J_values[80 * NUM_SPECIES + 80];
-          double J_88_93 = J_values[80 * NUM_SPECIES + 4];
-          double J_88_94 = J_values[80 * NUM_SPECIES + 39];
-          double J_89_49 = J_values[17 * NUM_SPECIES + 38];
-          double J_89_52 = J_values[17 * NUM_SPECIES + 46];
-          double J_89_53 = J_values[17 * NUM_SPECIES + 27];
-          double J_89_54 = J_values[17 * NUM_SPECIES + 47];
-          double J_89_55 = J_values[17 * NUM_SPECIES + 29];
-          double J_89_57 = J_values[17 * NUM_SPECIES + 45];
-          double J_89_61 = J_values[17 * NUM_SPECIES + 35];
-          double J_89_62 = J_values[17 * NUM_SPECIES + 28];
-          double J_89_68 = J_values[17 * NUM_SPECIES + 34];
-          double J_89_77 = J_values[17 * NUM_SPECIES + 73];
-          double J_89_79 = J_values[17 * NUM_SPECIES + 0];
-          double J_89_94 = J_values[17 * NUM_SPECIES + 39];
-          double J_90_50 = J_values[20 * NUM_SPECIES + 82];
-          double J_90_52 = J_values[20 * NUM_SPECIES + 46];
-          double J_90_57 = J_values[20 * NUM_SPECIES + 45];
-          double J_90_78 = J_values[20 * NUM_SPECIES + 74];
-          double J_90_79 = J_values[20 * NUM_SPECIES + 0];
-          double J_90_80 = J_values[20 * NUM_SPECIES + 78];
-          double J_90_86 = J_values[20 * NUM_SPECIES + 75];
-          double J_90_88 = J_values[20 * NUM_SPECIES + 80];
-          double J_90_94 = J_values[20 * NUM_SPECIES + 39];
-          double J_91_70 = J_values[70 * NUM_SPECIES + 26];
-          double J_91_77 = J_values[70 * NUM_SPECIES + 73];
-          double J_91_79 = J_values[70 * NUM_SPECIES + 0];
-          double J_91_83 = J_values[70 * NUM_SPECIES + 71];
-          double J_91_93 = J_values[70 * NUM_SPECIES + 4];
-          double J_91_94 = J_values[70 * NUM_SPECIES + 39];
-          double J_92_49 = J_values[65 * NUM_SPECIES + 38];
-          double J_92_79 = J_values[65 * NUM_SPECIES + 0];
-          double J_92_92 = J_values[65 * NUM_SPECIES + 65];
-          double J_92_94 = J_values[65 * NUM_SPECIES + 39];
-          double J_93_50 = J_values[4 * NUM_SPECIES + 82];
-          double J_93_51 = J_values[4 * NUM_SPECIES + 3];
-          double J_93_52 = J_values[4 * NUM_SPECIES + 46];
-          double J_93_53 = J_values[4 * NUM_SPECIES + 27];
-          double J_93_54 = J_values[4 * NUM_SPECIES + 47];
-          double J_93_56 = J_values[4 * NUM_SPECIES + 88];
-          double J_93_57 = J_values[4 * NUM_SPECIES + 45];
-          double J_93_59 = J_values[4 * NUM_SPECIES + 22];
-          double J_93_61 = J_values[4 * NUM_SPECIES + 35];
-          double J_93_62 = J_values[4 * NUM_SPECIES + 28];
-          double J_93_64 = J_values[4 * NUM_SPECIES + 7];
-          double J_93_65 = J_values[4 * NUM_SPECIES + 23];
-          double J_93_67 = J_values[4 * NUM_SPECIES + 2];
-          double J_93_68 = J_values[4 * NUM_SPECIES + 34];
-          double J_93_70 = J_values[4 * NUM_SPECIES + 26];
-          double J_93_71 = J_values[4 * NUM_SPECIES + 25];
-          double J_93_72 = J_values[4 * NUM_SPECIES + 50];
-          double J_93_75 = J_values[4 * NUM_SPECIES + 8];
-          double J_93_76 = J_values[4 * NUM_SPECIES + 5];
-          double J_93_77 = J_values[4 * NUM_SPECIES + 73];
-          double J_93_78 = J_values[4 * NUM_SPECIES + 74];
-          double J_93_79 = J_values[4 * NUM_SPECIES + 0];
-          double J_93_80 = J_values[4 * NUM_SPECIES + 78];
-          double J_93_81 = J_values[4 * NUM_SPECIES + 12];
-          double J_93_82 = J_values[4 * NUM_SPECIES + 14];
-          double J_93_83 = J_values[4 * NUM_SPECIES + 71];
-          double J_93_85 = J_values[4 * NUM_SPECIES + 13];
-          double J_93_86 = J_values[4 * NUM_SPECIES + 75];
-          double J_93_93 = J_values[4 * NUM_SPECIES + 4];
-          double J_93_94 = J_values[4 * NUM_SPECIES + 39];
-          double J_94_77 = J_values[39 * NUM_SPECIES + 73];
-          double J_94_79 = J_values[39 * NUM_SPECIES + 0];
-          double J_94_83 = J_values[39 * NUM_SPECIES + 71];
-          double J_94_93 = J_values[39 * NUM_SPECIES + 4];
-          double J_94_94 = J_values[39 * NUM_SPECIES + 39];
-          double J_95_93 = J_values[69 * NUM_SPECIES + 4];
-          double J_95_94 = J_values[69 * NUM_SPECIES + 39];
+          double state_local[NUM_SPECIES];
+          state_local[95] = S_0;
+          state_local[94] = S_1;
+          state_local[89] = S_2;
+          state_local[84] = S_3;
+          state_local[68] = S_4;
+          state_local[64] = S_5;
+          state_local[63] = S_6;
+          state_local[62] = S_7;
+          state_local[61] = S_8;
+          state_local[60] = S_9;
+          state_local[59] = S_10;
+          state_local[58] = S_11;
+          state_local[57] = S_12;
+          state_local[56] = S_13;
+          state_local[55] = S_14;
+          state_local[37] = S_15;
+          state_local[19] = S_16;
+          state_local[51] = S_17;
+          state_local[52] = S_18;
+          state_local[54] = S_19;
+          state_local[49] = S_20;
+          state_local[53] = S_21;
+          state_local[10] = S_22;
+          state_local[91] = S_23;
+          state_local[6] = S_24;
+          state_local[9] = S_25;
+          state_local[1] = S_26;
+          state_local[92] = S_27;
+          state_local[66] = S_28;
+          state_local[21] = S_29;
+          state_local[24] = S_30;
+          state_local[81] = S_31;
+          state_local[77] = S_32;
+          state_local[90] = S_33;
+          state_local[72] = S_34;
+          state_local[33] = S_35;
+          state_local[32] = S_36;
+          state_local[31] = S_37;
+          state_local[36] = S_38;
+          state_local[87] = S_39;
+          state_local[18] = S_40;
+          state_local[76] = S_41;
+          state_local[93] = S_42;
+          state_local[30] = S_43;
+          state_local[43] = S_44;
+          state_local[41] = S_45;
+          state_local[44] = S_46;
+          state_local[42] = S_47;
+          state_local[40] = S_48;
+          state_local[38] = S_49;
+          state_local[82] = S_50;
+          state_local[3] = S_51;
+          state_local[46] = S_52;
+          state_local[27] = S_53;
+          state_local[47] = S_54;
+          state_local[29] = S_55;
+          state_local[88] = S_56;
+          state_local[45] = S_57;
+          state_local[79] = S_58;
+          state_local[22] = S_59;
+          state_local[48] = S_60;
+          state_local[35] = S_61;
+          state_local[28] = S_62;
+          state_local[67] = S_63;
+          state_local[7] = S_64;
+          state_local[23] = S_65;
+          state_local[15] = S_66;
+          state_local[2] = S_67;
+          state_local[34] = S_68;
+          state_local[86] = S_69;
+          state_local[26] = S_70;
+          state_local[25] = S_71;
+          state_local[50] = S_72;
+          state_local[85] = S_73;
+          state_local[83] = S_74;
+          state_local[8] = S_75;
+          state_local[5] = S_76;
+          state_local[73] = S_77;
+          state_local[74] = S_78;
+          state_local[0] = S_79;
+          state_local[78] = S_80;
+          state_local[12] = S_81;
+          state_local[14] = S_82;
+          state_local[71] = S_83;
+          state_local[11] = S_84;
+          state_local[13] = S_85;
+          state_local[75] = S_86;
+          state_local[16] = S_87;
+          state_local[80] = S_88;
+          state_local[17] = S_89;
+          state_local[20] = S_90;
+          state_local[70] = S_91;
+          state_local[65] = S_92;
+          state_local[4] = S_93;
+          state_local[39] = S_94;
+          state_local[69] = S_95;
+          double thermal[114];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[21];
+          detail::compute_shared_table(state_local, thermal, shared, temp);
+          double J_values[791] = {};
+          detail::compute_jacobian_chunk_0(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_jacobian_chunk_1(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_jacobian_chunk_2(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_jacobian_chunk_3(state_local, J_values, jvals, thermal, shared, temp, rh, air_density);
+          // Assemble dense W = inv_g_dt*I - J from the emitted Jacobian slots.
           double W_values[NUM_SPECIES * NUM_SPECIES] = {};
           W_values[0 * NUM_SPECIES + 0] = inv_g_dt;
           W_values[1 * NUM_SPECIES + 1] = inv_g_dt;
           W_values[2 * NUM_SPECIES + 2] = inv_g_dt;
           W_values[3 * NUM_SPECIES + 3] = inv_g_dt;
           W_values[4 * NUM_SPECIES + 4] = inv_g_dt;
-          W_values[5 * NUM_SPECIES + 5] = inv_g_dt - J_5_5;
-          W_values[6 * NUM_SPECIES + 6] = inv_g_dt - J_6_6;
-          W_values[7 * NUM_SPECIES + 7] = inv_g_dt - J_7_7;
-          W_values[8 * NUM_SPECIES + 8] = inv_g_dt - J_8_8;
-          W_values[9 * NUM_SPECIES + 9] = inv_g_dt - J_9_9;
-          W_values[10 * NUM_SPECIES + 10] = inv_g_dt - J_10_10;
-          W_values[11 * NUM_SPECIES + 11] = inv_g_dt - J_11_11;
-          W_values[12 * NUM_SPECIES + 12] = inv_g_dt - J_12_12;
-          W_values[13 * NUM_SPECIES + 13] = inv_g_dt - J_13_13;
-          W_values[14 * NUM_SPECIES + 14] = inv_g_dt - J_14_14;
+          W_values[5 * NUM_SPECIES + 5] = inv_g_dt - J_values[468];
+          W_values[6 * NUM_SPECIES + 6] = inv_g_dt - J_values[467];
+          W_values[7 * NUM_SPECIES + 7] = inv_g_dt - J_values[466];
+          W_values[8 * NUM_SPECIES + 8] = inv_g_dt - J_values[465];
+          W_values[9 * NUM_SPECIES + 9] = inv_g_dt - J_values[464];
+          W_values[10 * NUM_SPECIES + 10] = inv_g_dt - J_values[463];
+          W_values[11 * NUM_SPECIES + 11] = inv_g_dt - J_values[462];
+          W_values[12 * NUM_SPECIES + 12] = inv_g_dt - J_values[461];
+          W_values[13 * NUM_SPECIES + 13] = inv_g_dt - J_values[460];
+          W_values[14 * NUM_SPECIES + 14] = inv_g_dt - J_values[459];
           W_values[15 * NUM_SPECIES + 15] = inv_g_dt;
           W_values[16 * NUM_SPECIES + 16] = inv_g_dt;
-          W_values[17 * NUM_SPECIES + 17] = inv_g_dt - J_17_17;
-          W_values[17 * NUM_SPECIES + 50] = -J_17_50;
-          W_values[17 * NUM_SPECIES + 51] = -J_17_51;
-          W_values[17 * NUM_SPECIES + 56] = -J_17_56;
-          W_values[18 * NUM_SPECIES + 18] = inv_g_dt - J_18_18;
-          W_values[18 * NUM_SPECIES + 51] = -J_18_51;
-          W_values[18 * NUM_SPECIES + 63] = -J_18_63;
-          W_values[19 * NUM_SPECIES + 19] = inv_g_dt - J_19_19;
+          W_values[17 * NUM_SPECIES + 17] = inv_g_dt - J_values[449];
+          W_values[17 * NUM_SPECIES + 50] = -J_values[450];
+          W_values[17 * NUM_SPECIES + 51] = -J_values[448];
+          W_values[17 * NUM_SPECIES + 56] = -J_values[451];
+          W_values[18 * NUM_SPECIES + 18] = inv_g_dt - J_values[453];
+          W_values[18 * NUM_SPECIES + 51] = -J_values[452];
+          W_values[18 * NUM_SPECIES + 63] = -J_values[454];
+          W_values[19 * NUM_SPECIES + 19] = inv_g_dt - J_values[458];
           W_values[20 * NUM_SPECIES + 20] = inv_g_dt;
-          W_values[20 * NUM_SPECIES + 51] = -J_20_51;
-          W_values[20 * NUM_SPECIES + 73] = -J_20_73;
-          W_values[21 * NUM_SPECIES + 21] = inv_g_dt - J_21_21;
-          W_values[21 * NUM_SPECIES + 51] = -J_21_51;
-          W_values[21 * NUM_SPECIES + 74] = -J_21_74;
-          W_values[22 * NUM_SPECIES + 22] = inv_g_dt - J_22_22;
-          W_values[22 * NUM_SPECIES + 25] = -J_22_25;
-          W_values[22 * NUM_SPECIES + 56] = -J_22_56;
-          W_values[22 * NUM_SPECIES + 77] = -J_22_77;
-          W_values[23 * NUM_SPECIES + 23] = inv_g_dt - J_23_23;
-          W_values[23 * NUM_SPECIES + 34] = -J_23_34;
-          W_values[23 * NUM_SPECIES + 56] = -J_23_56;
-          W_values[23 * NUM_SPECIES + 76] = -J_23_76;
-          W_values[23 * NUM_SPECIES + 77] = -J_23_77;
-          W_values[23 * NUM_SPECIES + 78] = -J_23_78;
-          W_values[24 * NUM_SPECIES + 24] = inv_g_dt - J_24_24;
-          W_values[24 * NUM_SPECIES + 56] = -J_24_56;
-          W_values[24 * NUM_SPECIES + 67] = -J_24_67;
-          W_values[24 * NUM_SPECIES + 77] = -J_24_77;
-          W_values[25 * NUM_SPECIES + 25] = inv_g_dt - J_25_25;
-          W_values[25 * NUM_SPECIES + 56] = -J_25_56;
-          W_values[25 * NUM_SPECIES + 77] = -J_25_77;
-          W_values[26 * NUM_SPECIES + 23] = -J_26_23;
-          W_values[26 * NUM_SPECIES + 26] = inv_g_dt - J_26_26;
-          W_values[26 * NUM_SPECIES + 56] = -J_26_56;
-          W_values[26 * NUM_SPECIES + 77] = -J_26_77;
-          W_values[26 * NUM_SPECIES + 78] = -J_26_78;
-          W_values[27 * NUM_SPECIES + 27] = inv_g_dt - J_27_27;
-          W_values[27 * NUM_SPECIES + 77] = -J_27_77;
+          W_values[20 * NUM_SPECIES + 51] = -J_values[441];
+          W_values[20 * NUM_SPECIES + 73] = -J_values[442];
+          W_values[21 * NUM_SPECIES + 21] = inv_g_dt - J_values[456];
+          W_values[21 * NUM_SPECIES + 51] = -J_values[455];
+          W_values[21 * NUM_SPECIES + 74] = -J_values[457];
+          W_values[22 * NUM_SPECIES + 22] = inv_g_dt - J_values[133];
+          W_values[22 * NUM_SPECIES + 25] = -J_values[132];
+          W_values[22 * NUM_SPECIES + 56] = -J_values[135];
+          W_values[22 * NUM_SPECIES + 77] = -J_values[134];
+          W_values[23 * NUM_SPECIES + 23] = inv_g_dt - J_values[786];
+          W_values[23 * NUM_SPECIES + 34] = -J_values[782];
+          W_values[23 * NUM_SPECIES + 56] = -J_values[785];
+          W_values[23 * NUM_SPECIES + 76] = -J_values[781];
+          W_values[23 * NUM_SPECIES + 77] = -J_values[783];
+          W_values[23 * NUM_SPECIES + 78] = -J_values[784];
+          W_values[24 * NUM_SPECIES + 24] = inv_g_dt - J_values[103];
+          W_values[24 * NUM_SPECIES + 56] = -J_values[105];
+          W_values[24 * NUM_SPECIES + 67] = -J_values[102];
+          W_values[24 * NUM_SPECIES + 77] = -J_values[104];
+          W_values[25 * NUM_SPECIES + 25] = inv_g_dt - J_values[129];
+          W_values[25 * NUM_SPECIES + 56] = -J_values[131];
+          W_values[25 * NUM_SPECIES + 77] = -J_values[130];
+          W_values[26 * NUM_SPECIES + 23] = -J_values[24];
+          W_values[26 * NUM_SPECIES + 26] = inv_g_dt - J_values[20];
+          W_values[26 * NUM_SPECIES + 56] = -J_values[23];
+          W_values[26 * NUM_SPECIES + 77] = -J_values[21];
+          W_values[26 * NUM_SPECIES + 78] = -J_values[22];
+          W_values[27 * NUM_SPECIES + 27] = inv_g_dt - J_values[788];
+          W_values[27 * NUM_SPECIES + 77] = -J_values[787];
           W_values[28 * NUM_SPECIES + 28] = inv_g_dt;
-          W_values[28 * NUM_SPECIES + 50] = -J_28_50;
-          W_values[28 * NUM_SPECIES + 78] = -J_28_78;
+          W_values[28 * NUM_SPECIES + 50] = -J_values[474];
+          W_values[28 * NUM_SPECIES + 78] = -J_values[473];
           W_values[29 * NUM_SPECIES + 29] = inv_g_dt;
-          W_values[29 * NUM_SPECIES + 52] = -J_29_52;
-          W_values[29 * NUM_SPECIES + 53] = -J_29_53;
-          W_values[29 * NUM_SPECIES + 54] = -J_29_54;
-          W_values[29 * NUM_SPECIES + 57] = -J_29_57;
-          W_values[29 * NUM_SPECIES + 61] = -J_29_61;
-          W_values[29 * NUM_SPECIES + 79] = -J_29_79;
-          W_values[30 * NUM_SPECIES + 30] = inv_g_dt - J_30_30;
-          W_values[30 * NUM_SPECIES + 46] = -J_30_46;
-          W_values[30 * NUM_SPECIES + 54] = -J_30_54;
-          W_values[30 * NUM_SPECIES + 77] = -J_30_77;
-          W_values[30 * NUM_SPECIES + 79] = -J_30_79;
-          W_values[31 * NUM_SPECIES + 31] = inv_g_dt - J_31_31;
-          W_values[31 * NUM_SPECIES + 78] = -J_31_78;
-          W_values[31 * NUM_SPECIES + 81] = -J_31_81;
-          W_values[32 * NUM_SPECIES + 32] = inv_g_dt - J_32_32;
-          W_values[32 * NUM_SPECIES + 77] = -J_32_77;
-          W_values[32 * NUM_SPECIES + 78] = -J_32_78;
-          W_values[32 * NUM_SPECIES + 80] = -J_32_80;
-          W_values[33 * NUM_SPECIES + 33] = inv_g_dt - J_33_33;
-          W_values[33 * NUM_SPECIES + 56] = -J_33_56;
-          W_values[33 * NUM_SPECIES + 67] = -J_33_67;
-          W_values[33 * NUM_SPECIES + 77] = -J_33_77;
-          W_values[33 * NUM_SPECIES + 78] = -J_33_78;
-          W_values[33 * NUM_SPECIES + 79] = -J_33_79;
-          W_values[33 * NUM_SPECIES + 83] = -J_33_83;
-          W_values[34 * NUM_SPECIES + 23] = -J_34_23;
-          W_values[34 * NUM_SPECIES + 34] = inv_g_dt - J_34_34;
-          W_values[34 * NUM_SPECIES + 56] = -J_34_56;
-          W_values[34 * NUM_SPECIES + 79] = -J_34_79;
-          W_values[35 * NUM_SPECIES + 35] = inv_g_dt - J_35_35;
-          W_values[35 * NUM_SPECIES + 44] = -J_35_44;
-          W_values[35 * NUM_SPECIES + 46] = -J_35_46;
-          W_values[35 * NUM_SPECIES + 77] = -J_35_77;
-          W_values[36 * NUM_SPECIES + 36] = inv_g_dt - J_36_36;
-          W_values[36 * NUM_SPECIES + 44] = -J_36_44;
-          W_values[36 * NUM_SPECIES + 46] = -J_36_46;
-          W_values[36 * NUM_SPECIES + 77] = -J_36_77;
-          W_values[37 * NUM_SPECIES + 37] = inv_g_dt - J_37_37;
-          W_values[37 * NUM_SPECIES + 44] = -J_37_44;
-          W_values[37 * NUM_SPECIES + 46] = -J_37_46;
-          W_values[37 * NUM_SPECIES + 77] = -J_37_77;
-          W_values[37 * NUM_SPECIES + 79] = -J_37_79;
-          W_values[38 * NUM_SPECIES + 38] = inv_g_dt - J_38_38;
-          W_values[38 * NUM_SPECIES + 77] = -J_38_77;
-          W_values[39 * NUM_SPECIES + 39] = inv_g_dt - J_39_39;
-          W_values[39 * NUM_SPECIES + 48] = -J_39_48;
-          W_values[39 * NUM_SPECIES + 51] = -J_39_51;
-          W_values[39 * NUM_SPECIES + 77] = -J_39_77;
-          W_values[40 * NUM_SPECIES + 40] = inv_g_dt - J_40_40;
-          W_values[40 * NUM_SPECIES + 77] = -J_40_77;
-          W_values[40 * NUM_SPECIES + 80] = -J_40_80;
-          W_values[40 * NUM_SPECIES + 86] = -J_40_86;
-          W_values[41 * NUM_SPECIES + 41] = inv_g_dt - J_41_41;
-          W_values[41 * NUM_SPECIES + 77] = -J_41_77;
-          W_values[41 * NUM_SPECIES + 78] = -J_41_78;
-          W_values[41 * NUM_SPECIES + 86] = -J_41_86;
-          W_values[42 * NUM_SPECIES + 42] = inv_g_dt - J_42_42;
-          W_values[42 * NUM_SPECIES + 77] = -J_42_77;
-          W_values[43 * NUM_SPECIES + 43] = inv_g_dt - J_43_43;
-          W_values[43 * NUM_SPECIES + 44] = -J_43_44;
-          W_values[43 * NUM_SPECIES + 45] = -J_43_45;
-          W_values[43 * NUM_SPECIES + 47] = -J_43_47;
-          W_values[43 * NUM_SPECIES + 50] = -J_43_50;
-          W_values[43 * NUM_SPECIES + 52] = -J_43_52;
-          W_values[43 * NUM_SPECIES + 53] = -J_43_53;
-          W_values[43 * NUM_SPECIES + 54] = -J_43_54;
-          W_values[43 * NUM_SPECIES + 55] = -J_43_55;
-          W_values[43 * NUM_SPECIES + 57] = -J_43_57;
-          W_values[43 * NUM_SPECIES + 60] = -J_43_60;
-          W_values[43 * NUM_SPECIES + 61] = -J_43_61;
-          W_values[43 * NUM_SPECIES + 77] = -J_43_77;
-          W_values[43 * NUM_SPECIES + 79] = -J_43_79;
-          W_values[43 * NUM_SPECIES + 83] = -J_43_83;
-          W_values[43 * NUM_SPECIES + 88] = -J_43_88;
-          W_values[44 * NUM_SPECIES + 44] = inv_g_dt - J_44_44;
-          W_values[44 * NUM_SPECIES + 77] = -J_44_77;
-          W_values[45 * NUM_SPECIES + 45] = inv_g_dt - J_45_45;
-          W_values[45 * NUM_SPECIES + 77] = -J_45_77;
-          W_values[46 * NUM_SPECIES + 46] = inv_g_dt - J_46_46;
-          W_values[46 * NUM_SPECIES + 77] = -J_46_77;
-          W_values[47 * NUM_SPECIES + 47] = inv_g_dt - J_47_47;
-          W_values[47 * NUM_SPECIES + 77] = -J_47_77;
-          W_values[48 * NUM_SPECIES + 48] = inv_g_dt - J_48_48;
-          W_values[48 * NUM_SPECIES + 77] = -J_48_77;
-          W_values[49 * NUM_SPECIES + 49] = inv_g_dt - J_49_49;
-          W_values[49 * NUM_SPECIES + 77] = -J_49_77;
-          W_values[49 * NUM_SPECIES + 79] = -J_49_79;
-          W_values[50 * NUM_SPECIES + 17] = -J_50_17;
-          W_values[50 * NUM_SPECIES + 30] = -J_50_30;
-          W_values[50 * NUM_SPECIES + 35] = -J_50_35;
-          W_values[50 * NUM_SPECIES + 36] = -J_50_36;
-          W_values[50 * NUM_SPECIES + 43] = -J_50_43;
-          W_values[50 * NUM_SPECIES + 45] = -J_50_45;
-          W_values[50 * NUM_SPECIES + 50] = inv_g_dt - J_50_50;
-          W_values[50 * NUM_SPECIES + 51] = -J_50_51;
-          W_values[50 * NUM_SPECIES + 52] = -J_50_52;
-          W_values[50 * NUM_SPECIES + 53] = -J_50_53;
-          W_values[50 * NUM_SPECIES + 54] = -J_50_54;
-          W_values[50 * NUM_SPECIES + 55] = -J_50_55;
-          W_values[50 * NUM_SPECIES + 56] = -J_50_56;
-          W_values[50 * NUM_SPECIES + 62] = -J_50_62;
-          W_values[50 * NUM_SPECIES + 65] = -J_50_65;
-          W_values[50 * NUM_SPECIES + 66] = -J_50_66;
-          W_values[50 * NUM_SPECIES + 67] = -J_50_67;
-          W_values[50 * NUM_SPECIES + 77] = -J_50_77;
-          W_values[50 * NUM_SPECIES + 78] = -J_50_78;
-          W_values[50 * NUM_SPECIES + 79] = -J_50_79;
-          W_values[50 * NUM_SPECIES + 80] = -J_50_80;
-          W_values[50 * NUM_SPECIES + 85] = -J_50_85;
-          W_values[50 * NUM_SPECIES + 86] = -J_50_86;
-          W_values[50 * NUM_SPECIES + 87] = -J_50_87;
-          W_values[50 * NUM_SPECIES + 88] = -J_50_88;
-          W_values[50 * NUM_SPECIES + 93] = -J_50_93;
-          W_values[51 * NUM_SPECIES + 17] = -J_51_17;
-          W_values[51 * NUM_SPECIES + 18] = -J_51_18;
-          W_values[51 * NUM_SPECIES + 19] = -J_51_19;
-          W_values[51 * NUM_SPECIES + 21] = -J_51_21;
-          W_values[51 * NUM_SPECIES + 24] = -J_51_24;
-          W_values[51 * NUM_SPECIES + 33] = -J_51_33;
-          W_values[51 * NUM_SPECIES + 39] = -J_51_39;
-          W_values[51 * NUM_SPECIES + 50] = -J_51_50;
-          W_values[51 * NUM_SPECIES + 51] = inv_g_dt - J_51_51;
-          W_values[51 * NUM_SPECIES + 52] = -J_51_52;
-          W_values[51 * NUM_SPECIES + 54] = -J_51_54;
-          W_values[51 * NUM_SPECIES + 56] = -J_51_56;
-          W_values[51 * NUM_SPECIES + 60] = -J_51_60;
-          W_values[51 * NUM_SPECIES + 61] = -J_51_61;
-          W_values[51 * NUM_SPECIES + 63] = -J_51_63;
-          W_values[51 * NUM_SPECIES + 64] = -J_51_64;
-          W_values[51 * NUM_SPECIES + 67] = -J_51_67;
-          W_values[51 * NUM_SPECIES + 73] = -J_51_73;
-          W_values[51 * NUM_SPECIES + 74] = -J_51_74;
-          W_values[51 * NUM_SPECIES + 75] = -J_51_75;
-          W_values[51 * NUM_SPECIES + 76] = -J_51_76;
-          W_values[51 * NUM_SPECIES + 77] = -J_51_77;
-          W_values[51 * NUM_SPECIES + 78] = -J_51_78;
-          W_values[51 * NUM_SPECIES + 79] = -J_51_79;
-          W_values[51 * NUM_SPECIES + 80] = -J_51_80;
-          W_values[51 * NUM_SPECIES + 83] = -J_51_83;
-          W_values[51 * NUM_SPECIES + 86] = -J_51_86;
-          W_values[51 * NUM_SPECIES + 93] = -J_51_93;
-          W_values[52 * NUM_SPECIES + 52] = inv_g_dt - J_52_52;
-          W_values[52 * NUM_SPECIES + 77] = -J_52_77;
-          W_values[52 * NUM_SPECIES + 79] = -J_52_79;
-          W_values[52 * NUM_SPECIES + 83] = -J_52_83;
-          W_values[52 * NUM_SPECIES + 93] = -J_52_93;
-          W_values[53 * NUM_SPECIES + 52] = -J_53_52;
-          W_values[53 * NUM_SPECIES + 53] = inv_g_dt - J_53_53;
-          W_values[53 * NUM_SPECIES + 61] = -J_53_61;
-          W_values[53 * NUM_SPECIES + 77] = -J_53_77;
-          W_values[53 * NUM_SPECIES + 79] = -J_53_79;
-          W_values[53 * NUM_SPECIES + 93] = -J_53_93;
-          W_values[54 * NUM_SPECIES + 54] = inv_g_dt - J_54_54;
-          W_values[54 * NUM_SPECIES + 77] = -J_54_77;
-          W_values[54 * NUM_SPECIES + 79] = -J_54_79;
-          W_values[54 * NUM_SPECIES + 83] = -J_54_83;
-          W_values[54 * NUM_SPECIES + 93] = -J_54_93;
-          W_values[55 * NUM_SPECIES + 52] = -J_55_52;
-          W_values[55 * NUM_SPECIES + 55] = inv_g_dt - J_55_55;
-          W_values[55 * NUM_SPECIES + 61] = -J_55_61;
-          W_values[55 * NUM_SPECIES + 77] = -J_55_77;
-          W_values[55 * NUM_SPECIES + 79] = -J_55_79;
-          W_values[55 * NUM_SPECIES + 83] = -J_55_83;
-          W_values[55 * NUM_SPECIES + 93] = -J_55_93;
+          W_values[29 * NUM_SPECIES + 52] = -J_values[292];
+          W_values[29 * NUM_SPECIES + 53] = -J_values[289];
+          W_values[29 * NUM_SPECIES + 54] = -J_values[293];
+          W_values[29 * NUM_SPECIES + 57] = -J_values[291];
+          W_values[29 * NUM_SPECIES + 61] = -J_values[290];
+          W_values[29 * NUM_SPECIES + 79] = -J_values[288];
+          W_values[30 * NUM_SPECIES + 30] = inv_g_dt - J_values[322];
+          W_values[30 * NUM_SPECIES + 46] = -J_values[323];
+          W_values[30 * NUM_SPECIES + 54] = -J_values[324];
+          W_values[30 * NUM_SPECIES + 77] = -J_values[325];
+          W_values[30 * NUM_SPECIES + 79] = -J_values[321];
+          W_values[31 * NUM_SPECIES + 31] = inv_g_dt - J_values[722];
+          W_values[31 * NUM_SPECIES + 78] = -J_values[721];
+          W_values[31 * NUM_SPECIES + 81] = -J_values[720];
+          W_values[32 * NUM_SPECIES + 32] = inv_g_dt - J_values[640];
+          W_values[32 * NUM_SPECIES + 77] = -J_values[638];
+          W_values[32 * NUM_SPECIES + 78] = -J_values[639];
+          W_values[32 * NUM_SPECIES + 80] = -J_values[641];
+          W_values[33 * NUM_SPECIES + 33] = inv_g_dt - J_values[780];
+          W_values[33 * NUM_SPECIES + 56] = -J_values[779];
+          W_values[33 * NUM_SPECIES + 67] = -J_values[775];
+          W_values[33 * NUM_SPECIES + 77] = -J_values[777];
+          W_values[33 * NUM_SPECIES + 78] = -J_values[778];
+          W_values[33 * NUM_SPECIES + 79] = -J_values[774];
+          W_values[33 * NUM_SPECIES + 83] = -J_values[776];
+          W_values[34 * NUM_SPECIES + 23] = -J_values[518];
+          W_values[34 * NUM_SPECIES + 34] = inv_g_dt - J_values[516];
+          W_values[34 * NUM_SPECIES + 56] = -J_values[517];
+          W_values[34 * NUM_SPECIES + 79] = -J_values[515];
+          W_values[35 * NUM_SPECIES + 35] = inv_g_dt - J_values[383];
+          W_values[35 * NUM_SPECIES + 44] = -J_values[384];
+          W_values[35 * NUM_SPECIES + 46] = -J_values[385];
+          W_values[35 * NUM_SPECIES + 77] = -J_values[386];
+          W_values[36 * NUM_SPECIES + 36] = inv_g_dt - J_values[379];
+          W_values[36 * NUM_SPECIES + 44] = -J_values[380];
+          W_values[36 * NUM_SPECIES + 46] = -J_values[381];
+          W_values[36 * NUM_SPECIES + 77] = -J_values[382];
+          W_values[37 * NUM_SPECIES + 37] = inv_g_dt - J_values[375];
+          W_values[37 * NUM_SPECIES + 44] = -J_values[376];
+          W_values[37 * NUM_SPECIES + 46] = -J_values[377];
+          W_values[37 * NUM_SPECIES + 77] = -J_values[378];
+          W_values[37 * NUM_SPECIES + 79] = -J_values[374];
+          W_values[38 * NUM_SPECIES + 38] = inv_g_dt - J_values[397];
+          W_values[38 * NUM_SPECIES + 77] = -J_values[398];
+          W_values[39 * NUM_SPECIES + 39] = inv_g_dt - J_values[773];
+          W_values[39 * NUM_SPECIES + 48] = -J_values[771];
+          W_values[39 * NUM_SPECIES + 51] = -J_values[770];
+          W_values[39 * NUM_SPECIES + 77] = -J_values[772];
+          W_values[40 * NUM_SPECIES + 40] = inv_g_dt - J_values[275];
+          W_values[40 * NUM_SPECIES + 77] = -J_values[276];
+          W_values[40 * NUM_SPECIES + 80] = -J_values[278];
+          W_values[40 * NUM_SPECIES + 86] = -J_values[277];
+          W_values[41 * NUM_SPECIES + 41] = inv_g_dt - J_values[637];
+          W_values[41 * NUM_SPECIES + 77] = -J_values[634];
+          W_values[41 * NUM_SPECIES + 78] = -J_values[635];
+          W_values[41 * NUM_SPECIES + 86] = -J_values[636];
+          W_values[42 * NUM_SPECIES + 42] = inv_g_dt - J_values[790];
+          W_values[42 * NUM_SPECIES + 77] = -J_values[789];
+          W_values[43 * NUM_SPECIES + 43] = inv_g_dt - J_values[361];
+          W_values[43 * NUM_SPECIES + 44] = -J_values[365];
+          W_values[43 * NUM_SPECIES + 45] = -J_values[363];
+          W_values[43 * NUM_SPECIES + 47] = -J_values[364];
+          W_values[43 * NUM_SPECIES + 50] = -J_values[373];
+          W_values[43 * NUM_SPECIES + 52] = -J_values[367];
+          W_values[43 * NUM_SPECIES + 53] = -J_values[359];
+          W_values[43 * NUM_SPECIES + 54] = -J_values[368];
+          W_values[43 * NUM_SPECIES + 55] = -J_values[360];
+          W_values[43 * NUM_SPECIES + 57] = -J_values[366];
+          W_values[43 * NUM_SPECIES + 60] = -J_values[369];
+          W_values[43 * NUM_SPECIES + 61] = -J_values[362];
+          W_values[43 * NUM_SPECIES + 77] = -J_values[371];
+          W_values[43 * NUM_SPECIES + 79] = -J_values[358];
+          W_values[43 * NUM_SPECIES + 83] = -J_values[370];
+          W_values[43 * NUM_SPECIES + 88] = -J_values[372];
+          W_values[44 * NUM_SPECIES + 44] = inv_g_dt - J_values[413];
+          W_values[44 * NUM_SPECIES + 77] = -J_values[414];
+          W_values[45 * NUM_SPECIES + 45] = inv_g_dt - J_values[409];
+          W_values[45 * NUM_SPECIES + 77] = -J_values[410];
+          W_values[46 * NUM_SPECIES + 46] = inv_g_dt - J_values[415];
+          W_values[46 * NUM_SPECIES + 77] = -J_values[416];
+          W_values[47 * NUM_SPECIES + 47] = inv_g_dt - J_values[411];
+          W_values[47 * NUM_SPECIES + 77] = -J_values[412];
+          W_values[48 * NUM_SPECIES + 48] = inv_g_dt - J_values[407];
+          W_values[48 * NUM_SPECIES + 77] = -J_values[408];
+          W_values[49 * NUM_SPECIES + 49] = inv_g_dt - J_values[400];
+          W_values[49 * NUM_SPECIES + 77] = -J_values[401];
+          W_values[49 * NUM_SPECIES + 79] = -J_values[399];
+          W_values[50 * NUM_SPECIES + 17] = -J_values[741];
+          W_values[50 * NUM_SPECIES + 30] = -J_values[731];
+          W_values[50 * NUM_SPECIES + 35] = -J_values[737];
+          W_values[50 * NUM_SPECIES + 36] = -J_values[736];
+          W_values[50 * NUM_SPECIES + 43] = -J_values[735];
+          W_values[50 * NUM_SPECIES + 45] = -J_values[738];
+          W_values[50 * NUM_SPECIES + 50] = inv_g_dt - J_values[747];
+          W_values[50 * NUM_SPECIES + 51] = -J_values[725];
+          W_values[50 * NUM_SPECIES + 52] = -J_values[739];
+          W_values[50 * NUM_SPECIES + 53] = -J_values[732];
+          W_values[50 * NUM_SPECIES + 54] = -J_values[740];
+          W_values[50 * NUM_SPECIES + 55] = -J_values[734];
+          W_values[50 * NUM_SPECIES + 56] = -J_values[748];
+          W_values[50 * NUM_SPECIES + 62] = -J_values[733];
+          W_values[50 * NUM_SPECIES + 65] = -J_values[730];
+          W_values[50 * NUM_SPECIES + 66] = -J_values[728];
+          W_values[50 * NUM_SPECIES + 67] = -J_values[724];
+          W_values[50 * NUM_SPECIES + 77] = -J_values[742];
+          W_values[50 * NUM_SPECIES + 78] = -J_values[743];
+          W_values[50 * NUM_SPECIES + 79] = -J_values[723];
+          W_values[50 * NUM_SPECIES + 80] = -J_values[745];
+          W_values[50 * NUM_SPECIES + 85] = -J_values[727];
+          W_values[50 * NUM_SPECIES + 86] = -J_values[744];
+          W_values[50 * NUM_SPECIES + 87] = -J_values[729];
+          W_values[50 * NUM_SPECIES + 88] = -J_values[746];
+          W_values[50 * NUM_SPECIES + 93] = -J_values[726];
+          W_values[51 * NUM_SPECIES + 17] = -J_values[51];
+          W_values[51 * NUM_SPECIES + 18] = -J_values[52];
+          W_values[51 * NUM_SPECIES + 19] = -J_values[54];
+          W_values[51 * NUM_SPECIES + 21] = -J_values[53];
+          W_values[51 * NUM_SPECIES + 24] = -J_values[44];
+          W_values[51 * NUM_SPECIES + 33] = -J_values[66];
+          W_values[51 * NUM_SPECIES + 39] = -J_values[64];
+          W_values[51 * NUM_SPECIES + 50] = -J_values[61];
+          W_values[51 * NUM_SPECIES + 51] = inv_g_dt - J_values[41];
+          W_values[51 * NUM_SPECIES + 52] = -J_values[48];
+          W_values[51 * NUM_SPECIES + 54] = -J_values[49];
+          W_values[51 * NUM_SPECIES + 56] = -J_values[65];
+          W_values[51 * NUM_SPECIES + 60] = -J_values[50];
+          W_values[51 * NUM_SPECIES + 61] = -J_values[47];
+          W_values[51 * NUM_SPECIES + 63] = -J_values[55];
+          W_values[51 * NUM_SPECIES + 64] = -J_values[45];
+          W_values[51 * NUM_SPECIES + 67] = -J_values[40];
+          W_values[51 * NUM_SPECIES + 73] = -J_values[63];
+          W_values[51 * NUM_SPECIES + 74] = -J_values[62];
+          W_values[51 * NUM_SPECIES + 75] = -J_values[46];
+          W_values[51 * NUM_SPECIES + 76] = -J_values[43];
+          W_values[51 * NUM_SPECIES + 77] = -J_values[57];
+          W_values[51 * NUM_SPECIES + 78] = -J_values[58];
+          W_values[51 * NUM_SPECIES + 79] = -J_values[39];
+          W_values[51 * NUM_SPECIES + 80] = -J_values[60];
+          W_values[51 * NUM_SPECIES + 83] = -J_values[56];
+          W_values[51 * NUM_SPECIES + 86] = -J_values[59];
+          W_values[51 * NUM_SPECIES + 93] = -J_values[42];
+          W_values[52 * NUM_SPECIES + 52] = inv_g_dt - J_values[424];
+          W_values[52 * NUM_SPECIES + 77] = -J_values[426];
+          W_values[52 * NUM_SPECIES + 79] = -J_values[422];
+          W_values[52 * NUM_SPECIES + 83] = -J_values[425];
+          W_values[52 * NUM_SPECIES + 93] = -J_values[423];
+          W_values[53 * NUM_SPECIES + 52] = -J_values[342];
+          W_values[53 * NUM_SPECIES + 53] = inv_g_dt - J_values[340];
+          W_values[53 * NUM_SPECIES + 61] = -J_values[341];
+          W_values[53 * NUM_SPECIES + 77] = -J_values[343];
+          W_values[53 * NUM_SPECIES + 79] = -J_values[338];
+          W_values[53 * NUM_SPECIES + 93] = -J_values[339];
+          W_values[54 * NUM_SPECIES + 54] = inv_g_dt - J_values[429];
+          W_values[54 * NUM_SPECIES + 77] = -J_values[431];
+          W_values[54 * NUM_SPECIES + 79] = -J_values[427];
+          W_values[54 * NUM_SPECIES + 83] = -J_values[430];
+          W_values[54 * NUM_SPECIES + 93] = -J_values[428];
+          W_values[55 * NUM_SPECIES + 52] = -J_values[355];
+          W_values[55 * NUM_SPECIES + 55] = inv_g_dt - J_values[353];
+          W_values[55 * NUM_SPECIES + 61] = -J_values[354];
+          W_values[55 * NUM_SPECIES + 77] = -J_values[357];
+          W_values[55 * NUM_SPECIES + 79] = -J_values[351];
+          W_values[55 * NUM_SPECIES + 83] = -J_values[356];
+          W_values[55 * NUM_SPECIES + 93] = -J_values[352];
           W_values[56 * NUM_SPECIES + 56] = inv_g_dt;
-          W_values[57 * NUM_SPECIES + 57] = inv_g_dt - J_57_57;
-          W_values[57 * NUM_SPECIES + 77] = -J_57_77;
-          W_values[57 * NUM_SPECIES + 79] = -J_57_79;
-          W_values[57 * NUM_SPECIES + 83] = -J_57_83;
-          W_values[57 * NUM_SPECIES + 93] = -J_57_93;
-          W_values[58 * NUM_SPECIES + 35] = -J_58_35;
-          W_values[58 * NUM_SPECIES + 36] = -J_58_36;
-          W_values[58 * NUM_SPECIES + 43] = -J_58_43;
-          W_values[58 * NUM_SPECIES + 45] = -J_58_45;
-          W_values[58 * NUM_SPECIES + 47] = -J_58_47;
-          W_values[58 * NUM_SPECIES + 48] = -J_58_48;
-          W_values[58 * NUM_SPECIES + 50] = -J_58_50;
-          W_values[58 * NUM_SPECIES + 52] = -J_58_52;
-          W_values[58 * NUM_SPECIES + 54] = -J_58_54;
-          W_values[58 * NUM_SPECIES + 55] = -J_58_55;
-          W_values[58 * NUM_SPECIES + 57] = -J_58_57;
-          W_values[58 * NUM_SPECIES + 58] = inv_g_dt - J_58_58;
-          W_values[58 * NUM_SPECIES + 60] = -J_58_60;
-          W_values[58 * NUM_SPECIES + 61] = -J_58_61;
-          W_values[58 * NUM_SPECIES + 66] = -J_58_66;
-          W_values[58 * NUM_SPECIES + 77] = -J_58_77;
-          W_values[58 * NUM_SPECIES + 79] = -J_58_79;
-          W_values[58 * NUM_SPECIES + 83] = -J_58_83;
-          W_values[58 * NUM_SPECIES + 87] = -J_58_87;
-          W_values[58 * NUM_SPECIES + 93] = -J_58_93;
-          W_values[59 * NUM_SPECIES + 35] = -J_59_35;
-          W_values[59 * NUM_SPECIES + 36] = -J_59_36;
-          W_values[59 * NUM_SPECIES + 37] = -J_59_37;
-          W_values[59 * NUM_SPECIES + 44] = -J_59_44;
-          W_values[59 * NUM_SPECIES + 46] = -J_59_46;
-          W_values[59 * NUM_SPECIES + 49] = -J_59_49;
-          W_values[59 * NUM_SPECIES + 53] = -J_59_53;
-          W_values[59 * NUM_SPECIES + 54] = -J_59_54;
-          W_values[59 * NUM_SPECIES + 59] = inv_g_dt - J_59_59;
-          W_values[59 * NUM_SPECIES + 68] = -J_59_68;
-          W_values[59 * NUM_SPECIES + 72] = -J_59_72;
-          W_values[59 * NUM_SPECIES + 77] = -J_59_77;
-          W_values[59 * NUM_SPECIES + 79] = -J_59_79;
-          W_values[59 * NUM_SPECIES + 83] = -J_59_83;
-          W_values[59 * NUM_SPECIES + 93] = -J_59_93;
-          W_values[60 * NUM_SPECIES + 39] = -J_60_39;
-          W_values[60 * NUM_SPECIES + 51] = -J_60_51;
-          W_values[60 * NUM_SPECIES + 52] = -J_60_52;
-          W_values[60 * NUM_SPECIES + 53] = -J_60_53;
-          W_values[60 * NUM_SPECIES + 54] = -J_60_54;
-          W_values[60 * NUM_SPECIES + 57] = -J_60_57;
-          W_values[60 * NUM_SPECIES + 60] = inv_g_dt - J_60_60;
-          W_values[60 * NUM_SPECIES + 77] = -J_60_77;
-          W_values[60 * NUM_SPECIES + 93] = -J_60_93;
-          W_values[61 * NUM_SPECIES + 61] = inv_g_dt - J_61_61;
-          W_values[61 * NUM_SPECIES + 77] = -J_61_77;
-          W_values[61 * NUM_SPECIES + 79] = -J_61_79;
-          W_values[61 * NUM_SPECIES + 83] = -J_61_83;
-          W_values[61 * NUM_SPECIES + 93] = -J_61_93;
-          W_values[62 * NUM_SPECIES + 52] = -J_62_52;
-          W_values[62 * NUM_SPECIES + 61] = -J_62_61;
-          W_values[62 * NUM_SPECIES + 62] = inv_g_dt - J_62_62;
-          W_values[62 * NUM_SPECIES + 77] = -J_62_77;
-          W_values[62 * NUM_SPECIES + 79] = -J_62_79;
-          W_values[62 * NUM_SPECIES + 83] = -J_62_83;
-          W_values[62 * NUM_SPECIES + 93] = -J_62_93;
-          W_values[63 * NUM_SPECIES + 18] = -J_63_18;
-          W_values[63 * NUM_SPECIES + 43] = -J_63_43;
-          W_values[63 * NUM_SPECIES + 51] = -J_63_51;
-          W_values[63 * NUM_SPECIES + 52] = -J_63_52;
-          W_values[63 * NUM_SPECIES + 53] = -J_63_53;
-          W_values[63 * NUM_SPECIES + 54] = -J_63_54;
-          W_values[63 * NUM_SPECIES + 55] = -J_63_55;
-          W_values[63 * NUM_SPECIES + 59] = -J_63_59;
-          W_values[63 * NUM_SPECIES + 62] = -J_63_62;
-          W_values[63 * NUM_SPECIES + 63] = inv_g_dt - J_63_63;
-          W_values[63 * NUM_SPECIES + 67] = -J_63_67;
-          W_values[63 * NUM_SPECIES + 77] = -J_63_77;
-          W_values[63 * NUM_SPECIES + 79] = -J_63_79;
-          W_values[63 * NUM_SPECIES + 82] = -J_63_82;
-          W_values[63 * NUM_SPECIES + 87] = -J_63_87;
-          W_values[63 * NUM_SPECIES + 93] = -J_63_93;
-          W_values[64 * NUM_SPECIES + 23] = -J_64_23;
-          W_values[64 * NUM_SPECIES + 51] = -J_64_51;
-          W_values[64 * NUM_SPECIES + 53] = -J_64_53;
-          W_values[64 * NUM_SPECIES + 56] = -J_64_56;
-          W_values[64 * NUM_SPECIES + 59] = -J_64_59;
-          W_values[64 * NUM_SPECIES + 62] = -J_64_62;
-          W_values[64 * NUM_SPECIES + 64] = inv_g_dt - J_64_64;
-          W_values[64 * NUM_SPECIES + 65] = -J_64_65;
-          W_values[64 * NUM_SPECIES + 70] = -J_64_70;
-          W_values[64 * NUM_SPECIES + 71] = -J_64_71;
-          W_values[64 * NUM_SPECIES + 72] = -J_64_72;
-          W_values[64 * NUM_SPECIES + 76] = -J_64_76;
-          W_values[64 * NUM_SPECIES + 77] = -J_64_77;
-          W_values[64 * NUM_SPECIES + 78] = -J_64_78;
-          W_values[64 * NUM_SPECIES + 81] = -J_64_81;
-          W_values[64 * NUM_SPECIES + 82] = -J_64_82;
-          W_values[64 * NUM_SPECIES + 85] = -J_64_85;
-          W_values[64 * NUM_SPECIES + 93] = -J_64_93;
-          W_values[65 * NUM_SPECIES + 35] = -J_65_35;
-          W_values[65 * NUM_SPECIES + 36] = -J_65_36;
-          W_values[65 * NUM_SPECIES + 44] = -J_65_44;
-          W_values[65 * NUM_SPECIES + 46] = -J_65_46;
-          W_values[65 * NUM_SPECIES + 53] = -J_65_53;
-          W_values[65 * NUM_SPECIES + 55] = -J_65_55;
-          W_values[65 * NUM_SPECIES + 62] = -J_65_62;
-          W_values[65 * NUM_SPECIES + 65] = inv_g_dt - J_65_65;
-          W_values[65 * NUM_SPECIES + 71] = -J_65_71;
-          W_values[65 * NUM_SPECIES + 77] = -J_65_77;
-          W_values[65 * NUM_SPECIES + 79] = -J_65_79;
-          W_values[65 * NUM_SPECIES + 93] = -J_65_93;
-          W_values[66 * NUM_SPECIES + 39] = -J_66_39;
-          W_values[66 * NUM_SPECIES + 45] = -J_66_45;
-          W_values[66 * NUM_SPECIES + 47] = -J_66_47;
-          W_values[66 * NUM_SPECIES + 48] = -J_66_48;
-          W_values[66 * NUM_SPECIES + 52] = -J_66_52;
-          W_values[66 * NUM_SPECIES + 54] = -J_66_54;
-          W_values[66 * NUM_SPECIES + 57] = -J_66_57;
-          W_values[66 * NUM_SPECIES + 60] = -J_66_60;
-          W_values[66 * NUM_SPECIES + 66] = inv_g_dt - J_66_66;
-          W_values[66 * NUM_SPECIES + 77] = -J_66_77;
-          W_values[66 * NUM_SPECIES + 79] = -J_66_79;
-          W_values[66 * NUM_SPECIES + 93] = -J_66_93;
-          W_values[67 * NUM_SPECIES + 24] = -J_67_24;
-          W_values[67 * NUM_SPECIES + 33] = -J_67_33;
-          W_values[67 * NUM_SPECIES + 50] = -J_67_50;
-          W_values[67 * NUM_SPECIES + 51] = -J_67_51;
-          W_values[67 * NUM_SPECIES + 56] = -J_67_56;
-          W_values[67 * NUM_SPECIES + 63] = -J_67_63;
-          W_values[67 * NUM_SPECIES + 67] = inv_g_dt - J_67_67;
-          W_values[67 * NUM_SPECIES + 77] = -J_67_77;
-          W_values[67 * NUM_SPECIES + 78] = -J_67_78;
-          W_values[67 * NUM_SPECIES + 79] = -J_67_79;
-          W_values[67 * NUM_SPECIES + 80] = -J_67_80;
-          W_values[67 * NUM_SPECIES + 83] = -J_67_83;
-          W_values[67 * NUM_SPECIES + 86] = -J_67_86;
-          W_values[67 * NUM_SPECIES + 93] = -J_67_93;
-          W_values[68 * NUM_SPECIES + 68] = inv_g_dt - J_68_68;
-          W_values[68 * NUM_SPECIES + 77] = -J_68_77;
-          W_values[68 * NUM_SPECIES + 79] = -J_68_79;
-          W_values[68 * NUM_SPECIES + 83] = -J_68_83;
-          W_values[68 * NUM_SPECIES + 93] = -J_68_93;
-          W_values[69 * NUM_SPECIES + 19] = -J_69_19;
-          W_values[69 * NUM_SPECIES + 53] = -J_69_53;
-          W_values[69 * NUM_SPECIES + 55] = -J_69_55;
-          W_values[69 * NUM_SPECIES + 61] = -J_69_61;
-          W_values[69 * NUM_SPECIES + 62] = -J_69_62;
+          W_values[57 * NUM_SPECIES + 57] = inv_g_dt - J_values[419];
+          W_values[57 * NUM_SPECIES + 77] = -J_values[421];
+          W_values[57 * NUM_SPECIES + 79] = -J_values[417];
+          W_values[57 * NUM_SPECIES + 83] = -J_values[420];
+          W_values[57 * NUM_SPECIES + 93] = -J_values[418];
+          W_values[58 * NUM_SPECIES + 35] = -J_values[685];
+          W_values[58 * NUM_SPECIES + 36] = -J_values[684];
+          W_values[58 * NUM_SPECIES + 43] = -J_values[683];
+          W_values[58 * NUM_SPECIES + 45] = -J_values[688];
+          W_values[58 * NUM_SPECIES + 47] = -J_values[689];
+          W_values[58 * NUM_SPECIES + 48] = -J_values[687];
+          W_values[58 * NUM_SPECIES + 50] = -J_values[697];
+          W_values[58 * NUM_SPECIES + 52] = -J_values[691];
+          W_values[58 * NUM_SPECIES + 54] = -J_values[692];
+          W_values[58 * NUM_SPECIES + 55] = -J_values[682];
+          W_values[58 * NUM_SPECIES + 57] = -J_values[690];
+          W_values[58 * NUM_SPECIES + 58] = inv_g_dt - J_values[696];
+          W_values[58 * NUM_SPECIES + 60] = -J_values[693];
+          W_values[58 * NUM_SPECIES + 61] = -J_values[686];
+          W_values[58 * NUM_SPECIES + 66] = -J_values[680];
+          W_values[58 * NUM_SPECIES + 77] = -J_values[695];
+          W_values[58 * NUM_SPECIES + 79] = -J_values[678];
+          W_values[58 * NUM_SPECIES + 83] = -J_values[694];
+          W_values[58 * NUM_SPECIES + 87] = -J_values[681];
+          W_values[58 * NUM_SPECIES + 93] = -J_values[679];
+          W_values[59 * NUM_SPECIES + 35] = -J_values[300];
+          W_values[59 * NUM_SPECIES + 36] = -J_values[299];
+          W_values[59 * NUM_SPECIES + 37] = -J_values[298];
+          W_values[59 * NUM_SPECIES + 44] = -J_values[303];
+          W_values[59 * NUM_SPECIES + 46] = -J_values[304];
+          W_values[59 * NUM_SPECIES + 49] = -J_values[302];
+          W_values[59 * NUM_SPECIES + 53] = -J_values[297];
+          W_values[59 * NUM_SPECIES + 54] = -J_values[305];
+          W_values[59 * NUM_SPECIES + 59] = inv_g_dt - J_values[296];
+          W_values[59 * NUM_SPECIES + 68] = -J_values[301];
+          W_values[59 * NUM_SPECIES + 72] = -J_values[306];
+          W_values[59 * NUM_SPECIES + 77] = -J_values[308];
+          W_values[59 * NUM_SPECIES + 79] = -J_values[294];
+          W_values[59 * NUM_SPECIES + 83] = -J_values[307];
+          W_values[59 * NUM_SPECIES + 93] = -J_values[295];
+          W_values[60 * NUM_SPECIES + 39] = -J_values[440];
+          W_values[60 * NUM_SPECIES + 51] = -J_values[432];
+          W_values[60 * NUM_SPECIES + 52] = -J_values[436];
+          W_values[60 * NUM_SPECIES + 53] = -J_values[434];
+          W_values[60 * NUM_SPECIES + 54] = -J_values[437];
+          W_values[60 * NUM_SPECIES + 57] = -J_values[435];
+          W_values[60 * NUM_SPECIES + 60] = inv_g_dt - J_values[438];
+          W_values[60 * NUM_SPECIES + 77] = -J_values[439];
+          W_values[60 * NUM_SPECIES + 93] = -J_values[433];
+          W_values[61 * NUM_SPECIES + 61] = inv_g_dt - J_values[394];
+          W_values[61 * NUM_SPECIES + 77] = -J_values[396];
+          W_values[61 * NUM_SPECIES + 79] = -J_values[392];
+          W_values[61 * NUM_SPECIES + 83] = -J_values[395];
+          W_values[61 * NUM_SPECIES + 93] = -J_values[393];
+          W_values[62 * NUM_SPECIES + 52] = -J_values[348];
+          W_values[62 * NUM_SPECIES + 61] = -J_values[347];
+          W_values[62 * NUM_SPECIES + 62] = inv_g_dt - J_values[346];
+          W_values[62 * NUM_SPECIES + 77] = -J_values[350];
+          W_values[62 * NUM_SPECIES + 79] = -J_values[344];
+          W_values[62 * NUM_SPECIES + 83] = -J_values[349];
+          W_values[62 * NUM_SPECIES + 93] = -J_values[345];
+          W_values[63 * NUM_SPECIES + 18] = -J_values[488];
+          W_values[63 * NUM_SPECIES + 43] = -J_values[485];
+          W_values[63 * NUM_SPECIES + 51] = -J_values[477];
+          W_values[63 * NUM_SPECIES + 52] = -J_values[486];
+          W_values[63 * NUM_SPECIES + 53] = -J_values[482];
+          W_values[63 * NUM_SPECIES + 54] = -J_values[487];
+          W_values[63 * NUM_SPECIES + 55] = -J_values[484];
+          W_values[63 * NUM_SPECIES + 59] = -J_values[481];
+          W_values[63 * NUM_SPECIES + 62] = -J_values[483];
+          W_values[63 * NUM_SPECIES + 63] = inv_g_dt - J_values[489];
+          W_values[63 * NUM_SPECIES + 67] = -J_values[476];
+          W_values[63 * NUM_SPECIES + 77] = -J_values[490];
+          W_values[63 * NUM_SPECIES + 79] = -J_values[475];
+          W_values[63 * NUM_SPECIES + 82] = -J_values[479];
+          W_values[63 * NUM_SPECIES + 87] = -J_values[480];
+          W_values[63 * NUM_SPECIES + 93] = -J_values[478];
+          W_values[64 * NUM_SPECIES + 23] = -J_values[123];
+          W_values[64 * NUM_SPECIES + 51] = -J_values[106];
+          W_values[64 * NUM_SPECIES + 53] = -J_values[117];
+          W_values[64 * NUM_SPECIES + 56] = -J_values[122];
+          W_values[64 * NUM_SPECIES + 59] = -J_values[113];
+          W_values[64 * NUM_SPECIES + 62] = -J_values[118];
+          W_values[64 * NUM_SPECIES + 64] = inv_g_dt - J_values[109];
+          W_values[64 * NUM_SPECIES + 65] = -J_values[114];
+          W_values[64 * NUM_SPECIES + 70] = -J_values[116];
+          W_values[64 * NUM_SPECIES + 71] = -J_values[115];
+          W_values[64 * NUM_SPECIES + 72] = -J_values[119];
+          W_values[64 * NUM_SPECIES + 76] = -J_values[108];
+          W_values[64 * NUM_SPECIES + 77] = -J_values[120];
+          W_values[64 * NUM_SPECIES + 78] = -J_values[121];
+          W_values[64 * NUM_SPECIES + 81] = -J_values[110];
+          W_values[64 * NUM_SPECIES + 82] = -J_values[112];
+          W_values[64 * NUM_SPECIES + 85] = -J_values[111];
+          W_values[64 * NUM_SPECIES + 93] = -J_values[107];
+          W_values[65 * NUM_SPECIES + 35] = -J_values[317];
+          W_values[65 * NUM_SPECIES + 36] = -J_values[316];
+          W_values[65 * NUM_SPECIES + 44] = -J_values[318];
+          W_values[65 * NUM_SPECIES + 46] = -J_values[319];
+          W_values[65 * NUM_SPECIES + 53] = -J_values[313];
+          W_values[65 * NUM_SPECIES + 55] = -J_values[315];
+          W_values[65 * NUM_SPECIES + 62] = -J_values[314];
+          W_values[65 * NUM_SPECIES + 65] = inv_g_dt - J_values[311];
+          W_values[65 * NUM_SPECIES + 71] = -J_values[312];
+          W_values[65 * NUM_SPECIES + 77] = -J_values[320];
+          W_values[65 * NUM_SPECIES + 79] = -J_values[309];
+          W_values[65 * NUM_SPECIES + 93] = -J_values[310];
+          W_values[66 * NUM_SPECIES + 39] = -J_values[246];
+          W_values[66 * NUM_SPECIES + 45] = -J_values[239];
+          W_values[66 * NUM_SPECIES + 47] = -J_values[240];
+          W_values[66 * NUM_SPECIES + 48] = -J_values[238];
+          W_values[66 * NUM_SPECIES + 52] = -J_values[242];
+          W_values[66 * NUM_SPECIES + 54] = -J_values[243];
+          W_values[66 * NUM_SPECIES + 57] = -J_values[241];
+          W_values[66 * NUM_SPECIES + 60] = -J_values[244];
+          W_values[66 * NUM_SPECIES + 66] = inv_g_dt - J_values[237];
+          W_values[66 * NUM_SPECIES + 77] = -J_values[245];
+          W_values[66 * NUM_SPECIES + 79] = -J_values[235];
+          W_values[66 * NUM_SPECIES + 93] = -J_values[236];
+          W_values[67 * NUM_SPECIES + 24] = -J_values[29];
+          W_values[67 * NUM_SPECIES + 33] = -J_values[38];
+          W_values[67 * NUM_SPECIES + 50] = -J_values[36];
+          W_values[67 * NUM_SPECIES + 51] = -J_values[27];
+          W_values[67 * NUM_SPECIES + 56] = -J_values[37];
+          W_values[67 * NUM_SPECIES + 63] = -J_values[30];
+          W_values[67 * NUM_SPECIES + 67] = inv_g_dt - J_values[26];
+          W_values[67 * NUM_SPECIES + 77] = -J_values[32];
+          W_values[67 * NUM_SPECIES + 78] = -J_values[33];
+          W_values[67 * NUM_SPECIES + 79] = -J_values[25];
+          W_values[67 * NUM_SPECIES + 80] = -J_values[35];
+          W_values[67 * NUM_SPECIES + 83] = -J_values[31];
+          W_values[67 * NUM_SPECIES + 86] = -J_values[34];
+          W_values[67 * NUM_SPECIES + 93] = -J_values[28];
+          W_values[68 * NUM_SPECIES + 68] = inv_g_dt - J_values[389];
+          W_values[68 * NUM_SPECIES + 77] = -J_values[391];
+          W_values[68 * NUM_SPECIES + 79] = -J_values[387];
+          W_values[68 * NUM_SPECIES + 83] = -J_values[390];
+          W_values[68 * NUM_SPECIES + 93] = -J_values[388];
+          W_values[69 * NUM_SPECIES + 19] = -J_values[767];
+          W_values[69 * NUM_SPECIES + 53] = -J_values[763];
+          W_values[69 * NUM_SPECIES + 55] = -J_values[765];
+          W_values[69 * NUM_SPECIES + 61] = -J_values[766];
+          W_values[69 * NUM_SPECIES + 62] = -J_values[764];
           W_values[69 * NUM_SPECIES + 69] = inv_g_dt;
-          W_values[69 * NUM_SPECIES + 77] = -J_69_77;
-          W_values[69 * NUM_SPECIES + 79] = -J_69_79;
-          W_values[69 * NUM_SPECIES + 83] = -J_69_83;
-          W_values[69 * NUM_SPECIES + 93] = -J_69_93;
-          W_values[70 * NUM_SPECIES + 44] = -J_70_44;
-          W_values[70 * NUM_SPECIES + 46] = -J_70_46;
-          W_values[70 * NUM_SPECIES + 52] = -J_70_52;
-          W_values[70 * NUM_SPECIES + 70] = inv_g_dt - J_70_70;
-          W_values[70 * NUM_SPECIES + 77] = -J_70_77;
-          W_values[70 * NUM_SPECIES + 79] = -J_70_79;
-          W_values[70 * NUM_SPECIES + 93] = -J_70_93;
-          W_values[71 * NUM_SPECIES + 44] = -J_71_44;
-          W_values[71 * NUM_SPECIES + 46] = -J_71_46;
-          W_values[71 * NUM_SPECIES + 71] = inv_g_dt - J_71_71;
-          W_values[71 * NUM_SPECIES + 77] = -J_71_77;
-          W_values[71 * NUM_SPECIES + 93] = -J_71_93;
-          W_values[72 * NUM_SPECIES + 44] = -J_72_44;
-          W_values[72 * NUM_SPECIES + 72] = inv_g_dt - J_72_72;
-          W_values[72 * NUM_SPECIES + 73] = -J_72_73;
-          W_values[72 * NUM_SPECIES + 77] = -J_72_77;
-          W_values[72 * NUM_SPECIES + 93] = -J_72_93;
-          W_values[73 * NUM_SPECIES + 51] = -J_73_51;
-          W_values[73 * NUM_SPECIES + 71] = -J_73_71;
-          W_values[73 * NUM_SPECIES + 72] = -J_73_72;
-          W_values[73 * NUM_SPECIES + 73] = inv_g_dt - J_73_73;
-          W_values[73 * NUM_SPECIES + 77] = -J_73_77;
-          W_values[73 * NUM_SPECIES + 93] = -J_73_93;
-          W_values[74 * NUM_SPECIES + 21] = -J_74_21;
-          W_values[74 * NUM_SPECIES + 51] = -J_74_51;
-          W_values[74 * NUM_SPECIES + 70] = -J_74_70;
-          W_values[74 * NUM_SPECIES + 74] = inv_g_dt - J_74_74;
-          W_values[74 * NUM_SPECIES + 77] = -J_74_77;
-          W_values[74 * NUM_SPECIES + 93] = -J_74_93;
-          W_values[75 * NUM_SPECIES + 51] = -J_75_51;
-          W_values[75 * NUM_SPECIES + 56] = -J_75_56;
-          W_values[75 * NUM_SPECIES + 75] = inv_g_dt - J_75_75;
-          W_values[75 * NUM_SPECIES + 77] = -J_75_77;
-          W_values[75 * NUM_SPECIES + 78] = -J_75_78;
-          W_values[76 * NUM_SPECIES + 23] = -J_76_23;
-          W_values[76 * NUM_SPECIES + 51] = -J_76_51;
-          W_values[76 * NUM_SPECIES + 56] = -J_76_56;
-          W_values[76 * NUM_SPECIES + 76] = inv_g_dt - J_76_76;
-          W_values[76 * NUM_SPECIES + 93] = -J_76_93;
-          W_values[77 * NUM_SPECIES + 23] = -J_77_23;
-          W_values[77 * NUM_SPECIES + 24] = -J_77_24;
-          W_values[77 * NUM_SPECIES + 25] = -J_77_25;
-          W_values[77 * NUM_SPECIES + 26] = -J_77_26;
-          W_values[77 * NUM_SPECIES + 27] = -J_77_27;
-          W_values[77 * NUM_SPECIES + 32] = -J_77_32;
-          W_values[77 * NUM_SPECIES + 34] = -J_77_34;
-          W_values[77 * NUM_SPECIES + 35] = -J_77_35;
-          W_values[77 * NUM_SPECIES + 36] = -J_77_36;
-          W_values[77 * NUM_SPECIES + 37] = -J_77_37;
-          W_values[77 * NUM_SPECIES + 38] = -J_77_38;
-          W_values[77 * NUM_SPECIES + 40] = -J_77_40;
-          W_values[77 * NUM_SPECIES + 41] = -J_77_41;
-          W_values[77 * NUM_SPECIES + 42] = -J_77_42;
-          W_values[77 * NUM_SPECIES + 43] = -J_77_43;
-          W_values[77 * NUM_SPECIES + 44] = -J_77_44;
-          W_values[77 * NUM_SPECIES + 45] = -J_77_45;
-          W_values[77 * NUM_SPECIES + 46] = -J_77_46;
-          W_values[77 * NUM_SPECIES + 47] = -J_77_47;
-          W_values[77 * NUM_SPECIES + 48] = -J_77_48;
-          W_values[77 * NUM_SPECIES + 49] = -J_77_49;
-          W_values[77 * NUM_SPECIES + 51] = -J_77_51;
-          W_values[77 * NUM_SPECIES + 52] = -J_77_52;
-          W_values[77 * NUM_SPECIES + 53] = -J_77_53;
-          W_values[77 * NUM_SPECIES + 54] = -J_77_54;
-          W_values[77 * NUM_SPECIES + 55] = -J_77_55;
-          W_values[77 * NUM_SPECIES + 56] = -J_77_56;
-          W_values[77 * NUM_SPECIES + 57] = -J_77_57;
-          W_values[77 * NUM_SPECIES + 59] = -J_77_59;
-          W_values[77 * NUM_SPECIES + 60] = -J_77_60;
-          W_values[77 * NUM_SPECIES + 61] = -J_77_61;
-          W_values[77 * NUM_SPECIES + 62] = -J_77_62;
-          W_values[77 * NUM_SPECIES + 64] = -J_77_64;
-          W_values[77 * NUM_SPECIES + 65] = -J_77_65;
-          W_values[77 * NUM_SPECIES + 66] = -J_77_66;
-          W_values[77 * NUM_SPECIES + 67] = -J_77_67;
-          W_values[77 * NUM_SPECIES + 68] = -J_77_68;
-          W_values[77 * NUM_SPECIES + 70] = -J_77_70;
-          W_values[77 * NUM_SPECIES + 71] = -J_77_71;
-          W_values[77 * NUM_SPECIES + 72] = -J_77_72;
-          W_values[77 * NUM_SPECIES + 75] = -J_77_75;
-          W_values[77 * NUM_SPECIES + 77] = inv_g_dt - J_77_77;
-          W_values[77 * NUM_SPECIES + 78] = -J_77_78;
-          W_values[77 * NUM_SPECIES + 79] = -J_77_79;
-          W_values[77 * NUM_SPECIES + 81] = -J_77_81;
-          W_values[77 * NUM_SPECIES + 82] = -J_77_82;
-          W_values[77 * NUM_SPECIES + 84] = -J_77_84;
-          W_values[77 * NUM_SPECIES + 85] = -J_77_85;
-          W_values[77 * NUM_SPECIES + 87] = -J_77_87;
-          W_values[77 * NUM_SPECIES + 93] = -J_77_93;
-          W_values[77 * NUM_SPECIES + 94] = -J_77_94;
-          W_values[78 * NUM_SPECIES + 23] = -J_78_23;
-          W_values[78 * NUM_SPECIES + 24] = -J_78_24;
-          W_values[78 * NUM_SPECIES + 25] = -J_78_25;
-          W_values[78 * NUM_SPECIES + 26] = -J_78_26;
-          W_values[78 * NUM_SPECIES + 27] = -J_78_27;
-          W_values[78 * NUM_SPECIES + 31] = -J_78_31;
-          W_values[78 * NUM_SPECIES + 32] = -J_78_32;
-          W_values[78 * NUM_SPECIES + 35] = -J_78_35;
-          W_values[78 * NUM_SPECIES + 36] = -J_78_36;
-          W_values[78 * NUM_SPECIES + 37] = -J_78_37;
-          W_values[78 * NUM_SPECIES + 40] = -J_78_40;
-          W_values[78 * NUM_SPECIES + 41] = -J_78_41;
-          W_values[78 * NUM_SPECIES + 43] = -J_78_43;
-          W_values[78 * NUM_SPECIES + 44] = -J_78_44;
-          W_values[78 * NUM_SPECIES + 46] = -J_78_46;
-          W_values[78 * NUM_SPECIES + 49] = -J_78_49;
-          W_values[78 * NUM_SPECIES + 50] = -J_78_50;
-          W_values[78 * NUM_SPECIES + 51] = -J_78_51;
-          W_values[78 * NUM_SPECIES + 52] = -J_78_52;
-          W_values[78 * NUM_SPECIES + 53] = -J_78_53;
-          W_values[78 * NUM_SPECIES + 54] = -J_78_54;
-          W_values[78 * NUM_SPECIES + 55] = -J_78_55;
-          W_values[78 * NUM_SPECIES + 56] = -J_78_56;
-          W_values[78 * NUM_SPECIES + 57] = -J_78_57;
-          W_values[78 * NUM_SPECIES + 59] = -J_78_59;
-          W_values[78 * NUM_SPECIES + 60] = -J_78_60;
-          W_values[78 * NUM_SPECIES + 62] = -J_78_62;
-          W_values[78 * NUM_SPECIES + 65] = -J_78_65;
-          W_values[78 * NUM_SPECIES + 67] = -J_78_67;
-          W_values[78 * NUM_SPECIES + 68] = -J_78_68;
-          W_values[78 * NUM_SPECIES + 75] = -J_78_75;
-          W_values[78 * NUM_SPECIES + 77] = -J_78_77;
-          W_values[78 * NUM_SPECIES + 78] = inv_g_dt - J_78_78;
-          W_values[78 * NUM_SPECIES + 79] = -J_78_79;
-          W_values[78 * NUM_SPECIES + 80] = -J_78_80;
-          W_values[78 * NUM_SPECIES + 81] = -J_78_81;
-          W_values[78 * NUM_SPECIES + 82] = -J_78_82;
-          W_values[78 * NUM_SPECIES + 83] = -J_78_83;
-          W_values[78 * NUM_SPECIES + 84] = -J_78_84;
-          W_values[78 * NUM_SPECIES + 85] = -J_78_85;
-          W_values[78 * NUM_SPECIES + 86] = -J_78_86;
-          W_values[78 * NUM_SPECIES + 93] = -J_78_93;
-          W_values[78 * NUM_SPECIES + 94] = -J_78_94;
-          W_values[79 * NUM_SPECIES + 33] = -J_79_33;
-          W_values[79 * NUM_SPECIES + 37] = -J_79_37;
-          W_values[79 * NUM_SPECIES + 49] = -J_79_49;
-          W_values[79 * NUM_SPECIES + 50] = -J_79_50;
-          W_values[79 * NUM_SPECIES + 51] = -J_79_51;
-          W_values[79 * NUM_SPECIES + 52] = -J_79_52;
-          W_values[79 * NUM_SPECIES + 53] = -J_79_53;
-          W_values[79 * NUM_SPECIES + 54] = -J_79_54;
-          W_values[79 * NUM_SPECIES + 55] = -J_79_55;
-          W_values[79 * NUM_SPECIES + 56] = -J_79_56;
-          W_values[79 * NUM_SPECIES + 57] = -J_79_57;
-          W_values[79 * NUM_SPECIES + 61] = -J_79_61;
-          W_values[79 * NUM_SPECIES + 62] = -J_79_62;
-          W_values[79 * NUM_SPECIES + 67] = -J_79_67;
-          W_values[79 * NUM_SPECIES + 68] = -J_79_68;
-          W_values[79 * NUM_SPECIES + 77] = -J_79_77;
-          W_values[79 * NUM_SPECIES + 78] = -J_79_78;
-          W_values[79 * NUM_SPECIES + 79] = inv_g_dt - J_79_79;
-          W_values[79 * NUM_SPECIES + 83] = -J_79_83;
-          W_values[79 * NUM_SPECIES + 94] = -J_79_94;
-          W_values[80 * NUM_SPECIES + 32] = -J_80_32;
-          W_values[80 * NUM_SPECIES + 35] = -J_80_35;
-          W_values[80 * NUM_SPECIES + 36] = -J_80_36;
-          W_values[80 * NUM_SPECIES + 37] = -J_80_37;
-          W_values[80 * NUM_SPECIES + 38] = -J_80_38;
-          W_values[80 * NUM_SPECIES + 43] = -J_80_43;
-          W_values[80 * NUM_SPECIES + 44] = -J_80_44;
-          W_values[80 * NUM_SPECIES + 45] = -J_80_45;
-          W_values[80 * NUM_SPECIES + 46] = -J_80_46;
-          W_values[80 * NUM_SPECIES + 47] = -J_80_47;
-          W_values[80 * NUM_SPECIES + 48] = -J_80_48;
-          W_values[80 * NUM_SPECIES + 49] = -J_80_49;
-          W_values[80 * NUM_SPECIES + 50] = -J_80_50;
-          W_values[80 * NUM_SPECIES + 52] = -J_80_52;
-          W_values[80 * NUM_SPECIES + 53] = -J_80_53;
-          W_values[80 * NUM_SPECIES + 54] = -J_80_54;
-          W_values[80 * NUM_SPECIES + 55] = -J_80_55;
-          W_values[80 * NUM_SPECIES + 57] = -J_80_57;
-          W_values[80 * NUM_SPECIES + 60] = -J_80_60;
-          W_values[80 * NUM_SPECIES + 61] = -J_80_61;
-          W_values[80 * NUM_SPECIES + 62] = -J_80_62;
-          W_values[80 * NUM_SPECIES + 63] = -J_80_63;
-          W_values[80 * NUM_SPECIES + 67] = -J_80_67;
-          W_values[80 * NUM_SPECIES + 68] = -J_80_68;
-          W_values[80 * NUM_SPECIES + 71] = -J_80_71;
-          W_values[80 * NUM_SPECIES + 72] = -J_80_72;
-          W_values[80 * NUM_SPECIES + 77] = -J_80_77;
-          W_values[80 * NUM_SPECIES + 78] = -J_80_78;
-          W_values[80 * NUM_SPECIES + 79] = -J_80_79;
-          W_values[80 * NUM_SPECIES + 80] = inv_g_dt - J_80_80;
-          W_values[80 * NUM_SPECIES + 82] = -J_80_82;
-          W_values[80 * NUM_SPECIES + 83] = -J_80_83;
-          W_values[80 * NUM_SPECIES + 86] = -J_80_86;
-          W_values[80 * NUM_SPECIES + 87] = -J_80_87;
-          W_values[80 * NUM_SPECIES + 93] = -J_80_93;
-          W_values[80 * NUM_SPECIES + 94] = -J_80_94;
-          W_values[81 * NUM_SPECIES + 31] = -J_81_31;
-          W_values[81 * NUM_SPECIES + 40] = -J_81_40;
-          W_values[81 * NUM_SPECIES + 41] = -J_81_41;
-          W_values[81 * NUM_SPECIES + 43] = -J_81_43;
-          W_values[81 * NUM_SPECIES + 45] = -J_81_45;
-          W_values[81 * NUM_SPECIES + 47] = -J_81_47;
-          W_values[81 * NUM_SPECIES + 48] = -J_81_48;
-          W_values[81 * NUM_SPECIES + 49] = -J_81_49;
-          W_values[81 * NUM_SPECIES + 50] = -J_81_50;
-          W_values[81 * NUM_SPECIES + 52] = -J_81_52;
-          W_values[81 * NUM_SPECIES + 53] = -J_81_53;
-          W_values[81 * NUM_SPECIES + 54] = -J_81_54;
-          W_values[81 * NUM_SPECIES + 55] = -J_81_55;
-          W_values[81 * NUM_SPECIES + 57] = -J_81_57;
-          W_values[81 * NUM_SPECIES + 59] = -J_81_59;
-          W_values[81 * NUM_SPECIES + 60] = -J_81_60;
-          W_values[81 * NUM_SPECIES + 61] = -J_81_61;
-          W_values[81 * NUM_SPECIES + 62] = -J_81_62;
-          W_values[81 * NUM_SPECIES + 66] = -J_81_66;
-          W_values[81 * NUM_SPECIES + 67] = -J_81_67;
-          W_values[81 * NUM_SPECIES + 68] = -J_81_68;
-          W_values[81 * NUM_SPECIES + 77] = -J_81_77;
-          W_values[81 * NUM_SPECIES + 78] = -J_81_78;
-          W_values[81 * NUM_SPECIES + 79] = -J_81_79;
-          W_values[81 * NUM_SPECIES + 80] = -J_81_80;
-          W_values[81 * NUM_SPECIES + 81] = inv_g_dt - J_81_81;
-          W_values[81 * NUM_SPECIES + 83] = -J_81_83;
-          W_values[81 * NUM_SPECIES + 86] = -J_81_86;
-          W_values[81 * NUM_SPECIES + 87] = -J_81_87;
-          W_values[81 * NUM_SPECIES + 93] = -J_81_93;
-          W_values[81 * NUM_SPECIES + 94] = -J_81_94;
-          W_values[82 * NUM_SPECIES + 32] = -J_82_32;
-          W_values[82 * NUM_SPECIES + 35] = -J_82_35;
-          W_values[82 * NUM_SPECIES + 36] = -J_82_36;
-          W_values[82 * NUM_SPECIES + 37] = -J_82_37;
-          W_values[82 * NUM_SPECIES + 43] = -J_82_43;
-          W_values[82 * NUM_SPECIES + 45] = -J_82_45;
-          W_values[82 * NUM_SPECIES + 47] = -J_82_47;
-          W_values[82 * NUM_SPECIES + 48] = -J_82_48;
-          W_values[82 * NUM_SPECIES + 52] = -J_82_52;
-          W_values[82 * NUM_SPECIES + 53] = -J_82_53;
-          W_values[82 * NUM_SPECIES + 54] = -J_82_54;
-          W_values[82 * NUM_SPECIES + 55] = -J_82_55;
-          W_values[82 * NUM_SPECIES + 57] = -J_82_57;
-          W_values[82 * NUM_SPECIES + 60] = -J_82_60;
-          W_values[82 * NUM_SPECIES + 62] = -J_82_62;
-          W_values[82 * NUM_SPECIES + 68] = -J_82_68;
-          W_values[82 * NUM_SPECIES + 77] = -J_82_77;
-          W_values[82 * NUM_SPECIES + 79] = -J_82_79;
-          W_values[82 * NUM_SPECIES + 82] = inv_g_dt - J_82_82;
-          W_values[82 * NUM_SPECIES + 83] = -J_82_83;
-          W_values[82 * NUM_SPECIES + 87] = -J_82_87;
-          W_values[82 * NUM_SPECIES + 93] = -J_82_93;
-          W_values[82 * NUM_SPECIES + 94] = -J_82_94;
-          W_values[83 * NUM_SPECIES + 33] = -J_83_33;
-          W_values[83 * NUM_SPECIES + 34] = -J_83_34;
-          W_values[83 * NUM_SPECIES + 51] = -J_83_51;
-          W_values[83 * NUM_SPECIES + 52] = -J_83_52;
-          W_values[83 * NUM_SPECIES + 54] = -J_83_54;
-          W_values[83 * NUM_SPECIES + 55] = -J_83_55;
-          W_values[83 * NUM_SPECIES + 56] = -J_83_56;
-          W_values[83 * NUM_SPECIES + 57] = -J_83_57;
-          W_values[83 * NUM_SPECIES + 61] = -J_83_61;
-          W_values[83 * NUM_SPECIES + 62] = -J_83_62;
-          W_values[83 * NUM_SPECIES + 67] = -J_83_67;
-          W_values[83 * NUM_SPECIES + 68] = -J_83_68;
-          W_values[83 * NUM_SPECIES + 79] = -J_83_79;
-          W_values[83 * NUM_SPECIES + 83] = inv_g_dt - J_83_83;
-          W_values[83 * NUM_SPECIES + 93] = -J_83_93;
-          W_values[83 * NUM_SPECIES + 94] = -J_83_94;
-          W_values[84 * NUM_SPECIES + 35] = -J_84_35;
-          W_values[84 * NUM_SPECIES + 36] = -J_84_36;
-          W_values[84 * NUM_SPECIES + 37] = -J_84_37;
-          W_values[84 * NUM_SPECIES + 45] = -J_84_45;
-          W_values[84 * NUM_SPECIES + 49] = -J_84_49;
-          W_values[84 * NUM_SPECIES + 52] = -J_84_52;
-          W_values[84 * NUM_SPECIES + 53] = -J_84_53;
-          W_values[84 * NUM_SPECIES + 54] = -J_84_54;
-          W_values[84 * NUM_SPECIES + 55] = -J_84_55;
-          W_values[84 * NUM_SPECIES + 56] = -J_84_56;
-          W_values[84 * NUM_SPECIES + 57] = -J_84_57;
-          W_values[84 * NUM_SPECIES + 59] = -J_84_59;
-          W_values[84 * NUM_SPECIES + 61] = -J_84_61;
-          W_values[84 * NUM_SPECIES + 62] = -J_84_62;
-          W_values[84 * NUM_SPECIES + 65] = -J_84_65;
-          W_values[84 * NUM_SPECIES + 68] = -J_84_68;
-          W_values[84 * NUM_SPECIES + 77] = -J_84_77;
-          W_values[84 * NUM_SPECIES + 79] = -J_84_79;
-          W_values[84 * NUM_SPECIES + 81] = -J_84_81;
-          W_values[84 * NUM_SPECIES + 82] = -J_84_82;
-          W_values[84 * NUM_SPECIES + 83] = -J_84_83;
-          W_values[84 * NUM_SPECIES + 84] = inv_g_dt - J_84_84;
-          W_values[84 * NUM_SPECIES + 85] = -J_84_85;
-          W_values[84 * NUM_SPECIES + 93] = -J_84_93;
-          W_values[84 * NUM_SPECIES + 94] = -J_84_94;
-          W_values[85 * NUM_SPECIES + 38] = -J_85_38;
-          W_values[85 * NUM_SPECIES + 43] = -J_85_43;
-          W_values[85 * NUM_SPECIES + 45] = -J_85_45;
-          W_values[85 * NUM_SPECIES + 47] = -J_85_47;
-          W_values[85 * NUM_SPECIES + 48] = -J_85_48;
-          W_values[85 * NUM_SPECIES + 52] = -J_85_52;
-          W_values[85 * NUM_SPECIES + 53] = -J_85_53;
-          W_values[85 * NUM_SPECIES + 57] = -J_85_57;
-          W_values[85 * NUM_SPECIES + 60] = -J_85_60;
-          W_values[85 * NUM_SPECIES + 63] = -J_85_63;
-          W_values[85 * NUM_SPECIES + 67] = -J_85_67;
-          W_values[85 * NUM_SPECIES + 68] = -J_85_68;
-          W_values[85 * NUM_SPECIES + 77] = -J_85_77;
-          W_values[85 * NUM_SPECIES + 79] = -J_85_79;
-          W_values[85 * NUM_SPECIES + 82] = -J_85_82;
-          W_values[85 * NUM_SPECIES + 83] = -J_85_83;
-          W_values[85 * NUM_SPECIES + 85] = inv_g_dt - J_85_85;
-          W_values[85 * NUM_SPECIES + 87] = -J_85_87;
-          W_values[85 * NUM_SPECIES + 93] = -J_85_93;
-          W_values[85 * NUM_SPECIES + 94] = -J_85_94;
-          W_values[86 * NUM_SPECIES + 39] = -J_86_39;
-          W_values[86 * NUM_SPECIES + 41] = -J_86_41;
-          W_values[86 * NUM_SPECIES + 42] = -J_86_42;
-          W_values[86 * NUM_SPECIES + 45] = -J_86_45;
-          W_values[86 * NUM_SPECIES + 50] = -J_86_50;
-          W_values[86 * NUM_SPECIES + 52] = -J_86_52;
-          W_values[86 * NUM_SPECIES + 55] = -J_86_55;
-          W_values[86 * NUM_SPECIES + 57] = -J_86_57;
-          W_values[86 * NUM_SPECIES + 61] = -J_86_61;
-          W_values[86 * NUM_SPECIES + 66] = -J_86_66;
-          W_values[86 * NUM_SPECIES + 67] = -J_86_67;
-          W_values[86 * NUM_SPECIES + 68] = -J_86_68;
-          W_values[86 * NUM_SPECIES + 77] = -J_86_77;
-          W_values[86 * NUM_SPECIES + 78] = -J_86_78;
-          W_values[86 * NUM_SPECIES + 79] = -J_86_79;
-          W_values[86 * NUM_SPECIES + 80] = -J_86_80;
-          W_values[86 * NUM_SPECIES + 83] = -J_86_83;
-          W_values[86 * NUM_SPECIES + 85] = -J_86_85;
-          W_values[86 * NUM_SPECIES + 86] = inv_g_dt - J_86_86;
-          W_values[86 * NUM_SPECIES + 93] = -J_86_93;
-          W_values[86 * NUM_SPECIES + 94] = -J_86_94;
-          W_values[87 * NUM_SPECIES + 43] = -J_87_43;
-          W_values[87 * NUM_SPECIES + 45] = -J_87_45;
-          W_values[87 * NUM_SPECIES + 47] = -J_87_47;
-          W_values[87 * NUM_SPECIES + 48] = -J_87_48;
-          W_values[87 * NUM_SPECIES + 52] = -J_87_52;
-          W_values[87 * NUM_SPECIES + 53] = -J_87_53;
-          W_values[87 * NUM_SPECIES + 55] = -J_87_55;
-          W_values[87 * NUM_SPECIES + 57] = -J_87_57;
-          W_values[87 * NUM_SPECIES + 60] = -J_87_60;
-          W_values[87 * NUM_SPECIES + 62] = -J_87_62;
-          W_values[87 * NUM_SPECIES + 77] = -J_87_77;
-          W_values[87 * NUM_SPECIES + 79] = -J_87_79;
-          W_values[87 * NUM_SPECIES + 83] = -J_87_83;
-          W_values[87 * NUM_SPECIES + 87] = inv_g_dt - J_87_87;
-          W_values[87 * NUM_SPECIES + 93] = -J_87_93;
-          W_values[87 * NUM_SPECIES + 94] = -J_87_94;
-          W_values[88 * NUM_SPECIES + 43] = -J_88_43;
-          W_values[88 * NUM_SPECIES + 44] = -J_88_44;
-          W_values[88 * NUM_SPECIES + 45] = -J_88_45;
-          W_values[88 * NUM_SPECIES + 46] = -J_88_46;
-          W_values[88 * NUM_SPECIES + 47] = -J_88_47;
-          W_values[88 * NUM_SPECIES + 48] = -J_88_48;
-          W_values[88 * NUM_SPECIES + 50] = -J_88_50;
-          W_values[88 * NUM_SPECIES + 52] = -J_88_52;
-          W_values[88 * NUM_SPECIES + 53] = -J_88_53;
-          W_values[88 * NUM_SPECIES + 54] = -J_88_54;
-          W_values[88 * NUM_SPECIES + 55] = -J_88_55;
-          W_values[88 * NUM_SPECIES + 57] = -J_88_57;
-          W_values[88 * NUM_SPECIES + 60] = -J_88_60;
-          W_values[88 * NUM_SPECIES + 61] = -J_88_61;
-          W_values[88 * NUM_SPECIES + 77] = -J_88_77;
-          W_values[88 * NUM_SPECIES + 79] = -J_88_79;
-          W_values[88 * NUM_SPECIES + 82] = -J_88_82;
-          W_values[88 * NUM_SPECIES + 83] = -J_88_83;
-          W_values[88 * NUM_SPECIES + 87] = -J_88_87;
-          W_values[88 * NUM_SPECIES + 88] = inv_g_dt - J_88_88;
-          W_values[88 * NUM_SPECIES + 93] = -J_88_93;
-          W_values[88 * NUM_SPECIES + 94] = -J_88_94;
-          W_values[89 * NUM_SPECIES + 49] = -J_89_49;
-          W_values[89 * NUM_SPECIES + 52] = -J_89_52;
-          W_values[89 * NUM_SPECIES + 53] = -J_89_53;
-          W_values[89 * NUM_SPECIES + 54] = -J_89_54;
-          W_values[89 * NUM_SPECIES + 55] = -J_89_55;
-          W_values[89 * NUM_SPECIES + 57] = -J_89_57;
-          W_values[89 * NUM_SPECIES + 61] = -J_89_61;
-          W_values[89 * NUM_SPECIES + 62] = -J_89_62;
-          W_values[89 * NUM_SPECIES + 68] = -J_89_68;
-          W_values[89 * NUM_SPECIES + 77] = -J_89_77;
-          W_values[89 * NUM_SPECIES + 79] = -J_89_79;
+          W_values[69 * NUM_SPECIES + 77] = -J_values[769];
+          W_values[69 * NUM_SPECIES + 79] = -J_values[761];
+          W_values[69 * NUM_SPECIES + 83] = -J_values[768];
+          W_values[69 * NUM_SPECIES + 93] = -J_values[762];
+          W_values[70 * NUM_SPECIES + 44] = -J_values[334];
+          W_values[70 * NUM_SPECIES + 46] = -J_values[335];
+          W_values[70 * NUM_SPECIES + 52] = -J_values[336];
+          W_values[70 * NUM_SPECIES + 70] = inv_g_dt - J_values[333];
+          W_values[70 * NUM_SPECIES + 77] = -J_values[337];
+          W_values[70 * NUM_SPECIES + 79] = -J_values[331];
+          W_values[70 * NUM_SPECIES + 93] = -J_values[332];
+          W_values[71 * NUM_SPECIES + 44] = -J_values[328];
+          W_values[71 * NUM_SPECIES + 46] = -J_values[329];
+          W_values[71 * NUM_SPECIES + 71] = inv_g_dt - J_values[327];
+          W_values[71 * NUM_SPECIES + 77] = -J_values[330];
+          W_values[71 * NUM_SPECIES + 93] = -J_values[326];
+          W_values[72 * NUM_SPECIES + 44] = -J_values[444];
+          W_values[72 * NUM_SPECIES + 72] = inv_g_dt - J_values[445];
+          W_values[72 * NUM_SPECIES + 73] = -J_values[447];
+          W_values[72 * NUM_SPECIES + 77] = -J_values[446];
+          W_values[72 * NUM_SPECIES + 93] = -J_values[443];
+          W_values[73 * NUM_SPECIES + 51] = -J_values[755];
+          W_values[73 * NUM_SPECIES + 71] = -J_values[757];
+          W_values[73 * NUM_SPECIES + 72] = -J_values[758];
+          W_values[73 * NUM_SPECIES + 73] = inv_g_dt - J_values[760];
+          W_values[73 * NUM_SPECIES + 77] = -J_values[759];
+          W_values[73 * NUM_SPECIES + 93] = -J_values[756];
+          W_values[74 * NUM_SPECIES + 21] = -J_values[752];
+          W_values[74 * NUM_SPECIES + 51] = -J_values[749];
+          W_values[74 * NUM_SPECIES + 70] = -J_values[751];
+          W_values[74 * NUM_SPECIES + 74] = inv_g_dt - J_values[754];
+          W_values[74 * NUM_SPECIES + 77] = -J_values[753];
+          W_values[74 * NUM_SPECIES + 93] = -J_values[750];
+          W_values[75 * NUM_SPECIES + 51] = -J_values[124];
+          W_values[75 * NUM_SPECIES + 56] = -J_values[128];
+          W_values[75 * NUM_SPECIES + 75] = inv_g_dt - J_values[125];
+          W_values[75 * NUM_SPECIES + 77] = -J_values[126];
+          W_values[75 * NUM_SPECIES + 78] = -J_values[127];
+          W_values[76 * NUM_SPECIES + 23] = -J_values[101];
+          W_values[76 * NUM_SPECIES + 51] = -J_values[97];
+          W_values[76 * NUM_SPECIES + 56] = -J_values[100];
+          W_values[76 * NUM_SPECIES + 76] = inv_g_dt - J_values[99];
+          W_values[76 * NUM_SPECIES + 93] = -J_values[98];
+          W_values[77 * NUM_SPECIES + 23] = -J_values[567];
+          W_values[77 * NUM_SPECIES + 24] = -J_values[524];
+          W_values[77 * NUM_SPECIES + 25] = -J_values[527];
+          W_values[77 * NUM_SPECIES + 26] = -J_values[520];
+          W_values[77 * NUM_SPECIES + 27] = -J_values[568];
+          W_values[77 * NUM_SPECIES + 32] = -J_values[565];
+          W_values[77 * NUM_SPECIES + 34] = -J_values[561];
+          W_values[77 * NUM_SPECIES + 35] = -J_values[545];
+          W_values[77 * NUM_SPECIES + 36] = -J_values[544];
+          W_values[77 * NUM_SPECIES + 37] = -J_values[543];
+          W_values[77 * NUM_SPECIES + 38] = -J_values[548];
+          W_values[77 * NUM_SPECIES + 40] = -J_values[534];
+          W_values[77 * NUM_SPECIES + 41] = -J_values[564];
+          W_values[77 * NUM_SPECIES + 42] = -J_values[569];
+          W_values[77 * NUM_SPECIES + 43] = -J_values[542];
+          W_values[77 * NUM_SPECIES + 44] = -J_values[554];
+          W_values[77 * NUM_SPECIES + 45] = -J_values[552];
+          W_values[77 * NUM_SPECIES + 46] = -J_values[555];
+          W_values[77 * NUM_SPECIES + 47] = -J_values[553];
+          W_values[77 * NUM_SPECIES + 48] = -J_values[551];
+          W_values[77 * NUM_SPECIES + 49] = -J_values[549];
+          W_values[77 * NUM_SPECIES + 51] = -J_values[522];
+          W_values[77 * NUM_SPECIES + 52] = -J_values[557];
+          W_values[77 * NUM_SPECIES + 53] = -J_values[539];
+          W_values[77 * NUM_SPECIES + 54] = -J_values[558];
+          W_values[77 * NUM_SPECIES + 55] = -J_values[541];
+          W_values[77 * NUM_SPECIES + 56] = -J_values[566];
+          W_values[77 * NUM_SPECIES + 57] = -J_values[556];
+          W_values[77 * NUM_SPECIES + 59] = -J_values[535];
+          W_values[77 * NUM_SPECIES + 60] = -J_values[559];
+          W_values[77 * NUM_SPECIES + 61] = -J_values[547];
+          W_values[77 * NUM_SPECIES + 62] = -J_values[540];
+          W_values[77 * NUM_SPECIES + 64] = -J_values[525];
+          W_values[77 * NUM_SPECIES + 65] = -J_values[536];
+          W_values[77 * NUM_SPECIES + 66] = -J_values[532];
+          W_values[77 * NUM_SPECIES + 67] = -J_values[521];
+          W_values[77 * NUM_SPECIES + 68] = -J_values[546];
+          W_values[77 * NUM_SPECIES + 70] = -J_values[538];
+          W_values[77 * NUM_SPECIES + 71] = -J_values[537];
+          W_values[77 * NUM_SPECIES + 72] = -J_values[560];
+          W_values[77 * NUM_SPECIES + 75] = -J_values[526];
+          W_values[77 * NUM_SPECIES + 77] = inv_g_dt - J_values[562];
+          W_values[77 * NUM_SPECIES + 78] = -J_values[563];
+          W_values[77 * NUM_SPECIES + 79] = -J_values[519];
+          W_values[77 * NUM_SPECIES + 81] = -J_values[529];
+          W_values[77 * NUM_SPECIES + 82] = -J_values[531];
+          W_values[77 * NUM_SPECIES + 84] = -J_values[528];
+          W_values[77 * NUM_SPECIES + 85] = -J_values[530];
+          W_values[77 * NUM_SPECIES + 87] = -J_values[533];
+          W_values[77 * NUM_SPECIES + 93] = -J_values[523];
+          W_values[77 * NUM_SPECIES + 94] = -J_values[550];
+          W_values[78 * NUM_SPECIES + 23] = -J_values[611];
+          W_values[78 * NUM_SPECIES + 24] = -J_values[575];
+          W_values[78 * NUM_SPECIES + 25] = -J_values[577];
+          W_values[78 * NUM_SPECIES + 26] = -J_values[571];
+          W_values[78 * NUM_SPECIES + 27] = -J_values[612];
+          W_values[78 * NUM_SPECIES + 31] = -J_values[608];
+          W_values[78 * NUM_SPECIES + 32] = -J_values[606];
+          W_values[78 * NUM_SPECIES + 35] = -J_values[591];
+          W_values[78 * NUM_SPECIES + 36] = -J_values[590];
+          W_values[78 * NUM_SPECIES + 37] = -J_values[589];
+          W_values[78 * NUM_SPECIES + 40] = -J_values[582];
+          W_values[78 * NUM_SPECIES + 41] = -J_values[605];
+          W_values[78 * NUM_SPECIES + 43] = -J_values[588];
+          W_values[78 * NUM_SPECIES + 44] = -J_values[595];
+          W_values[78 * NUM_SPECIES + 46] = -J_values[596];
+          W_values[78 * NUM_SPECIES + 49] = -J_values[593];
+          W_values[78 * NUM_SPECIES + 50] = -J_values[609];
+          W_values[78 * NUM_SPECIES + 51] = -J_values[573];
+          W_values[78 * NUM_SPECIES + 52] = -J_values[598];
+          W_values[78 * NUM_SPECIES + 53] = -J_values[585];
+          W_values[78 * NUM_SPECIES + 54] = -J_values[599];
+          W_values[78 * NUM_SPECIES + 55] = -J_values[587];
+          W_values[78 * NUM_SPECIES + 56] = -J_values[610];
+          W_values[78 * NUM_SPECIES + 57] = -J_values[597];
+          W_values[78 * NUM_SPECIES + 59] = -J_values[583];
+          W_values[78 * NUM_SPECIES + 60] = -J_values[600];
+          W_values[78 * NUM_SPECIES + 62] = -J_values[586];
+          W_values[78 * NUM_SPECIES + 65] = -J_values[584];
+          W_values[78 * NUM_SPECIES + 67] = -J_values[572];
+          W_values[78 * NUM_SPECIES + 68] = -J_values[592];
+          W_values[78 * NUM_SPECIES + 75] = -J_values[576];
+          W_values[78 * NUM_SPECIES + 77] = -J_values[602];
+          W_values[78 * NUM_SPECIES + 78] = inv_g_dt - J_values[603];
+          W_values[78 * NUM_SPECIES + 79] = -J_values[570];
+          W_values[78 * NUM_SPECIES + 80] = -J_values[607];
+          W_values[78 * NUM_SPECIES + 81] = -J_values[579];
+          W_values[78 * NUM_SPECIES + 82] = -J_values[581];
+          W_values[78 * NUM_SPECIES + 83] = -J_values[601];
+          W_values[78 * NUM_SPECIES + 84] = -J_values[578];
+          W_values[78 * NUM_SPECIES + 85] = -J_values[580];
+          W_values[78 * NUM_SPECIES + 86] = -J_values[604];
+          W_values[78 * NUM_SPECIES + 93] = -J_values[574];
+          W_values[78 * NUM_SPECIES + 94] = -J_values[594];
+          W_values[79 * NUM_SPECIES + 33] = -J_values[19];
+          W_values[79 * NUM_SPECIES + 37] = -J_values[6];
+          W_values[79 * NUM_SPECIES + 49] = -J_values[9];
+          W_values[79 * NUM_SPECIES + 50] = -J_values[17];
+          W_values[79 * NUM_SPECIES + 51] = -J_values[2];
+          W_values[79 * NUM_SPECIES + 52] = -J_values[12];
+          W_values[79 * NUM_SPECIES + 53] = -J_values[3];
+          W_values[79 * NUM_SPECIES + 54] = -J_values[13];
+          W_values[79 * NUM_SPECIES + 55] = -J_values[5];
+          W_values[79 * NUM_SPECIES + 56] = -J_values[18];
+          W_values[79 * NUM_SPECIES + 57] = -J_values[11];
+          W_values[79 * NUM_SPECIES + 61] = -J_values[8];
+          W_values[79 * NUM_SPECIES + 62] = -J_values[4];
+          W_values[79 * NUM_SPECIES + 67] = -J_values[1];
+          W_values[79 * NUM_SPECIES + 68] = -J_values[7];
+          W_values[79 * NUM_SPECIES + 77] = -J_values[15];
+          W_values[79 * NUM_SPECIES + 78] = -J_values[16];
+          W_values[79 * NUM_SPECIES + 79] = inv_g_dt - J_values[0];
+          W_values[79 * NUM_SPECIES + 83] = -J_values[14];
+          W_values[79 * NUM_SPECIES + 94] = -J_values[10];
+          W_values[80 * NUM_SPECIES + 32] = -J_values[675];
+          W_values[80 * NUM_SPECIES + 35] = -J_values[654];
+          W_values[80 * NUM_SPECIES + 36] = -J_values[653];
+          W_values[80 * NUM_SPECIES + 37] = -J_values[652];
+          W_values[80 * NUM_SPECIES + 38] = -J_values[657];
+          W_values[80 * NUM_SPECIES + 43] = -J_values[651];
+          W_values[80 * NUM_SPECIES + 44] = -J_values[663];
+          W_values[80 * NUM_SPECIES + 45] = -J_values[661];
+          W_values[80 * NUM_SPECIES + 46] = -J_values[664];
+          W_values[80 * NUM_SPECIES + 47] = -J_values[662];
+          W_values[80 * NUM_SPECIES + 48] = -J_values[660];
+          W_values[80 * NUM_SPECIES + 49] = -J_values[658];
+          W_values[80 * NUM_SPECIES + 50] = -J_values[677];
+          W_values[80 * NUM_SPECIES + 52] = -J_values[666];
+          W_values[80 * NUM_SPECIES + 53] = -J_values[648];
+          W_values[80 * NUM_SPECIES + 54] = -J_values[667];
+          W_values[80 * NUM_SPECIES + 55] = -J_values[650];
+          W_values[80 * NUM_SPECIES + 57] = -J_values[665];
+          W_values[80 * NUM_SPECIES + 60] = -J_values[668];
+          W_values[80 * NUM_SPECIES + 61] = -J_values[656];
+          W_values[80 * NUM_SPECIES + 62] = -J_values[649];
+          W_values[80 * NUM_SPECIES + 63] = -J_values[670];
+          W_values[80 * NUM_SPECIES + 67] = -J_values[643];
+          W_values[80 * NUM_SPECIES + 68] = -J_values[655];
+          W_values[80 * NUM_SPECIES + 71] = -J_values[647];
+          W_values[80 * NUM_SPECIES + 72] = -J_values[669];
+          W_values[80 * NUM_SPECIES + 77] = -J_values[672];
+          W_values[80 * NUM_SPECIES + 78] = -J_values[673];
+          W_values[80 * NUM_SPECIES + 79] = -J_values[642];
+          W_values[80 * NUM_SPECIES + 80] = inv_g_dt - J_values[676];
+          W_values[80 * NUM_SPECIES + 82] = -J_values[645];
+          W_values[80 * NUM_SPECIES + 83] = -J_values[671];
+          W_values[80 * NUM_SPECIES + 86] = -J_values[674];
+          W_values[80 * NUM_SPECIES + 87] = -J_values[646];
+          W_values[80 * NUM_SPECIES + 93] = -J_values[644];
+          W_values[80 * NUM_SPECIES + 94] = -J_values[659];
+          W_values[81 * NUM_SPECIES + 31] = -J_values[190];
+          W_values[81 * NUM_SPECIES + 40] = -J_values[167];
+          W_values[81 * NUM_SPECIES + 41] = -J_values[188];
+          W_values[81 * NUM_SPECIES + 43] = -J_values[172];
+          W_values[81 * NUM_SPECIES + 45] = -J_values[178];
+          W_values[81 * NUM_SPECIES + 47] = -J_values[179];
+          W_values[81 * NUM_SPECIES + 48] = -J_values[177];
+          W_values[81 * NUM_SPECIES + 49] = -J_values[175];
+          W_values[81 * NUM_SPECIES + 50] = -J_values[191];
+          W_values[81 * NUM_SPECIES + 52] = -J_values[181];
+          W_values[81 * NUM_SPECIES + 53] = -J_values[169];
+          W_values[81 * NUM_SPECIES + 54] = -J_values[182];
+          W_values[81 * NUM_SPECIES + 55] = -J_values[171];
+          W_values[81 * NUM_SPECIES + 57] = -J_values[180];
+          W_values[81 * NUM_SPECIES + 59] = -J_values[168];
+          W_values[81 * NUM_SPECIES + 60] = -J_values[183];
+          W_values[81 * NUM_SPECIES + 61] = -J_values[174];
+          W_values[81 * NUM_SPECIES + 62] = -J_values[170];
+          W_values[81 * NUM_SPECIES + 66] = -J_values[165];
+          W_values[81 * NUM_SPECIES + 67] = -J_values[162];
+          W_values[81 * NUM_SPECIES + 68] = -J_values[173];
+          W_values[81 * NUM_SPECIES + 77] = -J_values[185];
+          W_values[81 * NUM_SPECIES + 78] = -J_values[186];
+          W_values[81 * NUM_SPECIES + 79] = -J_values[161];
+          W_values[81 * NUM_SPECIES + 80] = -J_values[189];
+          W_values[81 * NUM_SPECIES + 81] = inv_g_dt - J_values[164];
+          W_values[81 * NUM_SPECIES + 83] = -J_values[184];
+          W_values[81 * NUM_SPECIES + 86] = -J_values[187];
+          W_values[81 * NUM_SPECIES + 87] = -J_values[166];
+          W_values[81 * NUM_SPECIES + 93] = -J_values[163];
+          W_values[81 * NUM_SPECIES + 94] = -J_values[176];
+          W_values[82 * NUM_SPECIES + 32] = -J_values[234];
+          W_values[82 * NUM_SPECIES + 35] = -J_values[222];
+          W_values[82 * NUM_SPECIES + 36] = -J_values[221];
+          W_values[82 * NUM_SPECIES + 37] = -J_values[220];
+          W_values[82 * NUM_SPECIES + 43] = -J_values[219];
+          W_values[82 * NUM_SPECIES + 45] = -J_values[226];
+          W_values[82 * NUM_SPECIES + 47] = -J_values[227];
+          W_values[82 * NUM_SPECIES + 48] = -J_values[225];
+          W_values[82 * NUM_SPECIES + 52] = -J_values[229];
+          W_values[82 * NUM_SPECIES + 53] = -J_values[216];
+          W_values[82 * NUM_SPECIES + 54] = -J_values[230];
+          W_values[82 * NUM_SPECIES + 55] = -J_values[218];
+          W_values[82 * NUM_SPECIES + 57] = -J_values[228];
+          W_values[82 * NUM_SPECIES + 60] = -J_values[231];
+          W_values[82 * NUM_SPECIES + 62] = -J_values[217];
+          W_values[82 * NUM_SPECIES + 68] = -J_values[223];
+          W_values[82 * NUM_SPECIES + 77] = -J_values[233];
+          W_values[82 * NUM_SPECIES + 79] = -J_values[212];
+          W_values[82 * NUM_SPECIES + 82] = inv_g_dt - J_values[214];
+          W_values[82 * NUM_SPECIES + 83] = -J_values[232];
+          W_values[82 * NUM_SPECIES + 87] = -J_values[215];
+          W_values[82 * NUM_SPECIES + 93] = -J_values[213];
+          W_values[82 * NUM_SPECIES + 94] = -J_values[224];
+          W_values[83 * NUM_SPECIES + 33] = -J_values[514];
+          W_values[83 * NUM_SPECIES + 34] = -J_values[512];
+          W_values[83 * NUM_SPECIES + 51] = -J_values[501];
+          W_values[83 * NUM_SPECIES + 52] = -J_values[509];
+          W_values[83 * NUM_SPECIES + 54] = -J_values[510];
+          W_values[83 * NUM_SPECIES + 55] = -J_values[504];
+          W_values[83 * NUM_SPECIES + 56] = -J_values[513];
+          W_values[83 * NUM_SPECIES + 57] = -J_values[508];
+          W_values[83 * NUM_SPECIES + 61] = -J_values[506];
+          W_values[83 * NUM_SPECIES + 62] = -J_values[503];
+          W_values[83 * NUM_SPECIES + 67] = -J_values[500];
+          W_values[83 * NUM_SPECIES + 68] = -J_values[505];
+          W_values[83 * NUM_SPECIES + 79] = -J_values[499];
+          W_values[83 * NUM_SPECIES + 83] = inv_g_dt - J_values[511];
+          W_values[83 * NUM_SPECIES + 93] = -J_values[502];
+          W_values[83 * NUM_SPECIES + 94] = -J_values[507];
+          W_values[84 * NUM_SPECIES + 35] = -J_values[149];
+          W_values[84 * NUM_SPECIES + 36] = -J_values[148];
+          W_values[84 * NUM_SPECIES + 37] = -J_values[147];
+          W_values[84 * NUM_SPECIES + 45] = -J_values[154];
+          W_values[84 * NUM_SPECIES + 49] = -J_values[152];
+          W_values[84 * NUM_SPECIES + 52] = -J_values[156];
+          W_values[84 * NUM_SPECIES + 53] = -J_values[144];
+          W_values[84 * NUM_SPECIES + 54] = -J_values[157];
+          W_values[84 * NUM_SPECIES + 55] = -J_values[146];
+          W_values[84 * NUM_SPECIES + 56] = -J_values[160];
+          W_values[84 * NUM_SPECIES + 57] = -J_values[155];
+          W_values[84 * NUM_SPECIES + 59] = -J_values[142];
+          W_values[84 * NUM_SPECIES + 61] = -J_values[151];
+          W_values[84 * NUM_SPECIES + 62] = -J_values[145];
+          W_values[84 * NUM_SPECIES + 65] = -J_values[143];
+          W_values[84 * NUM_SPECIES + 68] = -J_values[150];
+          W_values[84 * NUM_SPECIES + 77] = -J_values[159];
+          W_values[84 * NUM_SPECIES + 79] = -J_values[136];
+          W_values[84 * NUM_SPECIES + 81] = -J_values[139];
+          W_values[84 * NUM_SPECIES + 82] = -J_values[141];
+          W_values[84 * NUM_SPECIES + 83] = -J_values[158];
+          W_values[84 * NUM_SPECIES + 84] = inv_g_dt - J_values[138];
+          W_values[84 * NUM_SPECIES + 85] = -J_values[140];
+          W_values[84 * NUM_SPECIES + 93] = -J_values[137];
+          W_values[84 * NUM_SPECIES + 94] = -J_values[153];
+          W_values[85 * NUM_SPECIES + 38] = -J_values[201];
+          W_values[85 * NUM_SPECIES + 43] = -J_values[199];
+          W_values[85 * NUM_SPECIES + 45] = -J_values[204];
+          W_values[85 * NUM_SPECIES + 47] = -J_values[205];
+          W_values[85 * NUM_SPECIES + 48] = -J_values[203];
+          W_values[85 * NUM_SPECIES + 52] = -J_values[207];
+          W_values[85 * NUM_SPECIES + 53] = -J_values[198];
+          W_values[85 * NUM_SPECIES + 57] = -J_values[206];
+          W_values[85 * NUM_SPECIES + 60] = -J_values[208];
+          W_values[85 * NUM_SPECIES + 63] = -J_values[209];
+          W_values[85 * NUM_SPECIES + 67] = -J_values[193];
+          W_values[85 * NUM_SPECIES + 68] = -J_values[200];
+          W_values[85 * NUM_SPECIES + 77] = -J_values[211];
+          W_values[85 * NUM_SPECIES + 79] = -J_values[192];
+          W_values[85 * NUM_SPECIES + 82] = -J_values[196];
+          W_values[85 * NUM_SPECIES + 83] = -J_values[210];
+          W_values[85 * NUM_SPECIES + 85] = inv_g_dt - J_values[195];
+          W_values[85 * NUM_SPECIES + 87] = -J_values[197];
+          W_values[85 * NUM_SPECIES + 93] = -J_values[194];
+          W_values[85 * NUM_SPECIES + 94] = -J_values[202];
+          W_values[86 * NUM_SPECIES + 39] = -J_values[632];
+          W_values[86 * NUM_SPECIES + 41] = -J_values[629];
+          W_values[86 * NUM_SPECIES + 42] = -J_values[633];
+          W_values[86 * NUM_SPECIES + 45] = -J_values[622];
+          W_values[86 * NUM_SPECIES + 50] = -J_values[631];
+          W_values[86 * NUM_SPECIES + 52] = -J_values[624];
+          W_values[86 * NUM_SPECIES + 55] = -J_values[618];
+          W_values[86 * NUM_SPECIES + 57] = -J_values[623];
+          W_values[86 * NUM_SPECIES + 61] = -J_values[620];
+          W_values[86 * NUM_SPECIES + 66] = -J_values[617];
+          W_values[86 * NUM_SPECIES + 67] = -J_values[614];
+          W_values[86 * NUM_SPECIES + 68] = -J_values[619];
+          W_values[86 * NUM_SPECIES + 77] = -J_values[626];
+          W_values[86 * NUM_SPECIES + 78] = -J_values[627];
+          W_values[86 * NUM_SPECIES + 79] = -J_values[613];
+          W_values[86 * NUM_SPECIES + 80] = -J_values[630];
+          W_values[86 * NUM_SPECIES + 83] = -J_values[625];
+          W_values[86 * NUM_SPECIES + 85] = -J_values[616];
+          W_values[86 * NUM_SPECIES + 86] = inv_g_dt - J_values[628];
+          W_values[86 * NUM_SPECIES + 93] = -J_values[615];
+          W_values[86 * NUM_SPECIES + 94] = -J_values[621];
+          W_values[87 * NUM_SPECIES + 43] = -J_values[253];
+          W_values[87 * NUM_SPECIES + 45] = -J_values[256];
+          W_values[87 * NUM_SPECIES + 47] = -J_values[257];
+          W_values[87 * NUM_SPECIES + 48] = -J_values[255];
+          W_values[87 * NUM_SPECIES + 52] = -J_values[259];
+          W_values[87 * NUM_SPECIES + 53] = -J_values[250];
+          W_values[87 * NUM_SPECIES + 55] = -J_values[252];
+          W_values[87 * NUM_SPECIES + 57] = -J_values[258];
+          W_values[87 * NUM_SPECIES + 60] = -J_values[260];
+          W_values[87 * NUM_SPECIES + 62] = -J_values[251];
+          W_values[87 * NUM_SPECIES + 77] = -J_values[262];
+          W_values[87 * NUM_SPECIES + 79] = -J_values[247];
+          W_values[87 * NUM_SPECIES + 83] = -J_values[261];
+          W_values[87 * NUM_SPECIES + 87] = inv_g_dt - J_values[249];
+          W_values[87 * NUM_SPECIES + 93] = -J_values[248];
+          W_values[87 * NUM_SPECIES + 94] = -J_values[254];
+          W_values[88 * NUM_SPECIES + 43] = -J_values[704];
+          W_values[88 * NUM_SPECIES + 44] = -J_values[710];
+          W_values[88 * NUM_SPECIES + 45] = -J_values[708];
+          W_values[88 * NUM_SPECIES + 46] = -J_values[711];
+          W_values[88 * NUM_SPECIES + 47] = -J_values[709];
+          W_values[88 * NUM_SPECIES + 48] = -J_values[707];
+          W_values[88 * NUM_SPECIES + 50] = -J_values[719];
+          W_values[88 * NUM_SPECIES + 52] = -J_values[713];
+          W_values[88 * NUM_SPECIES + 53] = -J_values[702];
+          W_values[88 * NUM_SPECIES + 54] = -J_values[714];
+          W_values[88 * NUM_SPECIES + 55] = -J_values[703];
+          W_values[88 * NUM_SPECIES + 57] = -J_values[712];
+          W_values[88 * NUM_SPECIES + 60] = -J_values[715];
+          W_values[88 * NUM_SPECIES + 61] = -J_values[705];
+          W_values[88 * NUM_SPECIES + 77] = -J_values[717];
+          W_values[88 * NUM_SPECIES + 79] = -J_values[698];
+          W_values[88 * NUM_SPECIES + 82] = -J_values[700];
+          W_values[88 * NUM_SPECIES + 83] = -J_values[716];
+          W_values[88 * NUM_SPECIES + 87] = -J_values[701];
+          W_values[88 * NUM_SPECIES + 88] = inv_g_dt - J_values[718];
+          W_values[88 * NUM_SPECIES + 93] = -J_values[699];
+          W_values[88 * NUM_SPECIES + 94] = -J_values[706];
+          W_values[89 * NUM_SPECIES + 49] = -J_values[269];
+          W_values[89 * NUM_SPECIES + 52] = -J_values[272];
+          W_values[89 * NUM_SPECIES + 53] = -J_values[264];
+          W_values[89 * NUM_SPECIES + 54] = -J_values[273];
+          W_values[89 * NUM_SPECIES + 55] = -J_values[266];
+          W_values[89 * NUM_SPECIES + 57] = -J_values[271];
+          W_values[89 * NUM_SPECIES + 61] = -J_values[268];
+          W_values[89 * NUM_SPECIES + 62] = -J_values[265];
+          W_values[89 * NUM_SPECIES + 68] = -J_values[267];
+          W_values[89 * NUM_SPECIES + 77] = -J_values[274];
+          W_values[89 * NUM_SPECIES + 79] = -J_values[263];
           W_values[89 * NUM_SPECIES + 89] = inv_g_dt;
-          W_values[89 * NUM_SPECIES + 94] = -J_89_94;
-          W_values[90 * NUM_SPECIES + 50] = -J_90_50;
-          W_values[90 * NUM_SPECIES + 52] = -J_90_52;
-          W_values[90 * NUM_SPECIES + 57] = -J_90_57;
-          W_values[90 * NUM_SPECIES + 78] = -J_90_78;
-          W_values[90 * NUM_SPECIES + 79] = -J_90_79;
-          W_values[90 * NUM_SPECIES + 80] = -J_90_80;
-          W_values[90 * NUM_SPECIES + 86] = -J_90_86;
-          W_values[90 * NUM_SPECIES + 88] = -J_90_88;
+          W_values[89 * NUM_SPECIES + 94] = -J_values[270];
+          W_values[90 * NUM_SPECIES + 50] = -J_values[287];
+          W_values[90 * NUM_SPECIES + 52] = -J_values[282];
+          W_values[90 * NUM_SPECIES + 57] = -J_values[281];
+          W_values[90 * NUM_SPECIES + 78] = -J_values[283];
+          W_values[90 * NUM_SPECIES + 79] = -J_values[279];
+          W_values[90 * NUM_SPECIES + 80] = -J_values[285];
+          W_values[90 * NUM_SPECIES + 86] = -J_values[284];
+          W_values[90 * NUM_SPECIES + 88] = -J_values[286];
           W_values[90 * NUM_SPECIES + 90] = inv_g_dt;
-          W_values[90 * NUM_SPECIES + 94] = -J_90_94;
-          W_values[91 * NUM_SPECIES + 70] = -J_91_70;
-          W_values[91 * NUM_SPECIES + 77] = -J_91_77;
-          W_values[91 * NUM_SPECIES + 79] = -J_91_79;
-          W_values[91 * NUM_SPECIES + 83] = -J_91_83;
+          W_values[90 * NUM_SPECIES + 94] = -J_values[280];
+          W_values[91 * NUM_SPECIES + 70] = -J_values[495];
+          W_values[91 * NUM_SPECIES + 77] = -J_values[498];
+          W_values[91 * NUM_SPECIES + 79] = -J_values[493];
+          W_values[91 * NUM_SPECIES + 83] = -J_values[497];
           W_values[91 * NUM_SPECIES + 91] = inv_g_dt;
-          W_values[91 * NUM_SPECIES + 93] = -J_91_93;
-          W_values[91 * NUM_SPECIES + 94] = -J_91_94;
-          W_values[92 * NUM_SPECIES + 49] = -J_92_49;
-          W_values[92 * NUM_SPECIES + 79] = -J_92_79;
-          W_values[92 * NUM_SPECIES + 92] = inv_g_dt - J_92_92;
-          W_values[92 * NUM_SPECIES + 94] = -J_92_94;
-          W_values[93 * NUM_SPECIES + 50] = -J_93_50;
-          W_values[93 * NUM_SPECIES + 51] = -J_93_51;
-          W_values[93 * NUM_SPECIES + 52] = -J_93_52;
-          W_values[93 * NUM_SPECIES + 53] = -J_93_53;
-          W_values[93 * NUM_SPECIES + 54] = -J_93_54;
-          W_values[93 * NUM_SPECIES + 56] = -J_93_56;
-          W_values[93 * NUM_SPECIES + 57] = -J_93_57;
-          W_values[93 * NUM_SPECIES + 59] = -J_93_59;
-          W_values[93 * NUM_SPECIES + 61] = -J_93_61;
-          W_values[93 * NUM_SPECIES + 62] = -J_93_62;
-          W_values[93 * NUM_SPECIES + 64] = -J_93_64;
-          W_values[93 * NUM_SPECIES + 65] = -J_93_65;
-          W_values[93 * NUM_SPECIES + 67] = -J_93_67;
-          W_values[93 * NUM_SPECIES + 68] = -J_93_68;
-          W_values[93 * NUM_SPECIES + 70] = -J_93_70;
-          W_values[93 * NUM_SPECIES + 71] = -J_93_71;
-          W_values[93 * NUM_SPECIES + 72] = -J_93_72;
-          W_values[93 * NUM_SPECIES + 75] = -J_93_75;
-          W_values[93 * NUM_SPECIES + 76] = -J_93_76;
-          W_values[93 * NUM_SPECIES + 77] = -J_93_77;
-          W_values[93 * NUM_SPECIES + 78] = -J_93_78;
-          W_values[93 * NUM_SPECIES + 79] = -J_93_79;
-          W_values[93 * NUM_SPECIES + 80] = -J_93_80;
-          W_values[93 * NUM_SPECIES + 81] = -J_93_81;
-          W_values[93 * NUM_SPECIES + 82] = -J_93_82;
-          W_values[93 * NUM_SPECIES + 83] = -J_93_83;
-          W_values[93 * NUM_SPECIES + 85] = -J_93_85;
-          W_values[93 * NUM_SPECIES + 86] = -J_93_86;
-          W_values[93 * NUM_SPECIES + 93] = inv_g_dt - J_93_93;
-          W_values[93 * NUM_SPECIES + 94] = -J_93_94;
-          W_values[94 * NUM_SPECIES + 77] = -J_94_77;
-          W_values[94 * NUM_SPECIES + 79] = -J_94_79;
-          W_values[94 * NUM_SPECIES + 83] = -J_94_83;
-          W_values[94 * NUM_SPECIES + 93] = -J_94_93;
-          W_values[94 * NUM_SPECIES + 94] = inv_g_dt - J_94_94;
-          W_values[95 * NUM_SPECIES + 93] = -J_95_93;
-          W_values[95 * NUM_SPECIES + 94] = -J_95_94;
+          W_values[91 * NUM_SPECIES + 93] = -J_values[494];
+          W_values[91 * NUM_SPECIES + 94] = -J_values[496];
+          W_values[92 * NUM_SPECIES + 49] = -J_values[470];
+          W_values[92 * NUM_SPECIES + 79] = -J_values[469];
+          W_values[92 * NUM_SPECIES + 92] = inv_g_dt - J_values[472];
+          W_values[92 * NUM_SPECIES + 94] = -J_values[471];
+          W_values[93 * NUM_SPECIES + 50] = -J_values[95];
+          W_values[93 * NUM_SPECIES + 51] = -J_values[69];
+          W_values[93 * NUM_SPECIES + 52] = -J_values[87];
+          W_values[93 * NUM_SPECIES + 53] = -J_values[81];
+          W_values[93 * NUM_SPECIES + 54] = -J_values[88];
+          W_values[93 * NUM_SPECIES + 56] = -J_values[96];
+          W_values[93 * NUM_SPECIES + 57] = -J_values[86];
+          W_values[93 * NUM_SPECIES + 59] = -J_values[77];
+          W_values[93 * NUM_SPECIES + 61] = -J_values[84];
+          W_values[93 * NUM_SPECIES + 62] = -J_values[82];
+          W_values[93 * NUM_SPECIES + 64] = -J_values[72];
+          W_values[93 * NUM_SPECIES + 65] = -J_values[78];
+          W_values[93 * NUM_SPECIES + 67] = -J_values[68];
+          W_values[93 * NUM_SPECIES + 68] = -J_values[83];
+          W_values[93 * NUM_SPECIES + 70] = -J_values[80];
+          W_values[93 * NUM_SPECIES + 71] = -J_values[79];
+          W_values[93 * NUM_SPECIES + 72] = -J_values[89];
+          W_values[93 * NUM_SPECIES + 75] = -J_values[73];
+          W_values[93 * NUM_SPECIES + 76] = -J_values[71];
+          W_values[93 * NUM_SPECIES + 77] = -J_values[91];
+          W_values[93 * NUM_SPECIES + 78] = -J_values[92];
+          W_values[93 * NUM_SPECIES + 79] = -J_values[67];
+          W_values[93 * NUM_SPECIES + 80] = -J_values[94];
+          W_values[93 * NUM_SPECIES + 81] = -J_values[74];
+          W_values[93 * NUM_SPECIES + 82] = -J_values[76];
+          W_values[93 * NUM_SPECIES + 83] = -J_values[90];
+          W_values[93 * NUM_SPECIES + 85] = -J_values[75];
+          W_values[93 * NUM_SPECIES + 86] = -J_values[93];
+          W_values[93 * NUM_SPECIES + 93] = inv_g_dt - J_values[70];
+          W_values[93 * NUM_SPECIES + 94] = -J_values[85];
+          W_values[94 * NUM_SPECIES + 77] = -J_values[406];
+          W_values[94 * NUM_SPECIES + 79] = -J_values[402];
+          W_values[94 * NUM_SPECIES + 83] = -J_values[405];
+          W_values[94 * NUM_SPECIES + 93] = -J_values[403];
+          W_values[94 * NUM_SPECIES + 94] = inv_g_dt - J_values[404];
+          W_values[95 * NUM_SPECIES + 93] = -J_values[491];
+          W_values[95 * NUM_SPECIES + 94] = -J_values[492];
           W_values[95 * NUM_SPECIES + 95] = inv_g_dt;
           double LU_values[NUM_SPECIES * NUM_SPECIES] = {};
           detail::factorize_lu_chunk_0(W_values, LU_values);
@@ -5406,10 +6112,9 @@ namespace mkpp::generated::saprcnov {
           // --- Stage 1 ---
           // Rate evaluation F1 at S
           double F_values_1[NUM_SPECIES];
-          auto rate_accessor_1 = detail::make_stride_view<double, 1>(F_values_1, 1);
-          detail::compute_rates_chunk_0(state_accessor, rate_accessor_1, jvals, temp, rh, air_density);
-          detail::compute_rates_chunk_1(state_accessor, rate_accessor_1, jvals, temp, rh, air_density);
-          detail::compute_rates_chunk_2(state_accessor, rate_accessor_1, jvals, temp, rh, air_density);
+          detail::compute_rates_chunk_0(state_local, F_values_1, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_rates_chunk_1(state_local, F_values_1, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_rates_chunk_2(state_local, F_values_1, jvals, thermal, shared, temp, rh, air_density);
           double F1_0 = F_values_1[95];
           double F1_1 = F_values_1[94];
           double F1_2 = F_values_1[89];
@@ -5902,12 +6607,12 @@ namespace mkpp::generated::saprcnov {
           stage_state_2[4] = Y2_93;
           stage_state_2[39] = Y2_94;
           stage_state_2[69] = Y2_95;
+          // Refresh the state-dependent table at Y2 before evaluating rates.
+          detail::compute_shared_table(stage_state_2, thermal, shared, temp);
           double F_values_2[NUM_SPECIES];
-          auto rate_accessor_2 = detail::make_stride_view<double, 1>(F_values_2, 1);
-          auto stage_state_accessor_2 = detail::make_stride_view<double, 1>(stage_state_2, 1);
-          detail::compute_rates_chunk_0(stage_state_accessor_2, rate_accessor_2, jvals, temp, rh, air_density);
-          detail::compute_rates_chunk_1(stage_state_accessor_2, rate_accessor_2, jvals, temp, rh, air_density);
-          detail::compute_rates_chunk_2(stage_state_accessor_2, rate_accessor_2, jvals, temp, rh, air_density);
+          detail::compute_rates_chunk_0(stage_state_2, F_values_2, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_rates_chunk_1(stage_state_2, F_values_2, jvals, thermal, shared, temp, rh, air_density);
+          detail::compute_rates_chunk_2(stage_state_2, F_values_2, jvals, thermal, shared, temp, rh, air_density);
           double F2_0 = F_values_2[95];
           double F2_1 = F_values_2[94];
           double F2_2 = F_values_2[89];

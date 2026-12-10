@@ -100,6 +100,7 @@ def test_property_5_newf_false_no_fresh_evaluation(solver_name: str, reuse_stage
         f"{solver_name}: Found fresh F{reuse_stage} evaluation when NewF[{reuse_stage - 1}]=false. "
         f"Matches: {fresh_f_matches[:5]}"
     )
+    assert f"compute_shared_table(stage_state_{reuse_stage}," not in code
 
 
 @pytest.mark.parametrize(
@@ -177,3 +178,9 @@ def test_property_5_negative_control_all_newf_true(solver_name: str):
         assert (
             fresh_f_pattern.search(code) is not None
         ), f"{solver_name}: Missing F{stage}_0 declaration even though NewF[{stage - 1}]=True"
+        if stage > 1:
+            stage_state = f"stage_state_{stage}"
+            last_state_write = code.rindex(f"{stage_state}[1] =")
+            shared_refresh = code.index(f"compute_shared_table({stage_state},")
+            first_rate = code.index(f"compute_rates_chunk_0({stage_state},")
+            assert last_state_write < shared_refresh < first_rate

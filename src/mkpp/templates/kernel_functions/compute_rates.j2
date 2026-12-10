@@ -6,7 +6,7 @@
 
   Context variables required:
     - num_species: int
-    - rate_exprs_state: list of C++ expressions using state(i) format with parentheses
+    - rate_exprs_state: list of C++ expressions using state[] format
     - has_equilibrium: bool (if true, signature includes temp, rh params)
 
   Requirements: 4.6
@@ -22,20 +22,42 @@
        */
       template <class StateView, class RateView>
 {% if has_runtime_environment %}
-      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = {{ environment_temperature | default(300.0) }}, const double rh = 0.5{% if has_cloud_gated %}, const double clw = 0.0{% endif %}, const double air_density = {{ environment_air_density | default(2.4476e19) }}) const {
+      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state_view_, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view, const double temp = {{ environment_temperature | default(300.0) }}, const double rh = 0.5{% if has_cloud_gated %}, const double clw = 0.0{% endif %}, const double air_density = {{ environment_air_density | default(2.4476e19) }}) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto rates_accessor = detail::make_stride_view(F_block);
+          // Gather the caller's (possibly strided) state into the contiguous
+          // array the emitted expressions index.
+          double state[{{ num_species }}];
+{% for gs in range(num_species) %}          state[{{ gs }}] = state_view_({{ gs }});
+{% endfor %}
+          const auto rates_ptr = detail::make_stride_view(F_block).data();
+          const std::size_t rates_stride = detail::make_stride_view(F_block).stride(0);
+          double thermal[{{ [1, thermal_shapes | length] | max }}];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[{{ [1, shared_shapes | length] | max }}];
+          detail::compute_shared_table(state, thermal, shared, temp{% if has_cloud_gated %}, clw{% endif %});
+          double rates_local[{{ num_species }}];
 {% for chunk in compiled_rate_chunks %}
-              detail::compute_rates_chunk_{{ loop.index0 }}(state_accessor, rates_accessor, jvals, temp, rh{% if has_cloud_gated %}, clw{% endif %}, air_density);
+              detail::compute_rates_chunk_{{ loop.index0 }}(state, rates_local, jvals, thermal, shared, temp, rh{% if has_cloud_gated %}, clw{% endif %}, air_density);
+{% endfor %}
+{% for gs in range(num_species) %}          rates_ptr[{{ gs }} * rates_stride] = rates_local[{{ gs }}];
 {% endfor %}
 {% else %}
-      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view) const {
+      KOKKOS_INLINE_FUNCTION void compute_rates(const StateView& state_view_, RateView& F_block, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
-              const auto state_accessor = detail::make_stride_view(state);
-              const auto rates_accessor = detail::make_stride_view(F_block);
+          double state[{{ num_species }}];
+{% for gs in range(num_species) %}          state[{{ gs }}] = state_view_({{ gs }});
+{% endfor %}
+          const auto rates_ptr = detail::make_stride_view(F_block).data();
+          const std::size_t rates_stride = detail::make_stride_view(F_block).stride(0);
+          double thermal[{{ [1, thermal_shapes | length] | max }}];
+          detail::compute_thermal_table({{ environment_temperature | default(300.0) }}, thermal);
+          double shared[{{ [1, shared_shapes | length] | max }}];
+          detail::compute_shared_table(state, thermal, shared, {{ environment_temperature | default(300.0) }}{% if has_cloud_gated %}, clw{% endif %});
+          double rates_local[{{ num_species }}];
 {% for chunk in compiled_rate_chunks %}
-              detail::compute_rates_chunk_{{ loop.index0 }}(state_accessor, rates_accessor, jvals, 0.0, 0.0, {{ environment_air_density | default(2.4476e19) }});
+              detail::compute_rates_chunk_{{ loop.index0 }}(state, rates_local, jvals, thermal, shared, 0.0, 0.0, {{ environment_air_density | default(2.4476e19) }});
+{% endfor %}
+{% for gs in range(num_species) %}          rates_ptr[{{ gs }} * rates_stride] = rates_local[{{ gs }}];
 {% endfor %}
 {% endif %}
       }
