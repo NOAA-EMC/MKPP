@@ -1,0 +1,125 @@
+#pragma once
+#include <Kokkos_Core.hpp>
+namespace mkpp::generated::saprcnov::detail {
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+compute_thermal_table(const double Temp, double* __restrict__ thermal) {
+  thermal[0] = Kokkos::log(10.0);
+  thermal[1] = Kokkos::exp(1.0/Temp);
+  thermal[2] = Kokkos::exp(2.0/Temp);
+  thermal[3] = Kokkos::exp(2.5/Temp);
+  thermal[4] = Kokkos::exp(2.6/Temp);
+  thermal[5] = Kokkos::exp(3.1/Temp);
+  thermal[6] = Kokkos::exp(3.2/Temp);
+  thermal[7] = Kokkos::exp(3.3/Temp);
+  thermal[8] = Kokkos::exp(3.5/Temp);
+  thermal[9] = Kokkos::exp(3.7/Temp);
+  thermal[10] = Kokkos::exp(4.0/Temp);
+  thermal[11] = Kokkos::exp(4.1/Temp);
+  thermal[12] = Kokkos::exp(5.1/Temp);
+  thermal[13] = Kokkos::exp(6.2/Temp);
+  thermal[14] = Kokkos::exp(6.4/Temp);
+  thermal[15] = Kokkos::exp(6.6/Temp);
+  thermal[16] = Kokkos::exp(7.1/Temp);
+  thermal[17] = Kokkos::exp(7.2/Temp);
+  thermal[18] = Kokkos::exp(10.0/Temp);
+  thermal[19] = Kokkos::exp(13.3/Temp);
+  thermal[20] = Kokkos::exp(20.0/Temp);
+  thermal[21] = Kokkos::exp(95.0/Temp);
+  thermal[22] = Kokkos::pow(Temp, 3.5);
+  thermal[23] = Kokkos::pow(Temp, 3.6);
+  thermal[24] = Kokkos::pow(Temp, 7.1);
+  thermal[25] = Kokkos::exp(-25.0/Temp);
+  thermal[26] = Kokkos::exp(-52.0/Temp);
+  thermal[27] = Kokkos::exp(-80.0/Temp);
+  thermal[28] = Kokkos::exp(-91.0/Temp);
+  thermal[29] = Kokkos::exp(110.0/Temp);
+  thermal[30] = Kokkos::exp(120.0/Temp);
+  thermal[31] = Kokkos::exp(150.0/Temp);
+  thermal[32] = Kokkos::exp(175.0/Temp);
+  thermal[33] = Kokkos::exp(176.0/Temp);
+  thermal[34] = Kokkos::exp(190.0/Temp);
+  thermal[35] = Kokkos::exp(240.0/Temp);
+  thermal[36] = Kokkos::exp(250.0/Temp);
+  thermal[37] = Kokkos::exp(260.0/Temp);
+  thermal[38] = Kokkos::exp(270.0/Temp);
+  thermal[39] = Kokkos::exp(285.0/Temp);
+  thermal[40] = Kokkos::exp(300.0/Temp);
+  thermal[41] = Kokkos::exp(310.0/Temp);
+  thermal[42] = Kokkos::exp(355.0/Temp);
+  thermal[43] = Kokkos::exp(360.0/Temp);
+  thermal[44] = Kokkos::exp(384.0/Temp);
+  thermal[45] = Kokkos::exp(408.0/Temp);
+  thermal[46] = Kokkos::exp(438.0/Temp);
+  thermal[47] = Kokkos::exp(449.0/Temp);
+  thermal[48] = Kokkos::exp(451.0/Temp);
+  thermal[49] = Kokkos::exp(453.0/Temp);
+  thermal[50] = Kokkos::exp(500.0/Temp);
+  thermal[51] = Kokkos::exp(530.0/Temp);
+  thermal[52] = Kokkos::exp(600.0/Temp);
+  thermal[53] = Kokkos::exp(625.0/Temp);
+  thermal[54] = Kokkos::exp(710.0/Temp);
+  thermal[55] = Kokkos::exp(725.0/Temp);
+  thermal[56] = Kokkos::exp(780.0/Temp);
+  thermal[57] = Kokkos::exp(785.0/Temp);
+  thermal[58] = Kokkos::exp(980.0/Temp);
+  thermal[59] = Kokkos::pow(Temp, -0.9);
+  thermal[60] = Kokkos::pow(Temp, -1.6);
+  thermal[61] = Kokkos::pow(Temp, -2.8);
+  thermal[62] = Kokkos::exp(-160.0/Temp);
+  thermal[63] = Kokkos::exp(-234.0/Temp);
+  thermal[64] = Kokkos::exp(-360.0/Temp);
+  thermal[65] = Kokkos::exp(-376.0/Temp);
+  thermal[66] = Kokkos::exp(-434.0/Temp);
+  thermal[67] = Kokkos::exp(-448.0/Temp);
+  thermal[68] = Kokkos::exp(-461.0/Temp);
+  thermal[69] = Kokkos::exp(-498.0/Temp);
+  thermal[70] = Kokkos::exp(-509.0/Temp);
+  thermal[71] = Kokkos::exp(-520.0/Temp);
+  thermal[72] = Kokkos::exp(-600.0/Temp);
+  thermal[73] = Kokkos::exp(-671.0/Temp);
+  thermal[74] = Kokkos::exp(-715.0/Temp);
+  thermal[75] = Kokkos::exp(-792.0/Temp);
+  thermal[76] = Kokkos::exp(-821.0/Temp);
+  thermal[77] = Kokkos::exp(1040.0/Temp);
+  thermal[78] = Kokkos::exp(1300.0/Temp);
+  thermal[79] = Kokkos::exp(2800.0/Temp);
+  thermal[80] = Kokkos::exp(3180.0/Temp);
+  thermal[81] = Kokkos::exp(-1000.0/Temp);
+  thermal[82] = Kokkos::exp(-1260.0/Temp);
+  thermal[83] = Kokkos::exp(-1370.0/Temp);
+  thermal[84] = Kokkos::exp(-1500.0/Temp);
+  thermal[85] = Kokkos::exp(-1520.0/Temp);
+  thermal[86] = Kokkos::exp(-1640.0/Temp);
+  thermal[87] = Kokkos::exp(-1726.0/Temp);
+  thermal[88] = Kokkos::exp(-1735.0/Temp);
+  thermal[89] = Kokkos::exp(-1771.0/Temp);
+  thermal[90] = Kokkos::exp(-1860.0/Temp);
+  thermal[91] = Kokkos::exp(-1872.0/Temp);
+  thermal[92] = Kokkos::exp(-1895.0/Temp);
+  thermal[93] = Kokkos::exp(-1912.0/Temp);
+  thermal[94] = Kokkos::exp(-2060.0/Temp);
+  thermal[95] = Kokkos::exp(-2100.0/Temp);
+  thermal[96] = Kokkos::exp(-2114.0/Temp);
+  thermal[97] = Kokkos::exp(-2282.0/Temp);
+  thermal[98] = Kokkos::exp(-2376.0/Temp);
+  thermal[99] = Kokkos::exp(-2431.0/Temp);
+  thermal[100] = Kokkos::exp(-2450.0/Temp);
+  thermal[101] = Kokkos::exp(-2470.0/Temp);
+  thermal[102] = Kokkos::exp(-2580.0/Temp);
+  thermal[103] = Kokkos::exp(-7000.0/Temp);
+  thermal[104] = Kokkos::exp(-8152.0/Temp);
+  thermal[105] = Kokkos::exp(10130.0/Temp);
+  thermal[106] = Kokkos::exp(10600.0/Temp);
+  thermal[107] = Kokkos::exp(10650.0/Temp);
+  thermal[108] = Kokkos::exp(10920.0/Temp);
+  thermal[109] = Kokkos::exp(11000.0/Temp);
+  thermal[110] = Kokkos::exp(12100.0/Temp);
+  thermal[111] = Kokkos::exp(-12800.0/Temp);
+  thermal[112] = Kokkos::exp(-13486.0/Temp);
+  thermal[113] = Kokkos::exp(-14000.0/Temp);
+}
+}  // namespace mkpp::generated::saprcnov::detail

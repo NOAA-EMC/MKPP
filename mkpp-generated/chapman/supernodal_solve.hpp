@@ -6,36 +6,32 @@ void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
-solve_plan(const double* lu, const double* rhs, double* solution) {
+solve_plan_forward_chunk_0(const double* __restrict__ lu, double* __restrict__ work, const double* __restrict__ rhs) {
+  work[0] = rhs[0];
+  work[1] = (rhs[1] - lu[1] * work[0]);
+  work[2] = ((rhs[2] - lu[5] * work[0]) - lu[6] * work[1]);
+  work[3] = (((rhs[3] - lu[9] * work[0]) - lu[10] * work[1]) - lu[11] * work[2]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan_backward_chunk_0(const double* __restrict__ lu, const double* __restrict__ work, double* __restrict__ solution) {
+  solution[3] = (work[3] / lu[12]);
+  solution[2] = ((work[2] - lu[8] * solution[3]) / lu[7]);
+  solution[1] = (((work[1] - lu[3] * solution[2]) - lu[4] * solution[3]) / lu[2]);
+  solution[0] = (work[0] / lu[0]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan(const double* __restrict__ lu, const double* __restrict__ rhs, double* __restrict__ solution) {
   constexpr int N = 4;
-  struct Entry { int column, slot; };
-  static constexpr int lower_offsets[] = { 0, 0, 1, 3, 6 };
-  static constexpr int upper_offsets[] = { 0, 0, 2, 3, 3 };
-  static constexpr int diagonal[] = { 0, 2, 7, 12 };
-  static constexpr Entry lower[] = {
-    { 0, 1 },
-    { 0, 5 },
-    { 1, 6 },
-    { 0, 9 },
-    { 1, 10 },
-    { 2, 11 },
-  };
-  static constexpr Entry upper[] = {
-    { 2, 3 },
-    { 3, 4 },
-    { 3, 8 },
-  };
   double work[N];
-  for (int row = 0; row < N; ++row) {
-    work[row] = rhs[row];
-    for (int entry = lower_offsets[row]; entry < lower_offsets[row + 1]; ++entry)
-      work[row] -= lu[lower[entry].slot] * work[lower[entry].column];
-  }
-  for (int row = N - 1; row >= 0; --row) {
-    solution[row] = work[row];
-    for (int entry = upper_offsets[row]; entry < upper_offsets[row + 1]; ++entry)
-      solution[row] -= lu[upper[entry].slot] * solution[upper[entry].column];
-    solution[row] /= lu[diagonal[row]];
-  }
+  solve_plan_forward_chunk_0(lu, work, rhs);
+  solve_plan_backward_chunk_0(lu, work, solution);
 }
 }  // namespace mkpp::generated::chapman::detail

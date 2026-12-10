@@ -6,178 +6,76 @@ void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
-solve_plan(const double* lu, const double* rhs, double* solution) {
+solve_plan_forward_chunk_0(const double* __restrict__ lu, double* __restrict__ work, const double* __restrict__ rhs) {
+  work[0] = rhs[0];
+  work[1] = (rhs[1] - lu[1] * work[0]);
+  work[2] = rhs[2];
+  work[3] = (rhs[3] - lu[4] * work[2]);
+  work[4] = rhs[4];
+  work[5] = (rhs[5] - lu[20] * work[4]);
+  work[6] = ((rhs[6] - lu[40] * work[4]) - lu[41] * work[5]);
+  work[7] = (((rhs[7] - lu[60] * work[4]) - lu[61] * work[5]) - lu[62] * work[6]);
+  work[8] = ((((rhs[8] - lu[80] * work[4]) - lu[81] * work[5]) - lu[82] * work[6]) - lu[83] * work[7]);
+  work[9] = (((((rhs[9] - lu[100] * work[4]) - lu[101] * work[5]) - lu[102] * work[6]) - lu[103] * work[7]) - lu[104] * work[8]);
+  work[10] = ((((((rhs[10] - lu[120] * work[4]) - lu[121] * work[5]) - lu[122] * work[6]) - lu[123] * work[7]) - lu[124] * work[8]) - lu[125] * work[9]);
+  work[11] = rhs[11];
+  work[12] = rhs[12];
+  work[13] = rhs[13];
+  work[14] = rhs[14];
+  work[15] = rhs[15];
+  work[16] = rhs[16];
+  work[17] = rhs[17];
+  work[18] = rhs[18];
+  work[19] = rhs[19];
+  work[20] = rhs[20];
+  work[21] = rhs[21];
+  work[22] = (rhs[22] - lu[152] * work[21]);
+  work[23] = ((((((((((((rhs[23] - lu[156] * work[11]) - lu[157] * work[12]) - lu[158] * work[13]) - lu[159] * work[14]) - lu[160] * work[15]) - lu[161] * work[16]) - lu[162] * work[17]) - lu[163] * work[18]) - lu[164] * work[19]) - lu[165] * work[20]) - lu[166] * work[21]) - lu[167] * work[22]);
+  work[24] = ((rhs[24] - lu[171] * work[22]) - lu[172] * work[23]);
+  work[25] = (rhs[25] - lu[175] * work[24]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan_backward_chunk_0(const double* __restrict__ lu, const double* __restrict__ work, double* __restrict__ solution) {
+  solution[25] = (work[25] / lu[176]);
+  solution[24] = ((work[24] - lu[174] * solution[25]) / lu[173]);
+  solution[23] = (((work[23] - lu[169] * solution[24]) - lu[170] * solution[25]) / lu[168]);
+  solution[22] = (((work[22] - lu[154] * solution[23]) - lu[155] * solution[24]) / lu[153]);
+  solution[21] = ((work[21] - lu[151] * solution[23]) / lu[150]);
+  solution[20] = (work[20] / lu[149]);
+  solution[19] = (work[19] / lu[148]);
+  solution[18] = (work[18] / lu[147]);
+  solution[17] = (work[17] / lu[146]);
+  solution[16] = (work[16] / lu[145]);
+  solution[15] = (work[15] / lu[144]);
+  solution[14] = (work[14] / lu[143]);
+  solution[13] = (work[13] / lu[142]);
+  solution[12] = (work[12] / lu[141]);
+  solution[11] = (work[11] / lu[140]);
+  solution[10] = ((((((((((((((work[10] - lu[127] * solution[11]) - lu[128] * solution[12]) - lu[129] * solution[13]) - lu[130] * solution[14]) - lu[131] * solution[15]) - lu[132] * solution[16]) - lu[133] * solution[17]) - lu[134] * solution[18]) - lu[135] * solution[19]) - lu[136] * solution[20]) - lu[137] * solution[21]) - lu[138] * solution[22]) - lu[139] * solution[23]) / lu[126]);
+  solution[9] = (((((((((((((((work[9] - lu[106] * solution[10]) - lu[107] * solution[11]) - lu[108] * solution[12]) - lu[109] * solution[13]) - lu[110] * solution[14]) - lu[111] * solution[15]) - lu[112] * solution[16]) - lu[113] * solution[17]) - lu[114] * solution[18]) - lu[115] * solution[19]) - lu[116] * solution[20]) - lu[117] * solution[21]) - lu[118] * solution[22]) - lu[119] * solution[23]) / lu[105]);
+  solution[8] = ((((((((((((((((work[8] - lu[85] * solution[9]) - lu[86] * solution[10]) - lu[87] * solution[11]) - lu[88] * solution[12]) - lu[89] * solution[13]) - lu[90] * solution[14]) - lu[91] * solution[15]) - lu[92] * solution[16]) - lu[93] * solution[17]) - lu[94] * solution[18]) - lu[95] * solution[19]) - lu[96] * solution[20]) - lu[97] * solution[21]) - lu[98] * solution[22]) - lu[99] * solution[23]) / lu[84]);
+  solution[7] = (((((((((((((((((work[7] - lu[64] * solution[8]) - lu[65] * solution[9]) - lu[66] * solution[10]) - lu[67] * solution[11]) - lu[68] * solution[12]) - lu[69] * solution[13]) - lu[70] * solution[14]) - lu[71] * solution[15]) - lu[72] * solution[16]) - lu[73] * solution[17]) - lu[74] * solution[18]) - lu[75] * solution[19]) - lu[76] * solution[20]) - lu[77] * solution[21]) - lu[78] * solution[22]) - lu[79] * solution[23]) / lu[63]);
+  solution[6] = ((((((((((((((((((work[6] - lu[43] * solution[7]) - lu[44] * solution[8]) - lu[45] * solution[9]) - lu[46] * solution[10]) - lu[47] * solution[11]) - lu[48] * solution[12]) - lu[49] * solution[13]) - lu[50] * solution[14]) - lu[51] * solution[15]) - lu[52] * solution[16]) - lu[53] * solution[17]) - lu[54] * solution[18]) - lu[55] * solution[19]) - lu[56] * solution[20]) - lu[57] * solution[21]) - lu[58] * solution[22]) - lu[59] * solution[23]) / lu[42]);
+  solution[5] = (((((((((((((((((((work[5] - lu[22] * solution[6]) - lu[23] * solution[7]) - lu[24] * solution[8]) - lu[25] * solution[9]) - lu[26] * solution[10]) - lu[27] * solution[11]) - lu[28] * solution[12]) - lu[29] * solution[13]) - lu[30] * solution[14]) - lu[31] * solution[15]) - lu[32] * solution[16]) - lu[33] * solution[17]) - lu[34] * solution[18]) - lu[35] * solution[19]) - lu[36] * solution[20]) - lu[37] * solution[21]) - lu[38] * solution[22]) - lu[39] * solution[23]) / lu[21]);
+  solution[4] = ((((((((((((((work[4] - lu[7] * solution[11]) - lu[8] * solution[12]) - lu[9] * solution[13]) - lu[10] * solution[14]) - lu[11] * solution[15]) - lu[12] * solution[16]) - lu[13] * solution[17]) - lu[14] * solution[18]) - lu[15] * solution[19]) - lu[16] * solution[20]) - lu[17] * solution[21]) - lu[18] * solution[22]) - lu[19] * solution[23]) / lu[6]);
+  solution[3] = (work[3] / lu[5]);
+  solution[2] = (work[2] / lu[3]);
+  solution[1] = (work[1] / lu[2]);
+  solution[0] = (work[0] / lu[0]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan(const double* __restrict__ lu, const double* __restrict__ rhs, double* __restrict__ solution) {
   constexpr int N = 26;
-  struct Entry { int column, slot; };
-  static constexpr int lower_offsets[] = { 0, 0, 1, 1, 2, 2, 3, 5, 8, 12, 17, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 36, 38, 39 };
-  static constexpr int upper_offsets[] = { 0, 0, 0, 0, 0, 13, 31, 48, 64, 79, 93, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 106, 107, 109, 111, 112, 112 };
-  static constexpr int diagonal[] = { 0, 2, 3, 5, 6, 21, 42, 63, 84, 105, 126, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 168, 173, 176 };
-  static constexpr Entry lower[] = {
-    { 0, 1 },
-    { 2, 4 },
-    { 4, 20 },
-    { 4, 40 },
-    { 5, 41 },
-    { 4, 60 },
-    { 5, 61 },
-    { 6, 62 },
-    { 4, 80 },
-    { 5, 81 },
-    { 6, 82 },
-    { 7, 83 },
-    { 4, 100 },
-    { 5, 101 },
-    { 6, 102 },
-    { 7, 103 },
-    { 8, 104 },
-    { 4, 120 },
-    { 5, 121 },
-    { 6, 122 },
-    { 7, 123 },
-    { 8, 124 },
-    { 9, 125 },
-    { 21, 152 },
-    { 11, 156 },
-    { 12, 157 },
-    { 13, 158 },
-    { 14, 159 },
-    { 15, 160 },
-    { 16, 161 },
-    { 17, 162 },
-    { 18, 163 },
-    { 19, 164 },
-    { 20, 165 },
-    { 21, 166 },
-    { 22, 167 },
-    { 22, 171 },
-    { 23, 172 },
-    { 24, 175 },
-  };
-  static constexpr Entry upper[] = {
-    { 11, 7 },
-    { 12, 8 },
-    { 13, 9 },
-    { 14, 10 },
-    { 15, 11 },
-    { 16, 12 },
-    { 17, 13 },
-    { 18, 14 },
-    { 19, 15 },
-    { 20, 16 },
-    { 21, 17 },
-    { 22, 18 },
-    { 23, 19 },
-    { 6, 22 },
-    { 7, 23 },
-    { 8, 24 },
-    { 9, 25 },
-    { 10, 26 },
-    { 11, 27 },
-    { 12, 28 },
-    { 13, 29 },
-    { 14, 30 },
-    { 15, 31 },
-    { 16, 32 },
-    { 17, 33 },
-    { 18, 34 },
-    { 19, 35 },
-    { 20, 36 },
-    { 21, 37 },
-    { 22, 38 },
-    { 23, 39 },
-    { 7, 43 },
-    { 8, 44 },
-    { 9, 45 },
-    { 10, 46 },
-    { 11, 47 },
-    { 12, 48 },
-    { 13, 49 },
-    { 14, 50 },
-    { 15, 51 },
-    { 16, 52 },
-    { 17, 53 },
-    { 18, 54 },
-    { 19, 55 },
-    { 20, 56 },
-    { 21, 57 },
-    { 22, 58 },
-    { 23, 59 },
-    { 8, 64 },
-    { 9, 65 },
-    { 10, 66 },
-    { 11, 67 },
-    { 12, 68 },
-    { 13, 69 },
-    { 14, 70 },
-    { 15, 71 },
-    { 16, 72 },
-    { 17, 73 },
-    { 18, 74 },
-    { 19, 75 },
-    { 20, 76 },
-    { 21, 77 },
-    { 22, 78 },
-    { 23, 79 },
-    { 9, 85 },
-    { 10, 86 },
-    { 11, 87 },
-    { 12, 88 },
-    { 13, 89 },
-    { 14, 90 },
-    { 15, 91 },
-    { 16, 92 },
-    { 17, 93 },
-    { 18, 94 },
-    { 19, 95 },
-    { 20, 96 },
-    { 21, 97 },
-    { 22, 98 },
-    { 23, 99 },
-    { 10, 106 },
-    { 11, 107 },
-    { 12, 108 },
-    { 13, 109 },
-    { 14, 110 },
-    { 15, 111 },
-    { 16, 112 },
-    { 17, 113 },
-    { 18, 114 },
-    { 19, 115 },
-    { 20, 116 },
-    { 21, 117 },
-    { 22, 118 },
-    { 23, 119 },
-    { 11, 127 },
-    { 12, 128 },
-    { 13, 129 },
-    { 14, 130 },
-    { 15, 131 },
-    { 16, 132 },
-    { 17, 133 },
-    { 18, 134 },
-    { 19, 135 },
-    { 20, 136 },
-    { 21, 137 },
-    { 22, 138 },
-    { 23, 139 },
-    { 23, 151 },
-    { 23, 154 },
-    { 24, 155 },
-    { 24, 169 },
-    { 25, 170 },
-    { 25, 174 },
-  };
   double work[N];
-  for (int row = 0; row < N; ++row) {
-    work[row] = rhs[row];
-    for (int entry = lower_offsets[row]; entry < lower_offsets[row + 1]; ++entry)
-      work[row] -= lu[lower[entry].slot] * work[lower[entry].column];
-  }
-  for (int row = N - 1; row >= 0; --row) {
-    solution[row] = work[row];
-    for (int entry = upper_offsets[row]; entry < upper_offsets[row + 1]; ++entry)
-      solution[row] -= lu[upper[entry].slot] * solution[upper[entry].column];
-    solution[row] /= lu[diagonal[row]];
-  }
+  solve_plan_forward_chunk_0(lu, work, rhs);
+  solve_plan_backward_chunk_0(lu, work, solution);
 }
 }  // namespace mkpp::generated::gocart::detail

@@ -1,0 +1,18 @@
+{# Mechanism-wide temperature-only call table: evaluated once per entry-point
+   call, shared by every rate/Jacobian chunk. Shapes are pure functions of
+   Temp (innermost-first order, so nested thermal composites decompose
+   bottom-up). #}
+#pragma once
+#include <Kokkos_Core.hpp>
+namespace mkpp::generated::{{ mechanism_name }}::detail {
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+compute_thermal_table(const double Temp, double* __restrict__ thermal) {
+{% for shape in thermal_shapes %}
+  thermal[{{ loop.index0 }}] = {{ shape }};
+{% endfor %}
+}
+}  // namespace mkpp::generated::{{ mechanism_name }}::detail

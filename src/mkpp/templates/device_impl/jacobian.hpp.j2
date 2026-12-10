@@ -5,15 +5,15 @@
 #include <Kokkos_Core.hpp>
 #include "accessor.hpp"
 namespace mkpp::generated::{{ mechanism_name }}::detail {
-{% for expressions in compiled_jacobian_chunks %}
+{% for chunk in compiled_jacobian_chunks %}
 #if defined(MKPP_DEFINE_HOST_KERNELS)
 void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
 compute_jacobian_chunk_{{ loop.index0 }}(
-  StrideView<const double, 1> state, StrideView<double, 2> jacobian,
-    const double* jvals, double temp, double rh{% if has_cloud_gated %}, double clw{% endif %}, double air_density) {
+  const double* __restrict__ state, double* __restrict__ jacobian,
+    const double* __restrict__ jvals, const double* __restrict__ thermal, const double* __restrict__ shared, double temp, double rh{% if has_cloud_gated %}, double clw{% endif %}, double air_density) {
 {% if has_runtime_environment %}
   const double Temp = temp;
   const double RH = rh;
@@ -24,12 +24,17 @@ compute_jacobian_chunk_{{ loop.index0 }}(
   (void)CLW;  // Referenced only by the gated reaction's chunk.
 {% endif %}
 {% else %}
+  (void)thermal;
+  (void)shared;
   (void)temp;
   (void)rh;
   (void)air_density;
 {% endif %}
-{% for expression in expressions %}
-  jacobian.at_slot({{ expression.slot }}, {{ expression.row }}, {{ expression.column }}) = {{ expression.expr }};
+{% for tmp in chunk.temporaries %}
+  const double {{ tmp[0] }} = {{ tmp[1] }};
+{% endfor %}
+{% for expression in chunk.entries %}
+  jacobian[{{ expression.slot }}] = {{ expression.expr }};
 {% endfor %}
 }
 {% endfor %}

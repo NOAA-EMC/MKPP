@@ -6,51 +6,41 @@ void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
-factorize_plan(const double* w, double* lu) {
-  struct Operation { int output, input, begin, end, diagonal; };
-  struct Product { int left, right; };
-  static constexpr Operation operations[] = {
-    { 0, 0, 0, 0, -1 },
-    { 1, 1, 0, 0, -1 },
-    { 2, 2, 0, 0, -1 },
-    { 3, 3, 0, 0, -1 },
-    { 4, 4, 0, 0, -1 },
-    { 6, 6, 0, 0, 4 },
-    { 5, 5, 0, 0, -1 },
-    { 7, 7, 0, 0, 5 },
-    { 8, 8, 0, 0, -1 },
-    { 9, 9, 0, 0, -1 },
-    { 10, 10, 0, 0, 8 },
-    { 13, 13, 0, 0, 8 },
-    { 11, 11, 0, 0, -1 },
-    { 12, 12, 0, 1, -1 },
-    { 14, 14, 1, 2, -1 },
-    { 15, 15, 2, 2, -1 },
-    { 16, 16, 2, 2, 14 },
-    { 19, 19, 2, 2, 14 },
-    { 17, 17, 2, 2, -1 },
-    { 18, 18, 2, 3, -1 },
-    { 20, 20, 3, 4, -1 },
-    { 21, 21, 4, 4, -1 },
-    { 22, 22, 4, 4, 20 },
-    { 25, 25, 4, 4, 20 },
-    { 23, 23, 4, 4, -1 },
-    { 24, 24, 4, 5, -1 },
-    { 26, 26, 5, 6, -1 },
-  };
-  static constexpr Product products[] = {
-    { 10, 9 },
-    { 13, 9 },
-    { 16, 15 },
-    { 19, 15 },
-    { 22, 21 },
-    { 25, 21 },
-  };
-  for (const auto& op : operations) {
-    double value = op.input >= 0 ? w[op.input] : 0.0;
-    for (int product = op.begin; product < op.end; ++product)
-      value -= lu[products[product].left] * lu[products[product].right];
-    lu[op.output] = op.diagonal >= 0 ? value / lu[op.diagonal] : value;
-  }
+factorize_plan_chunk_0(const double* __restrict__ w, double* __restrict__ lu) {
+  lu[0] = w[0];
+  lu[1] = w[1];
+  lu[2] = w[2];
+  lu[3] = w[3];
+  lu[4] = w[4];
+  lu[6] = (w[6] / lu[4]);
+  lu[5] = w[5];
+  lu[7] = (w[7] / lu[5]);
+  lu[8] = w[8];
+  lu[9] = w[9];
+  lu[10] = (w[10] / lu[8]);
+  lu[13] = (w[13] / lu[8]);
+  lu[11] = w[11];
+  lu[12] = (w[12] - lu[10] * lu[9]);
+  lu[14] = (w[14] - lu[13] * lu[9]);
+  lu[15] = w[15];
+  lu[16] = (w[16] / lu[14]);
+  lu[19] = (w[19] / lu[14]);
+  lu[17] = w[17];
+  lu[18] = (w[18] - lu[16] * lu[15]);
+  lu[20] = (w[20] - lu[19] * lu[15]);
+  lu[21] = w[21];
+  lu[22] = (w[22] / lu[20]);
+  lu[25] = (w[25] / lu[20]);
+  lu[23] = w[23];
+  lu[24] = (w[24] - lu[22] * lu[21]);
+  lu[26] = (w[26] - lu[25] * lu[21]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+factorize_plan(const double* __restrict__ w, double* __restrict__ lu) {
+  factorize_plan_chunk_0(w, lu);
 }
 }  // namespace mkpp::generated::carbon::detail

@@ -6,77 +6,58 @@ void
 #else
 KOKKOS_INLINE_FUNCTION void
 #endif
-solve_plan(const double* lu, const double* rhs, double* solution) {
+solve_plan_forward_chunk_0(const double* __restrict__ lu, double* __restrict__ work, const double* __restrict__ rhs) {
+  work[0] = rhs[0];
+  work[1] = rhs[1];
+  work[2] = rhs[2];
+  work[3] = rhs[3];
+  work[4] = rhs[4];
+  work[5] = rhs[5];
+  work[6] = rhs[6];
+  work[7] = (rhs[7] - lu[12] * work[6]);
+  work[8] = ((rhs[8] - lu[15] * work[4]) - lu[16] * work[7]);
+  work[9] = ((rhs[9] - lu[20] * work[5]) - lu[21] * work[6]);
+  work[10] = (rhs[10] - lu[27] * work[8]);
+  work[11] = ((rhs[11] - lu[30] * work[4]) - lu[31] * work[9]);
+  work[12] = ((((rhs[12] - lu[37] * work[5]) - lu[38] * work[6]) - lu[39] * work[9]) - lu[40] * work[11]);
+  work[13] = rhs[13];
+  work[14] = ((((((rhs[14] - lu[46] * work[8]) - lu[47] * work[9]) - lu[48] * work[10]) - lu[49] * work[11]) - lu[50] * work[12]) - lu[51] * work[13]);
+  work[15] = ((((((rhs[15] - lu[55] * work[9]) - lu[56] * work[10]) - lu[57] * work[11]) - lu[58] * work[12]) - lu[59] * work[13]) - lu[60] * work[14]);
+  work[16] = (((rhs[16] - lu[63] * work[13]) - lu[64] * work[14]) - lu[65] * work[15]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan_backward_chunk_0(const double* __restrict__ lu, const double* __restrict__ work, double* __restrict__ solution) {
+  solution[16] = (work[16] / lu[66]);
+  solution[15] = ((work[15] - lu[62] * solution[16]) / lu[61]);
+  solution[14] = (((work[14] - lu[53] * solution[15]) - lu[54] * solution[16]) / lu[52]);
+  solution[13] = (work[13] / lu[45]);
+  solution[12] = ((((work[12] - lu[42] * solution[13]) - lu[43] * solution[14]) - lu[44] * solution[15]) / lu[41]);
+  solution[11] = (((((work[11] - lu[33] * solution[12]) - lu[34] * solution[13]) - lu[35] * solution[14]) - lu[36] * solution[15]) / lu[32]);
+  solution[10] = ((work[10] - lu[29] * solution[13]) / lu[28]);
+  solution[9] = (((((work[9] - lu[23] * solution[11]) - lu[24] * solution[12]) - lu[25] * solution[13]) - lu[26] * solution[15]) / lu[22]);
+  solution[8] = (((work[8] - lu[18] * solution[10]) - lu[19] * solution[13]) / lu[17]);
+  solution[7] = ((work[7] - lu[14] * solution[13]) / lu[13]);
+  solution[6] = ((work[6] - lu[11] * solution[13]) / lu[10]);
+  solution[5] = (((((work[5] - lu[6] * solution[6]) - lu[7] * solution[9]) - lu[8] * solution[12]) - lu[9] * solution[13]) / lu[5]);
+  solution[4] = (work[4] / lu[4]);
+  solution[3] = (work[3] / lu[3]);
+  solution[2] = (work[2] / lu[2]);
+  solution[1] = (work[1] / lu[1]);
+  solution[0] = (work[0] / lu[0]);
+}
+#if defined(MKPP_DEFINE_HOST_KERNELS)
+void
+#else
+KOKKOS_INLINE_FUNCTION void
+#endif
+solve_plan(const double* __restrict__ lu, const double* __restrict__ rhs, double* __restrict__ solution) {
   constexpr int N = 17;
-  struct Entry { int column, slot; };
-  static constexpr int lower_offsets[] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 5, 6, 8, 12, 12, 18, 24, 27 };
-  static constexpr int upper_offsets[] = { 0, 0, 0, 0, 0, 0, 4, 5, 6, 8, 12, 13, 17, 20, 20, 22, 23, 23 };
-  static constexpr int diagonal[] = { 0, 1, 2, 3, 4, 5, 10, 13, 17, 22, 28, 32, 41, 45, 52, 61, 66 };
-  static constexpr Entry lower[] = {
-    { 6, 12 },
-    { 4, 15 },
-    { 7, 16 },
-    { 5, 20 },
-    { 6, 21 },
-    { 8, 27 },
-    { 4, 30 },
-    { 9, 31 },
-    { 5, 37 },
-    { 6, 38 },
-    { 9, 39 },
-    { 11, 40 },
-    { 8, 46 },
-    { 9, 47 },
-    { 10, 48 },
-    { 11, 49 },
-    { 12, 50 },
-    { 13, 51 },
-    { 9, 55 },
-    { 10, 56 },
-    { 11, 57 },
-    { 12, 58 },
-    { 13, 59 },
-    { 14, 60 },
-    { 13, 63 },
-    { 14, 64 },
-    { 15, 65 },
-  };
-  static constexpr Entry upper[] = {
-    { 6, 6 },
-    { 9, 7 },
-    { 12, 8 },
-    { 13, 9 },
-    { 13, 11 },
-    { 13, 14 },
-    { 10, 18 },
-    { 13, 19 },
-    { 11, 23 },
-    { 12, 24 },
-    { 13, 25 },
-    { 15, 26 },
-    { 13, 29 },
-    { 12, 33 },
-    { 13, 34 },
-    { 14, 35 },
-    { 15, 36 },
-    { 13, 42 },
-    { 14, 43 },
-    { 15, 44 },
-    { 15, 53 },
-    { 16, 54 },
-    { 16, 62 },
-  };
   double work[N];
-  for (int row = 0; row < N; ++row) {
-    work[row] = rhs[row];
-    for (int entry = lower_offsets[row]; entry < lower_offsets[row + 1]; ++entry)
-      work[row] -= lu[lower[entry].slot] * work[lower[entry].column];
-  }
-  for (int row = N - 1; row >= 0; --row) {
-    solution[row] = work[row];
-    for (int entry = upper_offsets[row]; entry < upper_offsets[row + 1]; ++entry)
-      solution[row] -= lu[upper[entry].slot] * solution[upper[entry].column];
-    solution[row] /= lu[diagonal[row]];
-  }
+  solve_plan_forward_chunk_0(lu, work, rhs);
+  solve_plan_backward_chunk_0(lu, work, solution);
 }
 }  // namespace mkpp::generated::saprc99_mini::detail

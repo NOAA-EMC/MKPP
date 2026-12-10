@@ -64,6 +64,9 @@
 {% else %}
       KOKKOS_INLINE_FUNCTION void integrate(double dt_total, StateView& state, Kokkos::View<const double*, memory_space> jvals_view) const {
           const double* jvals = jvals_view.data();
+          const double temp = {{ environment_temperature | default(300.0) }};
+          const double rh = 0.5;
+          const double air_density = {{ environment_air_density | default(2.4476e19) }};
 {% endif %}
           const int NUM_SPECIES = {{ num_species }};
           const auto state_accessor = detail::make_stride_view(state);
@@ -95,10 +98,16 @@
           // The expression-dense Jacobian is evaluated by bounded compiled
           // units.  The solver still uses the same symbolic sparse LU plan.
 #ifndef MKPP_USE_UNROLLED_REFERENCE
+          double state_local[NUM_SPECIES];
+{% for gs in range(num_species) %}          state_local[{{ permutation[gs] if permutation else gs }}] = S_{{ gs }};
+{% endfor %}
+          double thermal[{{ [1, thermal_shapes | length] | max }}];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[{{ [1, shared_shapes | length] | max }}];
+          detail::compute_shared_table(state_local, thermal, shared, temp{% if has_cloud_gated %}, clw{% endif %});
           double J_values[{{ [1, compact.j_slots | length] | max }}] = {};
-          auto jacobian_accessor = detail::StrideView<double, 2>::compact(J_values);
 {% for chunk in compiled_jacobian_chunks %}
-          detail::compute_jacobian_chunk_{{ loop.index0 }}(state_accessor, jacobian_accessor, jvals, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
+          detail::compute_jacobian_chunk_{{ loop.index0 }}(state_local, J_values, jvals, thermal, shared, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
 {% endfor %}
           double W_values[{{ compact.w_slots | length }}];
 {% for location in compact.w_locations %}
@@ -108,10 +117,16 @@
           double LU_values[{{ compact.lu_slots | length }}];
           detail::factorize_plan(W_values, LU_values);
 #else
+          double state_local[NUM_SPECIES];
+{% for gs in range(num_species) %}          state_local[{{ permutation[gs] if permutation else gs }}] = S_{{ gs }};
+{% endfor %}
+          double thermal[{{ [1, thermal_shapes | length] | max }}];
+          detail::compute_thermal_table(temp, thermal);
+          double shared[{{ [1, shared_shapes | length] | max }}];
+          detail::compute_shared_table(state_local, thermal, shared, temp{% if has_cloud_gated %}, clw{% endif %});
           double J_values[NUM_SPECIES * NUM_SPECIES] = {};
-          auto jacobian_accessor = detail::make_stride_view<double, 2>(J_values, NUM_SPECIES, 1);
 {% for chunk in compiled_jacobian_chunks %}
-          detail::compute_jacobian_chunk_{{ loop.index0 }}(state_accessor, jacobian_accessor, jvals, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
+          detail::compute_jacobian_chunk_{{ loop.index0 }}(state_local, J_values, jvals, thermal, shared, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
 {% endfor %}
           // Analytical Jacobian & Iteration Matrix W = inv_g_dt*I - J (sparse)
 {% for entry in jacobian_entries %}
@@ -178,9 +193,8 @@
 {% for i in range(num_species) %}
 {% if loop.first %}
           double F_values_{{ stage }}[NUM_SPECIES];
-          auto rate_accessor_{{ stage }} = detail::make_stride_view<double, 1>(F_values_{{ stage }}, 1);
 {% for chunk in compiled_rate_chunks %}
-          detail::compute_rates_chunk_{{ loop.index0 }}(state_accessor, rate_accessor_{{ stage }}, jvals, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
+          detail::compute_rates_chunk_{{ loop.index0 }}(state_local, F_values_{{ stage }}, jvals, thermal, shared, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
 {% endfor %}
 {% endif %}
 {% if permutation %}
@@ -203,10 +217,8 @@
 {% endif %}
 {% if loop.last %}
           double F_values_{{ stage }}[NUM_SPECIES];
-          auto rate_accessor_{{ stage }} = detail::make_stride_view<double, 1>(F_values_{{ stage }}, 1);
-          auto stage_state_accessor_{{ stage }} = detail::make_stride_view<double, 1>(stage_state_{{ stage }}, 1);
 {% for chunk in compiled_rate_chunks %}
-          detail::compute_rates_chunk_{{ loop.index0 }}(stage_state_accessor_{{ stage }}, rate_accessor_{{ stage }}, jvals, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
+          detail::compute_rates_chunk_{{ loop.index0 }}(stage_state_{{ stage }}, F_values_{{ stage }}, jvals, thermal, shared, {% if has_runtime_environment %}temp, rh{% if has_cloud_gated %}, clw{% endif %}{% else %}0.0, 0.0{% endif %}, {% if has_runtime_environment %}air_density{% else %}{{ environment_air_density | default(2.4476e19) }}{% endif %});
 {% endfor %}
 {% endif %}
 {% endfor %}
