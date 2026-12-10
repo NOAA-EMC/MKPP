@@ -1,6 +1,6 @@
 {# Mechanism-wide shared pure-call shapes (e.g. falloff log-cores): evaluated
-   once per entry-point call from the gathered state + thermal table, shared
-   by every rate/Jacobian chunk. Shapes are innermost pure calls in
+   for the current state from the gathered concentrations and thermal table,
+   then reused by the rate/Jacobian chunks. Shapes are innermost pure calls in
    shortest-first order; they may reference Temp (always) and CLW
    (cloud-gated mechanisms), matching the chunk signatures. #}
 #pragma once

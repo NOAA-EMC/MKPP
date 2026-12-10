@@ -700,7 +700,7 @@ def build_template_context(
     # Generalization of the thermal table: ANY innermost pure-call shape
     # repeated across expressions (not just Temp-only ones, e.g. falloff
     # log-cores `log(K * state[M] * pow(Temp,-x))` shared by rates and
-    # Jacobian) is evaluated once per entry-point call into `shared[]`.
+    # Jacobian) is evaluated for the current chemistry state into `shared[]`.
     # Shapes must be pure functions of (state, thermal/Temp) — no jvals —
     # so the table can be built before chunks run, from the gathered state.
     # Thermal shapes are a subset (already replaced above); collect the rest

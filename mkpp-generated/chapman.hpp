@@ -306,34 +306,21 @@ namespace mkpp::generated::chapman {
           detail::compute_shared_table(state_local, thermal, shared, temp);
           double J_values[12] = {};
           detail::compute_jacobian_chunk_0(state_local, J_values, jvals, thermal, shared, 0.0, 0.0, 2.46e+19);
-          // Analytical Jacobian & Iteration Matrix W = inv_g_dt*I - J (sparse)
-          // Read the compact Jacobian in the dense solver's logical order.
-          double J_1_0 = J_values[11];
-          double J_1_1 = J_values[10];
-          double J_1_2 = J_values[8];
-          double J_1_3 = J_values[9];
-          double J_2_0 = J_values[3];
-          double J_2_1 = J_values[2];
-          double J_2_2 = J_values[0];
-          double J_2_3 = J_values[1];
-          double J_3_0 = J_values[7];
-          double J_3_1 = J_values[6];
-          double J_3_2 = J_values[4];
-          double J_3_3 = J_values[5];
+          // Assemble dense W = inv_g_dt*I - J from the emitted Jacobian slots.
           double W_values[NUM_SPECIES * NUM_SPECIES] = {};
           W_values[0 * NUM_SPECIES + 0] = inv_g_dt;
-          W_values[1 * NUM_SPECIES + 0] = -J_1_0;
-          W_values[1 * NUM_SPECIES + 1] = inv_g_dt - J_1_1;
-          W_values[1 * NUM_SPECIES + 2] = -J_1_2;
-          W_values[1 * NUM_SPECIES + 3] = -J_1_3;
-          W_values[2 * NUM_SPECIES + 0] = -J_2_0;
-          W_values[2 * NUM_SPECIES + 1] = -J_2_1;
-          W_values[2 * NUM_SPECIES + 2] = inv_g_dt - J_2_2;
-          W_values[2 * NUM_SPECIES + 3] = -J_2_3;
-          W_values[3 * NUM_SPECIES + 0] = -J_3_0;
-          W_values[3 * NUM_SPECIES + 1] = -J_3_1;
-          W_values[3 * NUM_SPECIES + 2] = -J_3_2;
-          W_values[3 * NUM_SPECIES + 3] = inv_g_dt - J_3_3;
+          W_values[1 * NUM_SPECIES + 0] = -J_values[11];
+          W_values[1 * NUM_SPECIES + 1] = inv_g_dt - J_values[10];
+          W_values[1 * NUM_SPECIES + 2] = -J_values[8];
+          W_values[1 * NUM_SPECIES + 3] = -J_values[9];
+          W_values[2 * NUM_SPECIES + 0] = -J_values[3];
+          W_values[2 * NUM_SPECIES + 1] = -J_values[2];
+          W_values[2 * NUM_SPECIES + 2] = inv_g_dt - J_values[0];
+          W_values[2 * NUM_SPECIES + 3] = -J_values[1];
+          W_values[3 * NUM_SPECIES + 0] = -J_values[7];
+          W_values[3 * NUM_SPECIES + 1] = -J_values[6];
+          W_values[3 * NUM_SPECIES + 2] = -J_values[4];
+          W_values[3 * NUM_SPECIES + 3] = inv_g_dt - J_values[5];
           double LU_values[NUM_SPECIES * NUM_SPECIES] = {};
           detail::factorize_lu_chunk_0(W_values, LU_values);
 #endif
